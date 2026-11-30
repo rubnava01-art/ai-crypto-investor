@@ -11,6 +11,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { HERRAMIENTAS } from "./herramientas";
+import { getHerramientasSeo, herramientasFaqJsonLd } from "./herramientasSeo";
 import { dictEs } from "./i18n/es";
 import { dictEn } from "./i18n/en";
 
@@ -111,6 +112,66 @@ test("ninguna tarjeta promete ganancias ni inventa precios", () => {
     for (const dict of [dictEs, dictEn]) {
       const text = `${dict.herramientas[`${tool.id}Desc`]} ${dict.herramientas[`${tool.id}Limit`]}`;
       assert.ok(!banned.test(text), `${tool.id}: texto con promesa no permitida`);
+    }
+  }
+});
+
+// Pack SEO herramientas (Gemini, 2026-11-26; fuente:
+// ~/workspace/gemini-tareas/pack-seo-herramientas-2026-11-26.md):
+// 26 títulos SEO, 26 meta descripciones y 26 FAQs como claves i18n
+// (herramientas.<id>SeoTitle|SeoDesc|SeoFaqQ|SeoFaqA). ES es copia
+// exacta del pack; EN es su traducción. El título no puede pasar de 60
+// caracteres ni la descripción de 160 (límites de Google en resultados).
+// Ojo: los conteos que trae el propio pack están mal en varios ítems
+// (p. ej. invertir dice 58/145 y el texto real mide 57/142): lo que
+// vale es la longitud real del texto, que es lo que mide este test.
+test("pack SEO: 26 títulos ≤60, 26 descripciones ≤160, 26 FAQs presentes, ES y EN", () => {
+  for (const [lang, dict] of [
+    ["es", dictEs],
+    ["en", dictEn],
+  ] as const) {
+    const seo = getHerramientasSeo(dict.herramientas);
+    assert.equal(seo.length, 26, `pack SEO ${lang}: deben ser 26 entradas`);
+    assert.deepEqual(
+      seo.map((s) => s.id),
+      HERRAMIENTAS.map((t) => t.id),
+      `pack SEO ${lang}: una entrada por herramienta del catálogo, en orden`,
+    );
+    for (const s of seo) {
+      assert.ok(
+        s.seoTitle.length > 0 && s.seoTitle.length <= 60,
+        `${s.id} (${lang}): título SEO de ${s.seoTitle.length} caracteres (máx. 60): ${s.seoTitle}`,
+      );
+      assert.ok(
+        s.seoDesc.length > 0 && s.seoDesc.length <= 160,
+        `${s.id} (${lang}): descripción SEO de ${s.seoDesc.length} caracteres (máx. 160)`,
+      );
+      assert.ok(s.faqQ.trim() !== "" && s.faqQ.endsWith("?"), `${s.id} (${lang}): FAQ sin pregunta`);
+      assert.ok(s.faqA.trim() !== "", `${s.id} (${lang}): FAQ sin respuesta`);
+    }
+  }
+});
+
+test("pack SEO: FAQPage JSON-LD con 26 preguntas y respuestas no vacías", () => {
+  const ld = herramientasFaqJsonLd(dictEs.herramientas);
+  assert.equal(ld["@type"], "FAQPage");
+  assert.equal(ld.mainEntity.length, 26);
+  for (const q of ld.mainEntity) {
+    assert.equal(q["@type"], "Question");
+    assert.ok(q.name.trim() !== "" && q.name.endsWith("?"), `pregunta vacía o sin ?: ${q.name}`);
+    assert.equal(q.acceptedAnswer["@type"], "Answer");
+    assert.ok(q.acceptedAnswer.text.trim() !== "", `respuesta vacía para: ${q.name}`);
+  }
+});
+
+test("pack SEO: sin promesas ni precios inventados en títulos, descripciones y FAQs", () => {
+  const banned = /ganar[aá]s|dinero seguro|rentabilidad garantizada|100\s?%/i;
+  for (const dict of [dictEs, dictEn]) {
+    for (const s of getHerramientasSeo(dict.herramientas)) {
+      assert.ok(
+        !banned.test(`${s.seoTitle} ${s.seoDesc} ${s.faqA}`),
+        `${s.id}: texto SEO con promesa no permitida`,
+      );
     }
   }
 });

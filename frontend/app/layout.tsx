@@ -11,8 +11,9 @@ import { AsistenteChatLazy } from "../components/AsistenteChatLazy";
 // Fase 3 mejoras-v1, tarea 3: título de la raíz acortado a 49 caracteres
 // (antes 87; el límite para que no se corte en resultados es 60) y
 // datos estructurados JSON-LD (Organization + WebSite; sin ItemList de
-// herramientas: lib/herramientas.ts no existe en este worktree — ver
-// frontend/app/herramientas/PENDIENTE.md).
+// herramientas: no hay páginas por herramienta — [slug] da 404 a
+// propósito, ver frontend/app/herramientas/PENDIENTE.md; el FAQPage del
+// pack SEO vive en app/herramientas/page.tsx).
 // Mensaje unificado (Fase 3 mejoras-v1, tarea 4): la descripción de
 // aquí y el subtítulo de la landing dicen lo mismo — los cuatro
 // pilares, incluido NEST Forge AI:
@@ -25,8 +26,11 @@ import { AsistenteChatLazy } from "../components/AsistenteChatLazy";
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 
 // JSON-LD (Fase 3 mejoras-v1, tarea 3): solo datos reales — nombre, URL
-// y logo de la plataforma. Sin ItemList: las herramientas viven en
-// lib/herramientas.ts, ausente en este worktree.
+// y logo de la plataforma. Sin ItemList: las herramientas no tienen
+// páginas propias ([slug] da 404 a propósito — ver
+// frontend/app/herramientas/PENDIENTE.md). El pack SEO de herramientas
+// (Gemini 2026-11-26) vive como claves i18n y su FAQPage JSON-LD está
+// en app/herramientas/page.tsx, no aquí.
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [

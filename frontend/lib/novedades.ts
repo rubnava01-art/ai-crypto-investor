@@ -26,6 +26,11 @@ export type NovedadSistema = {
 
 export const novedadesSistema: NovedadSistema[] = [
   {
+    date: "2026-11-30",
+    title: "Herramientas con preguntas frecuentes para buscadores",
+    body: "Publicado el 30 de noviembre: la página pública de Herramientas ahora incluye las preguntas frecuentes de las 26 herramientas en formato para buscadores (FAQPage), así cada herramienta explica qué hace y qué cubre. Los títulos y descripciones por herramienta quedan guardados para las futuras páginas de cada herramienta; hoy no hay páginas por herramienta y sus enlaces siguen sin existir a propósito. Solo SEO y contenido, sin tocar usuarios, trading real ni pagos. Trading real sigue apagado y las etiquetas de simulación intactas.",
+  },
+  {
     date: "2026-11-26",
     title: "Chat del Asistente: responde aunque el servidor esté dormido, sin preguntas predeterminadas, con más memoria y menos tokens",
     body: "Publicado el 26 de noviembre: el chat del Asistente ya no se queda sin responder cuando el servidor está dormido — ahora espera hasta 90 segundos y avisa 'Despertando el servidor…' mientras despierta, con un reintento; si tu sesión expiró, lo dice en el propio chat con enlace para volver a entrar, en vez de sacarte de golpe. Además, el chat ya no muestra preguntas predeterminadas: abre limpio, más grande y con más espacio, y recuerda los últimos 12 turnos con el tema de la conversación, así que si preguntas por un plan y luego dices '¿y el de Crecimiento?', responde Crecimiento $49. Las noticias ahora llegan de Google News con fecha y fuente visible, y el Asistente puede listar tus notas y tareas, explicar las herramientas de Estudiar y calcular la rentabilidad con tus números, confirmando antes de crear nada. Cada mensaje gasta entre un 35% y un 64% menos que antes. Solo chat y ayuda, sin tocar usuarios, trading real ni pagos. Trading real sigue apagado y las etiquetas de simulación intactas.",

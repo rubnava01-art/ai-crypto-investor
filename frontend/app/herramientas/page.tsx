@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PublicNav } from "../../components/PublicNav";
 import { HerramientasSection } from "../../components/HerramientasSection";
 import { Footer } from "../../components/Footer";
+import { herramientasFaqJsonLd } from "../../lib/herramientasSeo";
 
 /** Página pública /herramientas (TBT-Herramientas, FASE 2, C-1, 2026-11-24).
  * SIN ModuleShell: esa envoltura redirige a /login sin token y mataría la
@@ -26,9 +27,22 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function HerramientasPage() {
+export default async function HerramientasPage() {
+  // FAQPage JSON-LD (pack SEO herramientas, Gemini 2026-11-26): las 26
+  // preguntas/respuestas del pack, en español (mismo criterio que
+  // generateMetadata: el idioma se resuelve en el cliente). Las claves
+  // viven en i18n (herramientas.<id>SeoFaqQ/SeoFaqA); los títulos y
+  // descripciones SEO por herramienta (SeoTitle/SeoDesc) quedan
+  // reservados para las futuras páginas [slug] — hoy no hay páginas
+  // por herramienta a las que asignarlos ([slug] da 404 a propósito).
+  const { dictEs } = await import("../../lib/i18n/es");
+  const faqJsonLd = herramientasFaqJsonLd(dictEs.herramientas);
   return (
     <div className="min-h-dvh bg-[#030712] text-slate-100">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <PublicNav />
       <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-4 outline-none sm:px-6">
         <HerramientasSection headingLevel="h1" />

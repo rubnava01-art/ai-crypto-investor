@@ -11,6 +11,35 @@ la base, contenido remoto sync #72):
 - `frontend/app/herramientas/page.tsx`
 - la versión publicada de `frontend/app/sitemap.ts` (con /herramientas)
 
+## Pack SEO aplicado (rama seo-pack-20261126, 2026-11-26, SIN PUBLICAR)
+
+Fuente: `~/workspace/gemini-tareas/pack-seo-herramientas-2026-11-26.md`
+(Gemini, 26 ítems: título ≤60, descripción ≤160, 1 FAQ por herramienta).
+
+Cableado — SIN crear rutas nuevas y SIN romper el 404 de `[slug]`:
+
+- Claves i18n `herramientas.<id>SeoTitle|SeoDesc|SeoFaqQ|SeoFaqA`
+  (`frontend/lib/i18n/es.ts` y `en.ts`): ES es copia exacta del pack
+  (verificado carácter a carácter contra el archivo fuente; los conteos
+  que trae el propio pack están mal en varios ítems — p. ej. invertir
+  dice 58/145 y el texto real mide 57/142 —, lo que vale es la longitud
+  real); EN es traducción fiel, también dentro de los límites.
+- `frontend/lib/herramientasSeo.ts`: adaptador puro i18n → metadatos
+  (`getHerramientasSeo`, `herramientasFaqJsonLd`).
+- `frontend/app/herramientas/page.tsx`: FAQPage JSON-LD con las 26
+  preguntas/respuestas del pack (en español, mismo criterio que
+  `generateMetadata`). Es el único consumo en runtime por ahora.
+- `frontend/lib/herramientas.test.ts`: test que falla si algún título
+  supera 60 caracteres, alguna descripción 160, o falta alguna FAQ
+  (ES y EN), más FAQPage con 26 entradas y sin promesas/precios.
+
+Pendiente (sin cambio): `SeoTitle`/`SeoDesc` quedan reservados para las
+futuras páginas por herramienta. Cuando el catálogo gane páginas `[slug]`
+reales, cada una usará su título/descripción de aquí; entonces sí:
+`generateStaticParams()` por herramienta, rutas al sitemap e ItemList
+al JSON-LD. Mientras tanto: sin entradas `[slug]` en el sitemap (dan
+404) y sin ItemList inventado.
+
 ## Lo que sigue sin hacerse (y por qué)
 
 La ruta `frontend/app/herramientas/[slug]/page.tsx` sigue devolviendo
