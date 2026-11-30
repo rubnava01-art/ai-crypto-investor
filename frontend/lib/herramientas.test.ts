@@ -34,9 +34,9 @@ function planIndexForFeature(featureKey: string): number {
   return includedByPlan.findIndex((included) => included.has(featureKey));
 }
 
-test("corte de lanzamiento: exactamente 26 herramientas, ids únicos", () => {
-  assert.equal(HERRAMIENTAS.length, 26);
-  assert.equal(new Set(HERRAMIENTAS.map((t) => t.id)).size, 26);
+test("corte de lanzamiento: exactamente 27 herramientas, ids únicos", () => {
+  assert.equal(HERRAMIENTAS.length, 27);
+  assert.equal(new Set(HERRAMIENTAS.map((t) => t.id)).size, 27);
 });
 
 test("nunca: ajustador, terminal, usuarios, privacidad, perfil ni chat", () => {
@@ -46,9 +46,16 @@ test("nunca: ajustador, terminal, usuarios, privacidad, perfil ni chat", () => {
   }
 });
 
-test("cada herramienta tiene plan válido derivado de PLAN_FEATURE_KEYS", () => {
+test("cada herramienta tiene plan válido derivado de PLAN_FEATURE_KEYS, salvo Envíos (sin plan todavía)", () => {
   const allFeatures = new Set(PLAN_FEATURE_KEYS.flat());
   for (const tool of HERRAMIENTAS) {
+    // Envíos (prototipo 2026-11-25) es de acceso libre SIN plan asignado:
+    // el plan lo decide Rubén; no se inventa uno en PLAN_FEATURE_KEYS.
+    if (tool.featureKey === null) {
+      assert.equal(tool.id, "envios", `solo envios puede tener featureKey null, no ${tool.id}`);
+      assert.equal(tool.free, true, "una herramienta sin plan debe ser de acceso libre");
+      continue;
+    }
     assert.ok(allFeatures.has(tool.featureKey), `${tool.id}: featureKey ${tool.featureKey} no está en PLAN_FEATURE_KEYS`);
     const idx = planIndexForFeature(tool.featureKey);
     assert.ok(idx >= 0 && idx <= 2, `${tool.id}: sin plan mínimo válido`);
@@ -64,9 +71,9 @@ test("categorías válidas y Espacio en Gestiona", () => {
   assert.equal(HERRAMIENTAS.find((t) => t.id === "espacio")?.categoria, "gestiona");
 });
 
-test("solo las 2 de acceso libre llevan el gancho sin cuenta", () => {
+test("solo las 3 de acceso libre llevan el gancho sin cuenta", () => {
   const free = HERRAMIENTAS.filter((t) => t.free).map((t) => t.id).sort();
-  assert.deepEqual(free, ["bitcoin", "calculadora"]);
+  assert.deepEqual(free, ["bitcoin", "calculadora", "envios"]);
 });
 
 test("cada herramienta tiene ruta existente y, si lleva ancla, ancla existente", () => {
@@ -118,20 +125,20 @@ test("ninguna tarjeta promete ganancias ni inventa precios", () => {
 
 // Pack SEO herramientas (Gemini, 2026-11-26; fuente:
 // ~/workspace/gemini-tareas/pack-seo-herramientas-2026-11-26.md):
-// 26 títulos SEO, 26 meta descripciones y 26 FAQs como claves i18n
+// 27 títulos SEO, 27 meta descripciones y 27 FAQs como claves i18n
 // (herramientas.<id>SeoTitle|SeoDesc|SeoFaqQ|SeoFaqA). ES es copia
 // exacta del pack; EN es su traducción. El título no puede pasar de 60
 // caracteres ni la descripción de 160 (límites de Google en resultados).
 // Ojo: los conteos que trae el propio pack están mal en varios ítems
 // (p. ej. invertir dice 58/145 y el texto real mide 57/142): lo que
 // vale es la longitud real del texto, que es lo que mide este test.
-test("pack SEO: 26 títulos ≤60, 26 descripciones ≤160, 26 FAQs presentes, ES y EN", () => {
+test("pack SEO: 27 títulos ≤60, 27 descripciones ≤160, 27 FAQs presentes, ES y EN", () => {
   for (const [lang, dict] of [
     ["es", dictEs],
     ["en", dictEn],
   ] as const) {
     const seo = getHerramientasSeo(dict.herramientas);
-    assert.equal(seo.length, 26, `pack SEO ${lang}: deben ser 26 entradas`);
+    assert.equal(seo.length, 27, `pack SEO ${lang}: deben ser 27 entradas`);
     assert.deepEqual(
       seo.map((s) => s.id),
       HERRAMIENTAS.map((t) => t.id),
@@ -152,10 +159,10 @@ test("pack SEO: 26 títulos ≤60, 26 descripciones ≤160, 26 FAQs presentes, E
   }
 });
 
-test("pack SEO: FAQPage JSON-LD con 26 preguntas y respuestas no vacías", () => {
+test("pack SEO: FAQPage JSON-LD con 27 preguntas y respuestas no vacías", () => {
   const ld = herramientasFaqJsonLd(dictEs.herramientas);
   assert.equal(ld["@type"], "FAQPage");
-  assert.equal(ld.mainEntity.length, 26);
+  assert.equal(ld.mainEntity.length, 27);
   for (const q of ld.mainEntity) {
     assert.equal(q["@type"], "Question");
     assert.ok(q.name.trim() !== "" && q.name.endsWith("?"), `pregunta vacía o sin ?: ${q.name}`);

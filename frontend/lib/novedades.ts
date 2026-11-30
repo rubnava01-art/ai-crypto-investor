@@ -27,6 +27,11 @@ export type NovedadSistema = {
 export const novedadesSistema: NovedadSistema[] = [
   {
     date: "2026-11-30",
+    title: "Nueva herramienta de Envíos internacionales (simulación): compara Wise, Remitly y USDC → Bitso → SPEI",
+    body: "Publicado el 30 de noviembre: nueva herramienta pública en /herramientas/envios — compara vías de envío de EE. UU. a México con cifras de ejemplo: Wise, Remitly y USDC → Bitso → SPEI, con guía paso a paso y un formulario de seguimiento simulado. Es solo una simulación: no mueve dinero real, no da cotizaciones en vivo y no pide datos bancarios. El plan que la incluirá lo decide Rubén. Solo presentación y simulación, sin tocar permisos. Trading real sigue apagado y las etiquetas de simulación intactas.",
+  },
+  {
+    date: "2026-11-30",
     title: "Mejoras diarias 27–30 de noviembre: listas más rápidas y contadores visibles",
     body: "Publicado el 30 de noviembre: las listas que más se consultan ahora se guardan 60 segundos en tu navegador y ya no se vuelven a pedir al cambiar de sección — Desarrollo de marca, CRM, Correos, Control de usuarios y los agregados de Inteligencia; además, Videos, Facturas guardadas y el Ajustador muestran cuántos elementos ves del total, Manuales cuenta sus 4 manuales y Tendencias marca cuántas búsquedas recientes tienes, y en Control de usuarios ya se puede mostrar u ocultar la clave al escribirla. Solo velocidad e interfaz, sin tocar usuarios, trading real ni pagos. Trading real sigue apagado y las etiquetas de simulación intactas.",
   },

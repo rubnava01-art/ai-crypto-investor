@@ -2,18 +2,23 @@
 // Módulo PURO (sin React ni imports de componentes): lo consumen el
 // componente <HerramientasSection /> y el test lib/herramientas.test.ts.
 //
-// CORTE DE LANZAMIENTO (A-4): SOLO las 26 herramientas con plan asignado
+// CORTE DE LANZAMIENTO (A-4): SOLO las 27 herramientas: 26 con plan asignado
 // por PLAN_FEATURE_KEYS (auditoría Agente 1, tabla §3). Las 11 «plan por
 // confirmar» NO aparecen en v1; nunca Ajustador, Terminal, Control de
 // usuarios, Privacidad, Perfil ni Chat.
 // - featureKey: la función de PLAN_FEATURE_KEYS que cubre la herramienta;
 //   el plan mínimo que la incluye se DERIVA por código en el componente
 //   (mismo cálculo acumulativo que PlanesCompare), nunca se escribe a mano.
+//   `null` = herramienta de acceso libre SIN plan asignado todavía (solo
+//   Envíos, prototipo 2026-11-25: el plan que la incluirá lo decide Rubén;
+//   no se inventa un plan para no tocar el contenido de /planes). El
+//   componente muestra entonces el badge «Acceso libre» y no el enlace
+//   «Ver en qué plan va».
 // - href: ruta real de la herramienta; con ancla (#...) cuando la
 //   herramienta vive dentro de una página con secciones. Todas las rutas
 //   existen como app/<ruta>/page.tsx y todas las anclas existen en su
 //   página (lo verifica lib/herramientas.test.ts).
-// - free: las 2 de acceso libre (calculadora y educación Bitcoin, 100 %
+// - free: las 3 de acceso libre (calculadora, educación Bitcoin y Envíos, 100 %
 //   navegador): su CTA es «Pruébala sin cuenta» con ancla directa, sin
 //   pasar por /login. Ojo: /estudiar vive tras ModuleShell, que redirige
 //   a /login sin token y NO preserva el fragmento (#...): un visitante
@@ -50,16 +55,18 @@ export type HerramientaId =
   | "riesgos"
   | "planillas"
   | "analisis"
-  | "espacio";
+  | "espacio"
+  | "envios";
 
 export interface HerramientaDef {
   id: HerramientaId;
   categoria: HerramientaCategoria;
-  /** Función de PLAN_FEATURE_KEYS que cubre la herramienta. */
-  featureKey: string;
+  /** Función de PLAN_FEATURE_KEYS que cubre la herramienta, o `null` si
+   * todavía no tiene plan asignado (solo herramientas de acceso libre). */
+  featureKey: string | null;
   /** Ruta (o ruta + ancla) real de la herramienta. */
   href: string;
-  /** Acceso libre sin cuenta (gancho v1: solo calculadora y bitcoin). */
+  /** Acceso libre sin cuenta (gancho v1: calculadora, bitcoin y Envíos). */
   free?: boolean;
 }
 
@@ -101,6 +108,10 @@ export const HERRAMIENTAS: HerramientaDef[] = [
   { id: "analisis", categoria: "gestiona", featureKey: "fAnalisis", href: "/analisis" },
   // Gestiona — Crecimiento (fEspacio): en Gestiona por descarte (auditoría §3).
   { id: "espacio", categoria: "gestiona", featureKey: "fEspacio", href: "/espacio" },
+  // Gestiona — Envíos (prototipo 2026-11-25, Fase 2 Nivel 1, simulación):
+  // página pública propia, acceso libre sin cuenta ni plan asignado
+  // todavía (el plan lo decide Rubén; ver featureKey: null).
+  { id: "envios", categoria: "gestiona", featureKey: null, href: "/herramientas/envios", free: true },
 ];
 
 /** Evento para abrir el Asistente flotante desde la sección (lo escucha

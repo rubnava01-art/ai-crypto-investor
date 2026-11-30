@@ -154,6 +154,8 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       planillas: t.nav.planillas.label,
       analisis: t.nav.analisis.label,
       espacio: t.nav.espacio.label,
+      // Envíos: título propio de su sección i18n (no es un módulo del menú).
+      envios: t.envios.cardTitle,
     }),
     [t, l],
   );
@@ -187,6 +189,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       planillas: { desc: h.planillasDesc, limit: h.planillasLimit },
       analisis: { desc: h.analisisDesc, limit: h.analisisLimit },
       espacio: { desc: h.espacioDesc, limit: h.espacioLimit },
+      envios: { desc: h.enviosDesc, limit: h.enviosLimit },
     }),
     [h],
   );
@@ -294,20 +297,24 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((tool: HerramientaDef) => {
-            const planIdx = planIndexForFeature(tool.featureKey);
+            // featureKey null = acceso libre sin plan asignado todavía
+            // (solo Envíos, prototipo 2026-11-25): badge «Acceso libre»,
+            // sin enlace «Ver en qué plan va». NO se inventa un plan.
+            const planIdx =
+              tool.featureKey === null ? -1 : planIndexForFeature(tool.featureKey);
             // H-06 (QA TBT-Herramientas): sin plan en la matriz NO se
             // asume Esencial — en desarrollo se falla alto y en
             // producción la tarjeta no se renderiza. El test impide el
-            // caso en v1; esto es defensa en profundidad.
-            if (planIdx < 0) {
+            // caso en v1; esto es defensa en profundidad. (featureKey
+            // null es el caso previsto y NO llega aquí.)
+            if (planIdx < 0 && tool.featureKey !== null) {
               if (process.env.NODE_ENV !== "production") {
                 throw new Error(`Herramienta sin plan en PLAN_FEATURE_KEYS: ${tool.id}`);
               }
               return null;
             }
-            const planKey = PLAN_KEYS[planIdx];
-            const planName = planNameForKey(t, planKey);
-            const badge = h.includedIn.replace("{plan}", planName);
+            const planName = planIdx >= 0 ? planNameForKey(t, PLAN_KEYS[planIdx]) : "";
+            const badge = planIdx >= 0 ? h.includedIn.replace("{plan}", planName) : h.freeBadge;
             const tryHref = tool.free ? tool.href : `/login?next=${encodeURIComponent(tool.href)}`;
             const tryLabel = tool.free ? h.tryFree : h.tryCta;
             return (
@@ -338,12 +345,14 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
                   >
                     {tryLabel}
                   </Link>
-                  <a
-                    href={`/#${PLAN_CARD_IDS[planIdx]}`}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg px-3 py-2.5 text-sm font-semibold text-blue-400 transition-colors hover:text-blue-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
-                  >
-                    {h.seePlan}
-                  </a>
+                  {planIdx >= 0 && (
+                    <a
+                      href={`/#${PLAN_CARD_IDS[planIdx]}`}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg px-3 py-2.5 text-sm font-semibold text-blue-400 transition-colors hover:text-blue-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+                    >
+                      {h.seePlan}
+                    </a>
+                  )}
                 </div>
               </article>
             );

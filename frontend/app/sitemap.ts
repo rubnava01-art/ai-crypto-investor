@@ -4,8 +4,9 @@ import type { MetadataRoute } from "next";
  * Solo las entradas públicas con contenido real sin sesión: la raíz,
  * /login, /planes, /contacto, /herramientas (TBT-Herramientas, FASE 2,
  * C-1, 2026-11-24: pública de verdad, sin ModuleShell, con contenido
- * SSR), /verificar-correo (pública: verifica el enlace del correo sin
- * sesión) y las 4 /legal/* de la Fase 2 mejoras-v1. El resto de rutas
+ * SSR), /herramientas/envios (Envíos 2026-11-25: simulación pública,
+ * mismo patrón), /verificar-correo (pública: verifica el enlace del
+ * correo sin sesión) y las 4 /legal/* de la Fase 2 mejoras-v1. El resto de rutas
  * vive tras login (token en localStorage) y no se lista, porque un bot
  * no vería contenido real en ellas. /planes se añadió en Fase 4
  * (2026-11-23) y se hizo pública de verdad en Fase 4 mejoras-v1
@@ -37,6 +38,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.9,
+    },
+    {
+      url: `${base}/herramientas/envios`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
     },
     {
       url: `${base}/contacto`,
