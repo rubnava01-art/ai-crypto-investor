@@ -578,6 +578,10 @@ export const dictEn: Dictionary = {
       loginCta: "Sign in",
       errNetwork: "No connection to the server. Check your connection and try again.",
       errTimeout: "The server took too long to answer. Try again.",
+      // Chat-fix 2026-11-26 (causes 1 and 2): cold-start notice and
+      // session-expired message INSIDE the chat.
+      errSessionExpired: "Your session expired. Sign in again to keep using the chat.",
+      wakingServer: "Waking the server… it can take up to a minute the first time.",
       errServer: "The assistant is not available right now. Try again in a few minutes.",
       errTooManyRequests: "Too many messages in a row. Wait a moment and try again.",
       errNotFound: "The assistant could not find that resource on the server. Try again.",

@@ -335,6 +335,12 @@ def _desde_rss_noticias(client: httpx.Client, pregunta: str,
         if tema.lower().startswith(lider):
             tema = tema[len(lider):].strip()
             break
+    # Chat-fix 2026-11-26 (causa 4): «bitcoin hoy?» buscaba
+    # «bitcoin hoy» y «¿y de ethereum?» dejaba el tema viejo; se
+    # quitan la cola temporal y los signos que quedaban.
+    tema = tema.strip("¿?¡!.").strip()
+    tema = re.sub(r"\s+(hoy|ayer|ahora|ultimas|ultima)\s*$", "", tema,
+                  flags=re.IGNORECASE).strip()
     if not tema:
         return None
     url = ("https://news.google.com/rss/search?q=" + quote_plus(tema)

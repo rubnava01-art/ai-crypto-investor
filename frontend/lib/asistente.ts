@@ -12,10 +12,13 @@
 //   GET  /api/asistente/uso -> {"plan","plan_nombre","limite_diario","mensajes_hoy","restantes","fecha"} (Fase 6)
 //   POST /api/asistente/feedback {"pregunta","voto":"util"|"no_util"} -> {"id","voto","creado_en"} (Fase 6)
 //   GET  /api/asistente/feedback?voto= (solo admin, Fase 6)
-//   POST /api/asistente/chat {"mensaje","historial":[{"role","texto"}]} (2026-11-26, C-2):
-//     historial = últimos turnos (máx. 6) para resolver referencias
-//     ("esa cita", "cámbiala a las 11"); el backend lo ignora si aún
-//     no lo soporta — es aditivo y nunca rompe el contrato viejo.
+//   POST /api/asistente/chat {"mensaje","historial":[{"rol","texto"}]} (2026-11-26, C-2):
+//     historial = últimos turnos (máx. 12 desde chat-fix 2026-11-26;
+//     configurable en el backend por ASISTENTE_HISTORIAL_MAX_TURNOS)
+//     para resolver referencias ("esa cita", "cámbiala a las 11") y
+//     arrastrar el tema ("¿Y el de Crecimiento?"); el backend lo
+//     ignora si aún no lo soporta — es aditivo y nunca rompe el
+//     contrato viejo.
 //   GET  /api/asistente/uso -> 401 para invitado (sin fila de usuario);
 //     el frontend lo trata como "sin línea de uso", nunca como error.
 // Respuestas del chat en español, servidas por el backend y mostradas tal cual.
@@ -27,12 +30,19 @@ import { request } from "./api/client";
 import { catalogMemo } from "./api/memo";
 import { tzOffsetMinutes, tzParts } from "./dates";
 
-// Timeout propio del chat (chat-opt 2026-11-23): el backend tiene un
-// presupuesto global de 5 s para el chat (Internet incluido), así que
-// 20 s deja margen de sobra para una BD lenta o un arranque en frío;
-// antes usaba AI_TIMEOUT_MS (120 s) y un backend colgado bloqueaba
-// la UI dos minutos. AI_TIMEOUT_MS sigue para /api/ai/ask y Crear.
-export const CHAT_TIMEOUT_MS = 20_000;
+// Timeout propio del chat (chat-fix 2026-11-26, causa 1): el
+// backend tiene un presupuesto global de 5 s para el chat (Internet
+// incluido), pero el free tier de Render tarda ~53 s en despertar
+// la API (~26 s la web) tras un rato sin uso. Con 20 s el primer
+// mensaje con el servicio dormido se abortaba siempre y el chat
+// «no respondía». 90 s cubre el despertar en frío con margen; el
+// componente además reintenta UNA vez ante timeout (misma
+// Idempotency-Key) y muestra «despertando el servidor…» a los 20 s.
+// NO hay cron keep-warm (no existe y no se crea sin aprobación de Rubén).
+export const CHAT_TIMEOUT_MS = 90_000;
+/** Segundos sin respuesta a partir de los cuales se muestra el
+ * aviso de despertar en frío (el timeout es de 90 s). */
+export const CHAT_WAKING_AFTER_MS = 20_000;
 
 export type AsistenteComando = {
   id: string;
@@ -170,6 +180,10 @@ export function postChat(
   return request<AsistenteChatResponse>("/api/asistente/chat", {
     method: "POST",
     auth: true,
+    // Chat-fix 2026-11-26 (causa 2): ante un 401 NO se redirige a
+    // /login desde el cliente central; el chat muestra en su propia
+    // UI «tu sesión expiró, vuelve a entrar» con el enlace a entrar.
+    skipUnauthorizedRedirect: true,
     // C-2: el historial viaja solo si hay turnos previos; el backend
     // que aún no lo soporte lo ignora (campo aditivo).
     body:
@@ -201,6 +215,9 @@ export function getUso(opts?: { signal?: AbortSignal }) {
   return request<AsistenteUso>("/api/asistente/uso", {
     auth: true,
     retry: true,
+    // Chat-fix 2026-11-26 (causa 2): como en postChat, un 401 aquí
+    // no redirige; la línea de uso simplemente no se pinta.
+    skipUnauthorizedRedirect: true,
     signal: opts?.signal,
   });
 }
@@ -218,11 +235,19 @@ export type HistorialTurno = {
   texto: string;
 };
 
-/** Máximo de turnos que viajan en cada POST (plan, C-2). */
-export const HISTORIAL_MAX_TURNOS = 6;
+/** Máximo de turnos que viajan en cada POST (chat-fix 2026-11-26:
+ * de 6 a 12; el backend lo limita igual por entorno). */
+export const HISTORIAL_MAX_TURNOS = 12;
+
+/** Máximo de caracteres por turno (chat-fix 2026-11-26, E): un
+ * turno largo (p. ej. la respuesta de planes) no viaja entero en
+ * cada mensaje; 400 caracteres bastan para resolver referencias
+ * y arrastrar el tema, y recortan el coste por mensaje. */
+export const HISTORIAL_TURNO_MAX_CHARS = 400;
 
 /** Últimos turnos del hilo, sin el saludo inicial ni los errores:
- * solo mensajes de usuario y del asistente, con texto no vacío. */
+ * solo mensajes de usuario y del asistente, con texto no vacío y
+ * recortado a HISTORIAL_TURNO_MAX_CHARS por turno. */
 export function buildHistorial(
   mensajes: Array<{ role: string; text: string; isGreeting?: boolean }>,
   maxTurnos: number = HISTORIAL_MAX_TURNOS,
@@ -235,7 +260,7 @@ export function buildHistorial(
     // D1: el contrato del backend es {rol: "usuario"|"asistente"}.
     turnos.push({
       rol: m.role === "user" ? "usuario" : "asistente",
-      texto: m.text,
+      texto: m.text.slice(0, HISTORIAL_TURNO_MAX_CHARS),
     });
   }
   return turnos.slice(-maxTurnos);

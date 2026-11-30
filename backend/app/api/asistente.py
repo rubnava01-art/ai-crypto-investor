@@ -116,6 +116,26 @@ router = APIRouter(prefix="/api/asistente", tags=["asistente"])
 
 MAX_MENSAJE = 1000
 
+# Chat-fix 2026-11-26 (causa 3 + E): memoria de 6 a 12 turnos,
+# CONFIGURABLE por entorno (ASISTENTE_HISTORIAL_MAX_TURNOS, 1..20;
+# fuera de rango o no numérico -> 12). 12 turnos cubren una
+# pregunta + su seguimiento sin mandar el hilo entero: cada turno
+# además se recorta a 400 caracteres al construir el historial
+# (frontend buildHistorial y backend al recibirlo), así el coste
+# por mensaje baja aunque haya más turnos (ver informe de la
+# corrida: tabla de ahorro de tokens, método caracteres/4).
+def _entero_env(nombre: str, defecto: int, minimo: int, maximo: int) -> int:
+    raw = (os.environ.get(nombre) or "").strip()
+    try:
+        valor = int(raw) if raw else defecto
+    except ValueError:
+        return defecto
+    return min(maximo, max(minimo, valor))
+
+
+HISTORIAL_MAX_TURNOS = _entero_env("ASISTENTE_HISTORIAL_MAX_TURNOS", 12, 1, 20)
+HISTORIAL_TURNO_MAX_CHARS = 400
+
 # F2-5 (corrida 2026-11-24): las horas de las citas se interpretan en
 # la zona del usuario (America/Los_Angeles) y se guardan en UTC.
 TZ_LA = ZoneInfo("America/Los_Angeles")
@@ -389,13 +409,49 @@ COMANDOS = [
         "descripcion": "Busca cursos, clases, vídeos y herramientas de Estudiar.",
         "requiere_admin": False,
     },
+    # Chat-fix 2026-11-26 (causa 4 + C): noticias por RSS, listas
+    # de notas/tareas, herramientas y rentabilidad. Todas son de
+    # solo lectura o cálculo con datos del usuario; ninguna toca
+    # usuarios, trading real, pagos ni kill switch.
+    {
+        "id": "noticias",
+        "ejemplo": "¿Qué noticias hay de bitcoin hoy?",
+        "descripcion": "Últimas noticias por Google News RSS, con fecha de publicación.",
+        "requiere_admin": False,
+    },
+    {
+        "id": "listar_notas",
+        "ejemplo": "¿Qué notas tengo?",
+        "descripcion": "Lista las notas de Negocio > Marketing (solo admin).",
+        "requiere_admin": True,
+    },
+    {
+        "id": "listar_tareas",
+        "ejemplo": "¿Qué tareas tengo pendientes?",
+        "descripcion": "Lista las tareas pendientes de Negocio > Marketing (solo admin).",
+        "requiere_admin": True,
+    },
+    {
+        "id": "herramientas",
+        "ejemplo": "¿Qué herramientas hay en Estudiar?",
+        "descripcion": "Lista las 6 herramientas de Clases con su enlace.",
+        "requiere_admin": False,
+    },
+    {
+        "id": "rentabilidad",
+        "ejemplo": "Calcula la rentabilidad con ingresos 1000, costos variables 200 y costos fijos 300",
+        "descripcion": "Calcula rentabilidad con la misma fórmula de la calculadora de Estudiar (beneficio neto / costos totales).",
+        "requiere_admin": False,
+    },
 ]
 
-_SUGERENCIAS_LECTURA = [
-    "¿Cuánto vale el bitcoin?",
-    "Muéstrame las últimas señales",
-    "¿Qué hay nuevo?",
-]
+# Chat-fix 2026-11-26 (causa 5): el chat YA NO devuelve
+# sugerencias / preguntas predeterminadas. El campo `sugerencias`
+# se mantiene en el contrato como lista vacía para no romper a
+# otros clientes que lo lean, pero el chat no lo muestra ni lo
+# pide. Los argumentos `sugerencias=` que quedan en los handlers
+# son inertes (compatibilidad histórica) y _respuesta los ignora.
+_SUGERENCIAS_LECTURA: list[str] = []
 
 # Patrones PROHIBIDOS (texto ya normalizado: minúsculas, sin acentos).
 # Se comprueban ANTES que cualquier intención: el chat nunca ejecuta
@@ -650,13 +706,12 @@ def _respuesta(texto: str, tipo: str | None = None, datos: dict | None = None,
     return {
         "respuesta": texto,
         "accion": accion,
-        # Contrato 2026-11-24: sugerencias como objetos
-        # {texto, requiere_admin}; fuente y consultado_en en TODAS
-        # las respuestas (F3-1: el default es la plataforma misma,
-        # nunca null). confianza 0-100, aclaracion y recursos solo
-        # cuando el handler los aporta; motivo solo en sin_respuesta.
-        "sugerencias": [_sugerencia_obj(s) for s in
-                        (sugerencias if sugerencias is not None else _SUGERENCIAS_LECTURA)],
+        # Chat-fix 2026-11-26 (causa 5): sin sugerencias. El
+        # argumento `sugerencias` se ignora a propósito: ningún
+        # handler puede volver a colar preguntas predeterminadas
+        # en la respuesta del chat. El campo queda como [] para
+        # no romper el contrato con otros clientes.
+        "sugerencias": [],
         "fuente": fuente or {"nombre": "Plataforma Grow Business", "url": None},
         "consultado_en": consultado_en or _ahora_iso(),
         "sin_respuesta": sin_respuesta,
@@ -1695,6 +1750,206 @@ def _h_listar_citas(db: Session, user: User) -> dict:
                        sugerencias=["Crea una cita para un cliente mañana a las 10:00", "Muéstrame los contactos", "¿Qué hay nuevo?"])
 
 
+def _h_listar_notas(db: Session, user: User) -> dict:
+    """Chat-fix 2026-11-26 (C): listar notas, solo lectura.
+    Mismo gate M1 que citas/facturas: prueba no ve datos reales."""
+    if not user.is_admin:
+        return _no_disponible_demo(user)
+    rows = (db.query(BusinessNote).order_by(BusinessNote.id.desc())
+            .limit(10).all())
+    if not rows:
+        return _respuesta("No hay notas registradas en Negocio > Marketing.",
+                           tipo="listar_notas", datos={"notas": []})
+    datos = [{"id": n.id, "title": n.title, "area": n.area} for n in rows]
+    lineas = [f"- «{n.title}» ({n.area})" for n in rows]
+    return _respuesta("Últimas notas:\n" + "\n".join(lineas),
+                       tipo="listar_notas", datos={"notas": datos},
+                       fuente={"nombre": "Notas de Negocio", "url": None})
+
+
+def _h_listar_tareas(db: Session, user: User) -> dict:
+    """Chat-fix 2026-11-26 (C): listar tareas pendientes, solo lectura."""
+    if not user.is_admin:
+        return _no_disponible_demo(user)
+    rows = (db.query(BusinessTask).filter(BusinessTask.done == False)  # noqa: E712
+            .order_by(BusinessTask.id.desc()).limit(10).all())
+    if not rows:
+        return _respuesta("No tienes tareas pendientes en Negocio > Marketing.",
+                           tipo="listar_tareas", datos={"tareas": []})
+    datos = [{"id": t.id, "title": t.title, "done": t.done} for t in rows]
+    lineas = [f"- «{t.title}»" for t in rows]
+    return _respuesta(f"Tareas pendientes ({len(rows)}):\n" + "\n".join(lineas),
+                       tipo="listar_tareas", datos={"tareas": datos},
+                       fuente={"nombre": "Tareas de Negocio", "url": None})
+
+
+def _h_herramientas(norm: str) -> dict:
+    """Chat-fix 2026-11-26 (C): las 6 herramientas de Clases, con
+    su enlace real; si se nombra una, se explica esa (sin inventar
+    funciones que no tiene). Datos del registro HERRAMIENTAS_CLASES."""
+    herramientas = [
+        {"id": h["id"], "titulo": h["titulo"], "descripcion": h["descripcion"],
+         "enlace": h["enlace"], "ruta": h["ruta"]}
+        for h in HERRAMIENTAS_CLASES
+    ]
+    if "rentabilidad" in norm:
+        return _respuesta(
+            "Calculadora de rentabilidad (/estudiar#herramienta-rentabilidad): "
+            "con ingresos, costos variables y costos fijos calcula "
+            "rentabilidad = beneficio neto / costos totales × 100. "
+            "Dime los tres números y te la calculo aquí mismo.",
+            tipo="herramientas", datos={"herramientas": herramientas},
+            fuente={"nombre": "Herramientas de Clases", "url": "/estudiar"})
+    if "interes compuesto" in norm:
+        return _respuesta(
+            "Calculadora de interés compuesto "
+            "(/estudiar#herramienta-calculadora): calcula el interés "
+            "compuesto de una inversión.",
+            tipo="herramientas", datos={"herramientas": herramientas},
+            fuente={"nombre": "Herramientas de Clases", "url": "/estudiar"})
+    if "conversor" in norm or "convertir" in norm:
+        return _respuesta(
+            "Conversor BTC / USD en vivo (/estudiar#herramienta-conversor): "
+            "convierte entre bitcoin y dólares con el precio en vivo. "
+            "También puedes preguntarme «¿Cuánto vale el bitcoin?»",
+            tipo="herramientas", datos={"herramientas": herramientas},
+            fuente={"nombre": "Herramientas de Clases", "url": "/estudiar"})
+    lineas = ["Herramientas de Estudiar (/estudiar):"]
+    for h in herramientas:
+        lineas.append(f"- {h['titulo']}: {h['descripcion']} [{h['enlace']}]")
+    return _respuesta("\n".join(lineas),
+                       tipo="herramientas", datos={"herramientas": herramientas},
+                       fuente={"nombre": "Herramientas de Clases", "url": "/estudiar"})
+
+
+def _numero_es(texto: str) -> float | None:
+    """Número en formato español/inglés («1.000,50» o «1000.50») o None."""
+    t = (texto or "").strip().replace(" ", "").replace("$", "")
+    if not t:
+        return None
+    if "," in t and "." in t:
+        t = t.replace(".", "").replace(",", ".")
+    elif "," in t:
+        t = t.replace(",", ".")
+    try:
+        v = float(t)
+    except ValueError:
+        return None
+    if v < 0 or v > 1e12 or v != v or v in (float("inf"), float("-inf")):
+        return None
+    return v
+
+
+def _numero_etiquetado(norm: str, etiquetas: tuple[str, ...]) -> float | None:
+    """Primer número tras una de las etiquetas («ingresos 1000»,
+    «costos fijos: 300»). Sin etiqueta no hay número: no se adivina
+    a qué cifra corresponde cada valor."""
+    for et in etiquetas:
+        m = re.search(re.escape(et) + r"\s*:?\s*(\d[\d.,]*)", norm)
+        if m:
+            v = _numero_es(m.group(1))
+            if v is not None:
+                return v
+    return None
+
+
+def _h_rentabilidad(mensaje: str, norm: str) -> dict:
+    """Chat-fix 2026-11-26 (C): calcula la rentabilidad con la MISMA
+    fórmula de la calculadora de Estudiar (lib/rentabilidad.ts):
+    R = beneficio neto / costos totales × 100. Solo con los tres
+    números etiquetados; sin ellos se piden, nunca se inventan."""
+    ingresos = _numero_etiquetado(norm, ("ingresos", "ventas"))
+    variables = _numero_etiquetado(norm, ("costos variables", "variable"))
+    fijos = _numero_etiquetado(norm, ("costos fijos", "fijos", "fijo"))
+    if ingresos is None or variables is None or fijos is None:
+        return _respuesta(
+            "Para calcular la rentabilidad necesito los tres números: "
+            "ingresos, costos variables y costos fijos. Escríbelo así: "
+            "«Calcula la rentabilidad con ingresos 1000, costos "
+            "variables 200 y costos fijos 300».",
+            tipo="rentabilidad", datos={"faltan_datos": True},
+            fuente={"nombre": "Calculadora de rentabilidad", "url": "/estudiar"})
+    ct = variables + fijos
+    mn = ingresos - ct
+    mb = ingresos - variables
+    rent = (mn / ct * 100) if ct > 0 else None
+    pe = (fijos * ingresos / (ingresos - variables)) if ingresos > 0 and variables < ingresos else None
+    texto = (
+        f"Rentabilidad: {rent:.1f}% (beneficio neto ${mn:,.2f} sobre "
+        f"costos totales ${ct:,.2f}). Margen neto: "
+        f"{(mn / ingresos * 100) if ingresos > 0 else 0:.1f}% "
+        f"(${mn:,.2f} de ${ingresos:,.2f} de ingresos; margen bruto "
+        f"${mb:,.2f})."
+    )
+    if pe is not None:
+        texto += f" Punto de equilibrio: ${pe:,.2f} en ingresos."
+    texto += (" Cálculo con la fórmula de la calculadora de Estudiar "
+              "(/estudiar#herramienta-rentabilidad); no es consejo de inversión.")
+    return _respuesta(
+        texto, tipo="rentabilidad",
+        datos={"ingresos": ingresos, "costos_variables": variables,
+               "costos_fijos": fijos, "costos_totales": ct,
+               "margen_bruto": mb, "margen_neto": mn,
+               "rentabilidad_pct": rent, "punto_equilibrio": pe},
+        fuente={"nombre": "Calculadora de rentabilidad", "url": "/estudiar"})
+
+
+def _respuesta_internet(hallazgo: dict, mensaje: str) -> dict:
+    """Formatea un hallazgo de buscar_en_internet (RSS, DDG o
+    Wikipedia) con su vigencia y su confianza. Extraído del flujo
+    (e) de chat() para reutilizarlo en la intención `noticias`:
+    mismo texto, misma confianza, sin duplicar la lógica."""
+    consultado = dt.datetime.now(dt.timezone.utc).isoformat()
+    fuente = {"nombre": hallazgo["nombre"], "url": hallazgo["url"]}
+    texto = _cortar_en_punto_final(hallazgo["texto"])
+    fecha_hoy = dt.datetime.now(TZ_LA).strftime("%d/%m/%Y")
+    publicado_en = hallazgo.get("publicado_en")
+    if publicado_en:
+        vigencia = (f"Consultado el {fecha_hoy}; publicado el "
+                    f"{publicado_en[:10]}.")
+    else:
+        vigencia = (f"Consultado el {fecha_hoy}; la fuente no "
+                    "indica fecha del dato.")
+    texto = texto + "\n\n" + vigencia
+    confianza = 60
+    if hallazgo["nombre"] == "Página pública":
+        confianza = 40
+        texto += ("\n(Fuente no verificada: es una página pública "
+                  "sin contrastar con otra fuente.)")
+    elif hallazgo["nombre"] == "DuckDuckGo (resultados)":
+        confianza = 50
+    elif hallazgo["nombre"] == "Google News (RSS)":
+        confianza = 55
+    datos = {"fuente": fuente, "consultado_en": consultado,
+             "vigencia": vigencia}
+    if publicado_en:
+        datos["publicado_en"] = publicado_en
+    return _respuesta(
+        texto, tipo="internet", datos=datos, fuente=fuente,
+        consultado_en=consultado, confianza=confianza,
+    )
+
+
+def _h_noticias(principal, db: Session, mensaje: str) -> dict:
+    """Chat-fix 2026-11-26 (causa 4): las noticias van a Internet
+    (Google News RSS) ANTES que a la biblioteca: antes la
+    biblioteca casaba «bitcoin» y devolvía enlaces locales sin
+    tocar el RSS. Si el RSS no responde, «No sé» honesto en vez
+    de enlaces de Estudiar que no son noticias. PII nunca viaja."""
+    if _contiene_pii(mensaje):
+        return _respuesta(
+            "No puedo enviar esa pregunta a internet porque parece "
+            "contener datos personales (un correo o un teléfono). "
+            "Reformúlala sin datos personales, o pregúntame por datos "
+            "de la plataforma. Tu pregunta no quedó registrada.",
+            sin_respuesta=True, motivo="pii_en_pregunta", confianza=0)
+    hallazgo = buscar_en_internet(mensaje.strip())
+    if hallazgo is None:
+        _registrar_pregunta_para(principal, db, mensaje.strip())
+        return _h_sin_respuesta(motivo="internet_sin_resultado")
+    return _respuesta_internet(hallazgo, mensaje)
+
+
 def _fmt_local_hora(value: dt.datetime) -> str:
     """Fecha/hora en America/Los_Angeles para las confirmaciones."""
     return value.astimezone(TZ_LA).strftime("%d/%m/%Y %H:%M") + " (hora de Los Ángeles)"
@@ -2206,7 +2461,10 @@ def _detectar_resumen_modulo(norm: str) -> str | None:
     """Clave del módulo si el mensaje pide resumirlo/explicarlo
     ("resume el módulo Estudiar", "qué contiene Facturas"), o None."""
     if not any(k in norm for k in ("resum", "explica el modulo", "que contiene",
-                                   "que hay en el modulo", "de que trata el modulo")):
+                                   "que hay en el modulo", "de que trata el modulo",
+                                   # Chat-fix 2026-11-26 (C): «¿qué hace el
+                                   # módulo Estudiar?» también es un resumen.
+                                   "que hace", "para que sirve", "que es el modulo")):
         return None
     tokens = set(norm.split())
     for clave, (label, _hint, _ruta) in MODULOS_RESUMEN.items():
@@ -2507,6 +2765,17 @@ _INTENCIONES: list[tuple[str, tuple[str, ...], frozenset]] = [
     ("senales", ("senal",), frozenset()),
     ("analisis", ("analisis", "analiza", "mercado", "tendencia"),
      frozenset(("mercado", "tendencia"))),
+    # Chat-fix 2026-11-26: «rentabilidad» va ANTES que «facturas»:
+    # «ingresos» es clave de facturas y empataba (55-55) con
+    # rentabilidad, ganando facturas por orden. «Rentabilidad» es
+    # la palabra inequívoca; «¿cuánto hemos vendido?» no la trae.
+    # «herramientas» va ANTES que «rentabilidad»: «busco la
+    # calculadora de rentabilidad» es buscar la herramienta, no
+    # calcularla (sin números no hay cálculo); «calcula la
+    # rentabilidad con ingresos…» no trae «calculadora», así que
+    # sigue llegando a rentabilidad.
+    ("herramientas", ("herramienta", "herramientas", "calculadora"), frozenset()),
+    ("rentabilidad", ("rentabilidad",), frozenset()),
     ("facturas", ("factura", "venta", "vendid", "ingresos"),
      frozenset(("venta", "vendid"))),
     ("contactos", ("contacto", "clientes"), frozenset()),
@@ -2514,6 +2783,13 @@ _INTENCIONES: list[tuple[str, tuple[str, ...], frozenset]] = [
     ("flujos", ("flujos", "automatizacion", "automatizaciones"), frozenset()),
     ("clases", ("clase", "clases", "curso"), frozenset()),
     ("novedades", ("novedad", "novedades", "que hay nuevo"), frozenset()),
+    # Chat-fix 2026-11-26 (causa 4 + C): noticias por RSS (antes
+    # que la biblioteca), listas de notas/tareas, herramientas y
+    # rentabilidad. "noticias" no casa con "novedades": son rutas
+    # distintas (RSS externo vs. novedades de Inicio).
+    ("noticias", ("noticia", "noticias", "actualidad", "ultima hora"), frozenset()),
+    ("listar_notas", ("nota", "notas"), frozenset()),
+    ("listar_tareas", ("tarea", "tareas"), frozenset()),
 ]
 _CREACION_IDS = frozenset(("crear_cita", "crear_nota", "crear_tarea", "crear_borrador"))
 
@@ -2608,6 +2884,17 @@ def _despachar_intencion(iid: str, db: Session, user, mensaje: str, norm: str) -
         return _h_clases(db)
     if iid == "novedades":
         return _h_novedades(db)
+    # Chat-fix 2026-11-26 (causa 4 + C).
+    if iid == "noticias":
+        return _h_noticias(user, db, mensaje)
+    if iid == "listar_notas":
+        return _h_listar_notas(db, user)
+    if iid == "listar_tareas":
+        return _h_listar_tareas(db, user)
+    if iid == "herramientas":
+        return _h_herramientas(norm)
+    if iid == "rentabilidad":
+        return _h_rentabilidad(mensaje, norm)
     return None
 
 
@@ -2686,6 +2973,111 @@ def _aclaracion_alternativas(norm: str) -> dict | None:
         return None
     return {"pregunta": f"¿Te refieres a «{a}» o a «{b}»?",
             "opciones": [a, b]}
+
+
+# --------------------------------------- arrastre de intención/tema (C-2) --
+# Chat-fix 2026-11-26 (causa 3): la memoria de 6 turnos solo
+# resolvía referencias a objetos creados («esa cita»), NO la
+# intención: «¿Y el de Crecimiento?» tras preguntar por Esencial
+# devolvía «No sé». Ahora el seguimiento corto («¿Y el de…?»,
+# «¿y ese?») hereda el tema del historial: planes, noticias o
+# precio. La expansión solo añade palabras del tema anterior a la
+# norma de enrutado; el mensaje original sigue intacto para
+# Internet y la biblioteca.
+_PLANES_SEGUIMIENTO = ("negocio total", "crecimiento", "esencial")
+_MONEDAS_SEGUIMIENTO = (("bitcoin", "BTC"), ("btc", "BTC"),
+                        ("ethereum", "ETH"), ("eth", "ETH"),
+                        ("usdt", "USDT"), ("bnb", "BNB"))
+
+
+def _ultimo_tema(historial) -> tuple[str | None, str | None]:
+    """(kind, valor) del tema de la conversación, o (None, None).
+    Primero los turnos del USUARIO (sus palabras mandan: el tema
+    de una noticia se saca de su pregunta, no de la respuesta del
+    asistente, que trae el texto entero del RSS); si el usuario no
+    dejó tema, lo marca la última respuesta del asistente."""
+    turnos = historial or []
+    for turno in reversed(turnos):
+        if turno.get("rol") != "usuario":
+            continue
+        texto = _norm(turno.get("texto") or "")
+        if not texto:
+            continue
+        if "plan" in texto or any(p in texto for p in _PLANES_SEGUIMIENTO):
+            return ("planes", None)
+        if "noticia" in texto or "actualidad" in texto:
+            # _norm deja «¿» al inicio: se quita antes de buscar el líder.
+            tema = texto.strip("¿?¡! ").strip()
+            for lider in ("que noticias hay de ", "que noticias hay sobre ",
+                          "noticias de ", "noticias sobre ", "que paso con ",
+                          "que ha pasado con "):
+                if tema.startswith(lider):
+                    tema = tema[len(lider):]
+                    break
+            tema = re.sub(r"\s+(hoy|ayer|ahora)\s*$", "",
+                          tema.strip("¿?¡! ")).strip()
+            return ("noticias", tema or None)
+        for nombre, simbolo in _MONEDAS_SEGUIMIENTO:
+            if nombre in texto and any(
+                    k in texto for k in ("precio", "vale", "cuanto", "cotizacion")):
+                return ("precio", simbolo)
+    for turno in reversed(turnos):
+        texto = _norm(turno.get("texto") or "")
+        if not texto:
+            continue
+        if "plan" in texto or any(p in texto for p in _PLANES_SEGUIMIENTO):
+            return ("planes", None)
+        if "noticia" in texto or "actualidad" in texto:
+            return ("noticias", None)
+        for nombre, simbolo in _MONEDAS_SEGUIMIENTO:
+            if nombre in texto and any(
+                    k in texto for k in ("precio", "vale", "cuanto", "cotizacion")):
+                return ("precio", simbolo)
+    return (None, None)
+
+
+def _es_seguimiento(norm: str, historial) -> bool:
+    """True si el mensaje es un seguimiento corto que necesita el
+    tema anterior: empieza por «y…» o por un demostrativo/artículo
+    («el de…», «ese», «este»), con 8 palabras como mucho."""
+    if not historial:
+        return False
+    # _norm NO quita «¿» ni «?»: «¿y el de…?» empieza por «¿», no por «y».
+    limpio = norm.strip("¿?¡! ").strip()
+    palabras = limpio.split()
+    if not palabras or len(palabras) > 8:
+        return False
+    if limpio.startswith("y "):
+        return True
+    if palabras[0] in ("el", "la", "los", "las", "ese", "esa",
+                       "este", "esta", "aquel", "aquella"):
+        return True
+    return any(p in palabras for p in ("ese", "esa", "este", "esta"))
+
+
+def _expandir_seguimiento(norm: str, historial) -> str:
+    """Norma de enrutado con el tema anterior heredado, o la norma
+    tal cual si no es un seguimiento. El plan nombrado en el propio
+    mensaje manda siempre: la expansión solo añade el prefijo
+    («plan …», «noticias de …», «precio …») que falta para que el
+    enrutado lo vea."""
+    if not _es_seguimiento(norm, historial):
+        return norm
+    kind, valor = _ultimo_tema(historial)
+    if kind == "planes" and "plan" not in norm:
+        return "plan " + norm
+    if kind == "noticias":
+        for nombre, _simbolo in _MONEDAS_SEGUIMIENTO:
+            if nombre in norm:
+                return "noticias de " + nombre
+        if valor:
+            return "noticias de " + valor + " " + norm
+        return "noticias " + norm
+    if kind == "precio" and valor:
+        moneda = valor.lower()
+        if moneda not in norm:
+            return "precio " + moneda + " " + norm
+    return norm
 
 
 # --------------------------------------- referencias al último objeto (C-2) --
@@ -2999,8 +3391,9 @@ class ChatIn(BaseModel):
     # Transversal 2026-11-24: tope Pydantic (antes solo comprobación
     # manual en el handler, que devolvía 400; ahora 422).
     mensaje: str = Field("", max_length=MAX_MENSAJE)
-    # C-2: últimos turnos de la conversación (máx. 6), opcionales.
-    historial: list[HistorialTurno] | None = Field(default=None, max_length=6)
+    # C-2: últimos turnos de la conversación (máx. HISTORIAL_MAX_TURNOS,
+    # 12 por defecto, configurable por ASISTENTE_HISTORIAL_MAX_TURNOS).
+    historial: list[HistorialTurno] | None = Field(default=None, max_length=HISTORIAL_MAX_TURNOS)
 
 
 @router.get("/capacidades")
@@ -3173,6 +3566,15 @@ def chat(payload: ChatIn, request: Request,
             asistente_limiter.window,
         )
     norm = _norm(mensaje)
+    # Chat-fix 2026-11-26 (causa 3 + E): el historial se construye
+    # AQUÍ (antes se construía en (a2), después de planes) y cada
+    # turno se recorta a 400 caracteres: el enrutado ya puede usar
+    # el tema anterior y el payload no crece con textos largos.
+    historial = [
+        {"rol": t.rol,
+         "texto": (t.texto or "")[:HISTORIAL_TURNO_MAX_CHARS]}
+        for t in (payload.historial or [])
+    ]
     es_orden = _es_orden_creacion(norm)
     # C-2: "cámbiala a las 11" también es una orden de mutación
     # (cambiar la hora de la cita referida): el replay idempotente
@@ -3253,15 +3655,15 @@ def chat(payload: ChatIn, request: Request,
     # que "¿cuánto vale el plan Esencial?" no caiga en la intención
     # `precio` (BTC). Después de las reglas (M6: una regla sobre
     # planes sigue ganando, pero marcada).
+    # Chat-fix 2026-11-26 (causa 3): el seguimiento hereda el tema
+    # ANTES de enrutar («¿Y el de Crecimiento?» -> «plan …»);
+    # las reglas enseñadas ya se resolvieron con la norma original.
+    norm = _expandir_seguimiento(norm, historial)
     if _es_pregunta_planes(norm):
         return _completar(_h_planes(db, user, norm), confianza=85)
     # (a2) Referencias al último objeto creado (C-2): el historial
     # de la petición resuelve "esa cita" / "cámbiala a las 11". Si
     # no hay referencia, sigue el flujo normal.
-    historial = [
-        {"rol": t.rol, "texto": t.texto}
-        for t in (payload.historial or [])
-    ]
     resp_ref = _h_referencia(db, user, mensaje, norm, historial)
     if resp_ref is not None:
         resp_ref = _completar(resp_ref, confianza=80)
@@ -3349,45 +3751,10 @@ def chat(payload: ChatIn, request: Request,
             sugerencias=_SUGERENCIAS_LECTURA), confianza=0)
     hallazgo = buscar_en_internet(mensaje.strip())
     if hallazgo is not None:
-        consultado = dt.datetime.now(dt.timezone.utc).isoformat()
-        fuente = {"nombre": hallazgo["nombre"], "url": hallazgo["url"]}
-        # F3-4: corte en punto final + línea de vigencia (la fuente
-        # no indica fecha del dato, y no se finge que la tenga).
-        texto = _cortar_en_punto_final(hallazgo["texto"])
-        fecha_hoy = dt.datetime.now(TZ_LA).strftime("%d/%m/%Y")
-        publicado_en = hallazgo.get("publicado_en")
-        if publicado_en:
-            vigencia = (f"Consultado el {fecha_hoy}; publicado el "
-                        f"{publicado_en[:10]}.")
-        else:
-            vigencia = (f"Consultado el {fecha_hoy}; la fuente no "
-                        "indica fecha del dato.")
-        texto = texto + "\n\n" + vigencia
-        # M2: origen degradado — "Página pública" tiene menos
-        # confianza que Wikipedia y lleva la etiqueta "fuente no
-        # verificada"; los resultados de búsqueda y el RSS, intermedia.
-        confianza = 60
-        if hallazgo["nombre"] == "Página pública":
-            confianza = 40
-            texto += ("\n(Fuente no verificada: es una página pública "
-                      "sin contrastar con otra fuente.)")
-        elif hallazgo["nombre"] == "DuckDuckGo (resultados)":
-            confianza = 50
-        elif hallazgo["nombre"] == "Google News (RSS)":
-            confianza = 55
-        datos = {"fuente": fuente, "consultado_en": consultado,
-                 "vigencia": vigencia}
-        if publicado_en:
-            datos["publicado_en"] = publicado_en
-        return _respuesta(
-            texto,
-            tipo="internet",
-            datos=datos,
-            fuente=fuente,
-            consultado_en=consultado,
-            sugerencias=_SUGERENCIAS_LECTURA,
-            confianza=confianza,
-        )
+        # Chat-fix 2026-11-26: formato compartido con la intención
+        # `noticias` (_respuesta_internet): mismo texto, vigencia y
+        # confianza, sin duplicar la lógica.
+        return _respuesta_internet(hallazgo, mensaje.strip())
     # F3-4: desambiguación con opciones en vez de "sin respuesta"
     # cuando la pregunta ofrece dos alternativas ("¿A o B?").
     acl = _aclaracion_alternativas(norm)

@@ -11,25 +11,22 @@ import { safeHttpHref } from "../lib/urls";
 import { ageInMinutes, dateKeyInTz } from "../lib/dates";
 import { OPEN_ASISTENTE_EVENT } from "../lib/herramientas";
 import {
+  CHAT_WAKING_AFTER_MS,
   accionDestino,
   buildHistorial,
   diaBoundsISO,
   esOrdenCrearCita,
   extractPrecio,
-  getCapacidades,
   getUso,
   listPreguntas,
   newIdempotencyKey,
-  normalizeSugerencias,
   postChat,
   postFeedback,
   type AsistenteAccion,
   type AsistenteAclaracion,
-  type AsistenteComando,
   type AsistenteFeedbackVoto,
   type AsistenteFuente,
   type AsistenteRecurso,
-  type AsistenteSugerencia,
   type AsistenteUso,
 } from "../lib/asistente";
 import { splitLinks } from "../lib/linkify";
@@ -75,6 +72,8 @@ type ChatMsg = {
   idempotencyKey?: string;
   /** El error es el límite diario: mostrar el enlace a /planes. */
   showPlanesLink?: boolean;
+  /** El error es sesión expirada (401): mostrar el enlace a entrar. */
+  showLoginLink?: boolean;
   /** Fuente externa consultada + fecha (contrato 2026-11-23). */
   fuente?: AsistenteFuente | null;
   consultado_en?: string | null;
@@ -189,6 +188,8 @@ type ChatBubbleLabels = {
   // Corrida 2026-11-26 (Agente 1).
   feedbackError: string;
   viewPlans: string;
+  /** Chat-fix 2026-11-26 (causa 2): texto del botón de entrar. */
+  loginCta: string;
   createdTitle: string;
   createdClient: string;
   createdService: string;
@@ -265,7 +266,7 @@ const ChatBubble = memo(function ChatBubble({
   return (
     <div className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
       <div
-        className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+        className={`max-w-[92%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
           m.role === "user"
             ? "rounded-br-md bg-emerald-700 text-white"
             : m.role === "error"
@@ -583,6 +584,19 @@ const ChatBubble = memo(function ChatBubble({
               {labels.actionDone.replace("{tipo}", m.accion.tipo)}
             </p>
           )}
+        {/* Chat-fix 2026-11-26 (causa 2): sesión expirada (401) — el
+            chat ya no redirige a /login; el mensaje y el botón de
+            entrar viven en la propia burbuja de error. */}
+        {m.role === "error" && m.showLoginLink && (
+          <div className="mt-2">
+            <Link
+              href={loginUrl(typeof window !== "undefined" ? window.location.pathname : "/asistente")}
+              className="inline-flex min-h-[36px] items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            >
+              {labels.loginCta} →
+            </Link>
+          </div>
+        )}
         {/* C-1 (2026-11-26): el 429 diario llega con su detalle y el
             enlace a /planes; los demás errores usan el genérico. */}
         {m.role === "error" && m.showPlanesLink && (
@@ -683,6 +697,7 @@ function AsistenteChatBody() {
       // Corrida 2026-11-26 (Agente 1).
       feedbackError: t.asistente.feedbackError,
       viewPlans: t.asistente.viewPlans,
+      loginCta: t.asistente.loginCta,
       createdTitle: t.asistente.createdTitle,
       createdClient: t.asistente.createdClient,
       createdService: t.asistente.createdService,
@@ -725,8 +740,9 @@ function AsistenteChatBody() {
   }, [messages]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
-  const [comandos, setComandos] = useState<AsistenteComando[]>([]);
-  const [sugerencias, setSugerencias] = useState<AsistenteSugerencia[]>([]);
+  // Chat-fix 2026-11-26 (causa 1): el servidor está despertando
+  // (cold start): se muestra a los 20 s sin respuesta.
+  const [waking, setWaking] = useState(false);
   // F3 (2026-11-23): rol para filtrar los chips de creación de admin.
   // Empieza en false (fail-closed, como ModuleNav) hasta que /me confirme.
   const [isAdmin, setIsAdmin] = useState(false);
@@ -815,25 +831,11 @@ function AsistenteChatBody() {
     setGreetingContextApplied(true);
   }, [greetingContextApplied, usoLoaded, citasHoy, uso, t]);
 
-  // Capacidades (chips de comandos) al montar, solo con sesión.
-  // Invitado (Fase 1): sin /me ni capacidades — /me con token de
-  // invitado no tiene fila de usuario y un 401 expulsaría la prueba; el
-  // invitado nunca es admin y los chips llegan con las respuestas.
+  // Rol (F3): para el saludo contextual y las citas de hoy.
+  // Ante error se asume no-admin (fail-closed).
   useEffect(() => {
     if (!getToken() || isGuest()) return;
     let cancelled = false;
-    (async () => {
-      try {
-        const res = await getCapacidades();
-        if (!cancelled) setComandos(res.comandos ?? []);
-      } catch {
-        // Sin chips si fallan las capacidades: el chat sigue funcionando.
-        if (!cancelled) setComandos([]);
-      }
-    })();
-    // Rol (F3): los chips de creación de admin solo se muestran a admin.
-    // Ante error se asume no-admin (fail-closed): el chat sigue
-    // funcionando, solo sin esos chips.
     api.me().then((m) => { if (!cancelled) setIsAdmin(!!m.is_admin); }).catch(() => {});
     return () => {
       cancelled = true;
@@ -866,16 +868,40 @@ function AsistenteChatBody() {
       // A6/M3: una clave por intento; el reintento reutiliza la misma.
       const idempotencyKey = opts?.idempotencyKey ?? newIdempotencyKey();
       // C-2: los últimos turnos viajan con el mensaje para que el
-      // backend resuelva referencias ("esa cita", "cámbiala a las 11").
+      // backend resuelva referencias ("esa cita", "cámbiala a las 11")
+      // y arrastre el tema ("¿Y el de Crecimiento?").
       const historial = buildHistorial(messagesRef.current);
       sendingRef.current = true;
       setTyping(true);
       setMessages((prev) => [...prev, { id: nextMsgId++, role: "user", text, created_at: Date.now() }]);
       setInput("");
-      setSugerencias([]);
       setPendingCita(null);
+      // Chat-fix 2026-11-26 (causa 1): a los 20 s sin respuesta se
+      // avisa de que el servidor está despertando (cold start del
+      // free tier: la API tarda ~53 s en despertar).
+      const wakeTimer = setTimeout(() => setWaking(true), CHAT_WAKING_AFTER_MS);
       try {
-        const res = await postChat(text, { idempotencyKey, historial });
+        // Reintento ÚNICO ante timeout, misma Idempotency-Key: el
+        // primer intento despierta el servidor y el segundo ya lo
+        // encuentra caliente. Las mutaciones no se duplican: el
+        // backend hace replay por la clave (A6/M3).
+        let res: Awaited<ReturnType<typeof postChat>> | null = null;
+        let attempt = 0;
+        for (;;) {
+          try {
+            res = await postChat(text, { idempotencyKey, historial });
+            break;
+          } catch (e) {
+            const k = e instanceof ApiError ? e.key : "unknown";
+            if (k === "timeout" && attempt === 0) {
+              attempt += 1;
+              setWaking(true);
+              continue;
+            }
+            throw e;
+          }
+        }
+        if (!res) throw new Error("sin respuesta del asistente");
         // Refresco de paneles (P2): si el Asistente ejecutó una acción,
         // los catálogos memoizados quedan viejos — se invalidan para que
         // el módulo afectado se vuelva a pedir al visitarlo.
@@ -899,21 +925,22 @@ function AsistenteChatBody() {
             ruta: res.ruta ?? null,
           },
         ]);
-        // F2-8: las sugerencias llegan normalizadas (string antiguo u
-        // objeto con requiere_admin); el filtrado por rol es por la
-        // marca, no por el prefijo "Crea ".
-        setSugerencias(normalizeSugerencias(res.sugerencias));
+        // Chat-fix 2026-11-26 (causa 5): el backend ya no devuelve
+        // sugerencias y el chat ya no las muestra ni las pide.
         // C-1: tras enviar, los restantes cambian: refrescar la línea.
         void fetchUso();
       } catch (err) {
-        // Un 401 con sesión expirada ya redirige al login desde el cliente
-        // central; aquí solo queda el resto de fallos, sin trazas técnicas.
+        // Chat-fix 2026-11-26 (causa 2): un 401 (sesión expirada, el
+        // JWT dura 60 min sin refresh) ya NO redirige a /login desde
+        // el cliente central (postChat lo desactiva): el mensaje
+        // claro vive en el propio chat, con el botón de entrar.
         const apiErr = err instanceof ApiError ? err : null;
         const key = apiErr ? apiErr.key : "unknown";
         // C-1: el 429 diario trae su explicación en `detail` ("Has
         // llegado a tu límite diario…"): se muestra tal cual, con el
         // enlace a /planes, en vez del genérico de "demasiadas seguidas".
         // Un 429 de ritmo (sin ese texto) sigue usando el genérico.
+        const isSessionExpired = key === "unauthorized";
         const isDailyLimit =
           key === "tooManyRequests" &&
           !!apiErr?.detail &&
@@ -923,15 +950,23 @@ function AsistenteChatBody() {
           {
             id: nextMsgId++,
             role: "error",
-            text: isDailyLimit && apiErr?.detail ? apiErr.detail : errorKeyToString(key, t),
+            text: isSessionExpired
+              ? t.asistente.errSessionExpired
+              : isDailyLimit && apiErr?.detail
+                ? apiErr.detail
+                : errorKeyToString(key, t),
             created_at: Date.now(),
-            failedInput: text,
+            // Sin sesión no hay reintento: primero hay que entrar.
+            failedInput: isSessionExpired ? undefined : text,
             failedKey: key,
             idempotencyKey,
             showPlanesLink: isDailyLimit,
+            showLoginLink: isSessionExpired,
           },
         ]);
       } finally {
+        clearTimeout(wakeTimer);
+        setWaking(false);
         setTyping(false);
         sendingRef.current = false;
       }
@@ -977,28 +1012,16 @@ function AsistenteChatBody() {
     setMessages([
       { id: nextMsgId++, role: "assistant", text: t.asistente.greeting, created_at: Date.now(), isGreeting: true },
     ]);
-    setSugerencias([]);
     setPendingCita(null);
     setGreetingContextApplied(false);
   }, [t]);
 
-  // Chips: tras cada respuesta mandan las sugerencias del backend; al
-  // inicio, los ejemplos de las capacidades. Un chip rellena el input y
-  // pone el foco (no envía solo: evita ejecutar una acción por un toque).
-  // F2-8 (chat-potencia): las sugerencias de creación de admin se
-  // filtran por su marca `requiere_admin`, no por el prefijo "Crea " (que
-  // no funcionaba en inglés y era frágil ante cambios de redactado). Las
-  // de lectura sensible SE mantienen visibles: la decisión M1 es de Rubén
-  // y está pendiente. En `sin_respuesta` estas mismas sugerencias son los
-  // chips de reformulación, y el cuerpo es compartido: se ven igual en el
-  // flotante que en /asistente (F3-3).
-  const chips: { label: string; title?: string; admin?: boolean }[] = (
-    sugerencias.length > 0
-      ? sugerencias.map((s) => ({ label: s.label, admin: s.requiere_admin }))
-      : comandos
-          .filter((c) => isAdmin || !c.requiere_admin)
-          .map((c) => ({ label: c.ejemplo, title: c.descripcion, admin: c.requiere_admin }))
-  ).filter((c) => isAdmin || !c.admin);
+  // Chat-fix 2026-11-26 (causa 5): SIN chips ni preguntas
+  // predeterminadas. Antes aquí iban las sugerencias del backend y
+  // los ejemplos de /capacidades; Rubén las quiere fuera: el chat
+  // es solo historial + input. Las aclaraciones del backend (fecha
+  // u hora ambiguas, «¿A o B?») NO son sugerencias: son preguntas
+  // necesarias para completar la acción y se mantienen en la burbuja.
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -1042,7 +1065,7 @@ function AsistenteChatBody() {
         role="log"
         aria-live="polite"
         aria-label={t.asistente.title}
-        className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
+        className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5"
       >
         {messages.map((m, i) => {
           // Fase 6, tarea 3: la pregunta que originó esta respuesta
@@ -1072,7 +1095,7 @@ function AsistenteChatBody() {
           );
         })}
         {typing && (
-          <div className="flex justify-start">
+          <div className="flex flex-col items-start gap-2">
             <div
               aria-label={t.asistente.typing}
               className="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-zinc-700 bg-zinc-800 px-3.5 py-3"
@@ -1082,6 +1105,13 @@ function AsistenteChatBody() {
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-zinc-400 motion-safe:animate-bounce [animation-delay:150ms]" />
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-zinc-400 motion-safe:animate-bounce [animation-delay:300ms]" />
             </div>
+            {/* Chat-fix 2026-11-26 (causa 1): estado visible de cold
+                start en vez de un error genérico a los 20 s. */}
+            {waking && (
+              <p role="status" className="text-xs leading-relaxed text-amber-300">
+                {t.asistente.wakingServer}
+              </p>
+            )}
           </div>
         )}
       </div>
@@ -1112,37 +1142,9 @@ function AsistenteChatBody() {
         </div>
       )}
 
-      {chips.length > 0 && hasSession && (
-        <div className="border-t border-zinc-800 px-4 pb-1 pt-3">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            {t.asistente.suggestionsTitle}{" "}
-            <span className="font-normal normal-case tracking-normal text-zinc-400">
-              {t.asistente.chipsHint}
-            </span>
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {chips.map((c) => (
-              <button
-                key={c.label}
-                type="button"
-                title={c.title}
-                onClick={() => {
-                  setInput(c.label);
-                  inputRef.current?.focus();
-                }}
-                className="min-h-[36px] rounded-full border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs text-zinc-200 hover:border-emerald-600 hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
-              >
-                {c.label}
-                {c.admin && (
-                  <span className="ml-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
-                    {t.asistente.adminBadge}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* Chat-fix 2026-11-26 (causa 5): aquí iban los chips de
+          sugerencias / ejemplos de capacidades. Eliminados: el chat
+          es solo historial + input, sin preguntas predeterminadas. */}
 
       {/* A-2: confirmación previa antes de enviar una orden de cita. */}
       {pendingCita && hasSession && (
@@ -1170,7 +1172,7 @@ function AsistenteChatBody() {
         </div>
       )}
 
-      <div className="flex gap-2 border-t border-zinc-800 px-4 py-3">
+      <div className="flex gap-2 border-t border-zinc-800 px-5 py-4">
         <input
           ref={inputRef}
           aria-label={t.asistente.inputAria}
@@ -1183,13 +1185,13 @@ function AsistenteChatBody() {
           }}
           placeholder={t.asistente.inputPlaceholder}
           maxLength={1000}
-          className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-200 placeholder:text-zinc-400 focus:border-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 disabled:opacity-50"
+          className="min-h-[48px] min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm text-zinc-200 placeholder:text-zinc-400 focus:border-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 disabled:opacity-50"
         />
         <button
           type="button"
           onClick={() => void send(input)}
           disabled={!hasSession || typing || !input.trim()}
-          className="min-h-[44px] shrink-0 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+          className="min-h-[48px] shrink-0 rounded-lg bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
         >
           {typing ? t.asistente.sending : t.asistente.send}
         </button>
@@ -1324,7 +1326,7 @@ export function AsistenteChat() {
           role="dialog"
           aria-modal="false"
           aria-label={t.asistente.title}
-          className="fixed inset-x-4 bottom-28 z-50 flex h-[min(70dvh,560px)] flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-900 shadow-2xl sm:inset-x-auto sm:bottom-24 sm:right-6 sm:w-[380px]"
+          className="fixed inset-x-4 bottom-28 z-50 flex h-[min(78dvh,680px)] flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-900 shadow-2xl sm:inset-x-auto sm:bottom-24 sm:right-6 sm:w-[440px]"
         >
           <header className="flex items-center justify-between gap-2 border-b border-zinc-800 px-4 py-3">
             <h2 className="flex items-center gap-2 text-sm font-bold text-zinc-100">
@@ -1369,12 +1371,12 @@ export function AsistenteChat() {
         aria-label={open ? t.asistente.closeAria : t.asistente.openAria}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-20 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-700 text-white shadow-2xl ring-4 ring-zinc-900/60 transition-transform hover:scale-105 hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:bottom-6 sm:right-6"
+        className="fixed bottom-20 right-4 z-50 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-700 text-white shadow-2xl ring-4 ring-zinc-900/60 transition-transform hover:scale-105 hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:bottom-6 sm:right-6"
       >
         {open ? (
           <span aria-hidden="true" className="text-2xl leading-none">×</span>
         ) : (
-          <ChatIcon size={26} />
+          <ChatIcon size={30} />
         )}
       </button>
     </>
@@ -1386,8 +1388,8 @@ export function AsistenteChat() {
  * (el componente se oculta solo si no eres admin). */
 export function AsistentePanel() {
   return (
-    <div className="space-y-4">
-      <div className="flex h-[70dvh] min-h-[420px] flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-900">
+    <div className="mx-auto w-full max-w-4xl space-y-4">
+      <div className="flex h-[78dvh] min-h-[560px] flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-900">
         <AsistenteChatBody />
       </div>
       <PreguntasEnsenar />

@@ -329,6 +329,11 @@ export async function request<T>(
      * fallos transitorios (red/timeout o 502/503/504). Nunca se reintentan
      * POST/PUT/PATCH/DELETE ni 4xx. */
     retry?: boolean;
+    /** Chat-fix 2026-11-26: no redirigir a /login ante un 401; el
+     * llamador (el chat) muestra el mensaje en su propia UI
+     * («tu sesión expiró, vuelve a entrar»). Por defecto sigue
+     * redirigiendo, como siempre: solo el chat lo desactiva. */
+    skipUnauthorizedRedirect?: boolean;
   } = {},
 ): Promise<T> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -376,7 +381,7 @@ export async function request<T>(
         await sleep(backoffMs[i] ?? 1500, opts.signal);
         continue;
       }
-      if (res.status === 401 && opts.auth) handleUnauthorized();
+      if (res.status === 401 && opts.auth && !opts.skipUnauthorizedRedirect) handleUnauthorized();
       const detail = await errorDetail(res);
       throw new ApiError(res.status, detail || res.statusText, {
         key: errorKeyForStatus(res.status),

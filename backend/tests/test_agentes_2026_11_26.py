@@ -276,10 +276,15 @@ def test_historial_cambiar_sin_referencia_pregunta(client, admin_headers):
 
 
 def test_historial_mas_de_6_turnos_422(client, admin_headers):
-    """C-2: el historial tiene tope de 6 turnos (Pydantic, 422)."""
-    historial = [{"rol": "usuario", "texto": "hola"}] * 7
+    """C-2 (chat-fix 2026-11-26): el historial tiene tope de 12
+    turnos (antes 6), configurable por ASISTENTE_HISTORIAL_MAX_TURNOS."""
+    historial = [{"rol": "usuario", "texto": "hola"}] * 13
     r = _chat(client, admin_headers, "hola", historial=historial)
     assert r.status_code == 422, r.text
+    # 12 turnos sí pasan (el tope nuevo).
+    historial = [{"rol": "usuario", "texto": "hola"}] * 12
+    r = _chat(client, admin_headers, "hola", historial=historial)
+    assert r.status_code == 200, r.text
 
 
 def test_historial_rol_invalido_422(client, admin_headers):
@@ -984,15 +989,17 @@ def test_novedades_y_clases_con_extracto(client, admin_headers, app):
 
 def test_herramienta_rentabilidad_en_biblioteca(client, admin_headers):
     """B7: la calculadora de rentabilidad está en el índice y se
-    encuentra por biblioteca."""
+    encuentra por biblioteca. Chat-fix 2026-11-26 (C): la pregunta
+    directa por la herramienta ahora la explica el handler de
+    herramientas (mismo enlace real, sin pasar por la biblioteca)."""
     r = _chat(client, admin_headers, "Busco la calculadora de rentabilidad")
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["accion"]["tipo"] == "biblioteca", body
-    rec = next((x for x in body["recursos"]
-                if x["id"] == "herramienta:rentabilidad"), None)
-    assert rec is not None, body
-    assert rec["enlace"] == "/estudiar#herramienta-rentabilidad"
+    assert body["accion"]["tipo"] == "herramientas", body
+    herr = next((x for x in body["accion"]["datos"]["herramientas"]
+                 if x["id"] == "herramienta:rentabilidad"), None)
+    assert herr is not None, body
+    assert herr["enlace"] == "/estudiar#herramienta-rentabilidad"
 
 
 # ------------------------------------------------------- B2 QA: deny_linked_reader --

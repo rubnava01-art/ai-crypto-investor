@@ -257,7 +257,9 @@ def test_ayuda_y_fallback(client, admin_headers, monkeypatch):
     # Fase 6, tarea 2: el fallback es "No sé" explícito.
     assert "No sé" in r.json()["respuesta"]
     assert "no tengo una fuente" in r.json()["respuesta"]
-    assert len(r.json()["sugerencias"]) == 3
+    # Chat-fix 2026-11-26 (causa 5): el chat ya no devuelve
+    # sugerencias; el campo queda como lista vacía.
+    assert r.json()["sugerencias"] == []
 
 
 # ------------------------------------------------------------------ mutaciones --
@@ -489,9 +491,12 @@ def test_pregunta_tarea_no_crea(client, admin_headers, app, monkeypatch):
         assert "creada" not in body["respuesta"].lower()
         assert db.query(BusinessTask).count() == antes
         # "tarea pendiente" en pregunta tampoco crea (antes creaba una tarea "?").
+        # Chat-fix 2026-11-26 (C): la pregunta ahora LISTA las tareas
+        # pendientes (solo lectura) en vez de caer en "No sé": sigue
+        # sin crear nada (el conteo no cambia).
         r = _chat(client, admin_headers, "¿Tengo alguna tarea pendiente?")
         assert r.status_code == 200, r.text
-        assert r.json()["accion"] is None
+        assert r.json()["accion"]["tipo"] == "listar_tareas"
         assert "creada" not in r.json()["respuesta"].lower()
         assert db.query(BusinessTask).count() == antes
     finally:

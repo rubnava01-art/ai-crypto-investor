@@ -48,7 +48,7 @@ import {
   newIdempotencyKey,
 } from "./asistente";
 
-test("buildHistorial: últimos 6 turnos, sin saludo ni errores", () => {
+test("buildHistorial: últimos 12 turnos, sin saludo ni errores, recortados a 400 caracteres", () => {
   const msgs = [
     { role: "assistant", text: "Hola, soy tu asistente.", isGreeting: true },
     { role: "user", text: "¿Cuánto vale el bitcoin?" },
@@ -62,7 +62,9 @@ test("buildHistorial: últimos 6 turnos, sin saludo ni errores", () => {
   ];
   // D1 (QA 2026-11-26): el contrato del backend es
   // {rol: "usuario"|"asistente"} — user→usuario, assistant→asistente.
+  // Chat-fix 2026-11-26: de 6 a 12 turnos (aquí hay 8 y pasan todos).
   assert.deepEqual(buildHistorial(msgs), [
+    { rol: "usuario", texto: "¿Cuánto vale el bitcoin?" },
     { rol: "asistente", texto: "$100,000" },
     { rol: "usuario", texto: "¿Y el ethereum?" },
     { rol: "asistente", texto: "$3,000" },
@@ -70,6 +72,18 @@ test("buildHistorial: últimos 6 turnos, sin saludo ni errores", () => {
     { rol: "asistente", texto: "Nota creada" },
     { rol: "usuario", texto: "¿Qué citas tengo?" },
   ]);
+});
+
+test("buildHistorial: 13 turnos dejan solo los últimos 12; cada turno se recorta a 400 caracteres", () => {
+  const msgs = Array.from({ length: 13 }, (_, i) => ({
+    role: i % 2 === 0 ? "user" : "assistant",
+    text: `mensaje ${i} ` + "x".repeat(500),
+  }));
+  const out = buildHistorial(msgs);
+  assert.equal(out.length, 12);
+  assert.equal(out[0].texto.startsWith("mensaje 1 "), true);
+  assert.equal(out[0].texto.length, 400);
+  assert.equal(out[11].texto.startsWith("mensaje 12 "), true);
 });
 
 test("buildHistorial: sin turnos devuelve lista vacía", () => {

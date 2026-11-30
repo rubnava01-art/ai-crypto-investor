@@ -578,6 +578,10 @@ export const dictEs: Dictionary = {
       loginCta: "Iniciar sesión",
       errNetwork: "No hay conexión con el servidor. Revisa tu conexión e inténtalo de nuevo.",
       errTimeout: "El servidor tardó demasiado en responder. Inténtalo de nuevo.",
+      // Chat-fix 2026-11-26 (causas 1 y 2): aviso de cold start y
+      // mensaje de sesión expirada DENTRO del chat.
+      errSessionExpired: "Tu sesión expiró. Vuelve a entrar para seguir usando el chat.",
+      wakingServer: "Despertando el servidor… puede tardar hasta un minuto la primera vez.",
       errServer: "El asistente no está disponible ahora mismo. Inténtalo de nuevo en unos minutos.",
       errTooManyRequests: "Demasiadas preguntas seguidas. Espera un momento e inténtalo de nuevo.",
       errNotFound: "El asistente no encontró ese recurso en el servidor. Inténtalo de nuevo.",

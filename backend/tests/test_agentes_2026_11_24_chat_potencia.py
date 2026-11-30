@@ -458,27 +458,14 @@ def test_fuente_y_consultado_en_en_todos_los_handlers(client, admin_headers, mon
 
 
 def test_sugerencias_con_requiere_admin(client, admin_headers, app):
-    """Contrato: sugerencias como {texto, requiere_admin}."""
+    """Contrato chat-fix 2026-11-26 (causa 5): el chat ya NO devuelve
+    sugerencias — el campo queda presente como lista vacía para no
+    romper a otros clientes, y el chat no muestra ni pide ninguna."""
     r = _chat(client, admin_headers, "¿Qué puedes hacer?")
-    sugs = r.json()["sugerencias"]
-    assert len(sugs) == 3
-    assert all(set(s.keys()) == {"texto", "requiere_admin"} for s in sugs)
-    # Con citas próximas, la sugerencia "Crea una cita..." marca requiere_admin.
-    import datetime as dt
-    db, gen = _db(app)
-    try:
-        appt = Appointment(client_name="T24 sugerencias", service_type="consulta",
-                           starts_at=dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=1),
-                           duration_min=60, status="pendiente")
-        db.add(appt)
-        db.commit()
-        r = _chat(client, admin_headers, "¿Qué citas tengo?")
-        assert r.json()["accion"]["tipo"] == "listar_citas", r.json()
-        assert any(s["requiere_admin"] for s in r.json()["sugerencias"]), r.json()
-        db.query(Appointment).filter(Appointment.id == appt.id).delete()
-        db.commit()
-    finally:
-        _close(gen)
+    assert r.json()["sugerencias"] == []
+    r = _chat(client, admin_headers, "¿Qué citas tengo?")
+    assert r.json()["accion"]["tipo"] == "listar_citas", r.json()
+    assert r.json()["sugerencias"] == []
 
 
 # ------------------------------------------------------------------ F3-2 --
