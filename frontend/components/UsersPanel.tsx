@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, ApiError, logout, type AdminUser } from "../lib/api";
 import { Panel } from "./Panel";
+import { PwToggle } from "./PerfilPanel";
 import { useConfirm, Field, copyTextWithFallback } from "./ui";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
@@ -53,6 +54,12 @@ export function UsersPanel() {
   // restablecimiento es siempre a través del admin.
   const [pwUserId, setPwUserId] = useState<number | null>(null);
   const [pwValue, setPwValue] = useState("");
+  // Mostrar/ocultar en los dos campos de clave (2026-11-27): mismo ojo
+  // que el login y que "Cambiar mi clave" — antes el admin escribía la
+  // clave nueva y la de creación a ciegas. Se resetean al guardar o al
+  // cerrar el formulario, como los valores.
+  const [pwShow, setPwShow] = useState(false);
+  const [createPwShow, setCreatePwShow] = useState(false);
   const [pwTemp, setPwTemp] = useState<string | null>(null);
   const [pwBusy, setPwBusy] = useState(false);
   // Renombrar usuario (2026-11-21): el admin corrige el nombre; el
@@ -98,6 +105,7 @@ export function UsersPanel() {
       await api.createUser(username.trim(), password, role);
       setUsername("");
       setPassword("");
+      setCreatePwShow(false);
       setRole("prueba");
       setMsg(
         t.usuarios.msgUserCreated.replace("{rol}", role === "super_admin" ? t.usuarios.roleSuperName : role === "admin" ? t.usuarios.roleAdminName : t.usuarios.roleTrialName)
@@ -181,6 +189,7 @@ export function UsersPanel() {
       await api.updateUser(u.id, { password: pwValue });
       const isMe = meUsername !== null && u.username === meUsername;
       setPwValue("");
+      setPwShow(false);
       setPwTemp(null);
       setPwUserId(null);
       if (isMe) {
@@ -482,6 +491,7 @@ export function UsersPanel() {
                       onClick={() => {
                         setPwUserId(pwUserId === u.id ? null : u.id);
                         setPwValue("");
+                        setPwShow(false);
                         setPwTemp(null);
                       }}
                       aria-label={t.usuarios.pwTitle}
@@ -514,16 +524,16 @@ export function UsersPanel() {
               </div>
               {pwUserId === u.id && u.status !== "pending" && (
                 <div className="mt-3 flex flex-col gap-3 rounded-lg border border-zinc-800 bg-zinc-900/60 p-4 sm:flex-row sm:items-center">
-                  <Field label={t.usuarios.newPwAria.replace("{nombre}", u.username)} className="flex-1"><input
+                  <Field label={t.usuarios.newPwAria.replace("{nombre}", u.username)} className="flex-1"><span className="relative block"><input
                     aria-label={t.usuarios.newPwAria.replace("{nombre}", u.username)}
-                    className={inputCls}
+                    className={`${inputCls} pr-12`}
                     placeholder={t.usuarios.newPwPlaceholder}
-                    type="password"
+                    type={pwShow ? "text" : "password"}
                     value={pwValue}
                     onChange={(e) => setPwValue(e.target.value)}
                     autoComplete="new-password"
                     minLength={12}
-                  /></Field>
+                  /><PwToggle show={pwShow} onToggle={() => setPwShow((v) => !v)} showLabel={t.login.showPassword} hideLabel={t.login.hidePassword} /></span></Field>
                   <button
                     onClick={() => savePassword(u)}
                     disabled={pwBusy}
@@ -602,16 +612,16 @@ export function UsersPanel() {
             minLength={3}
             autoComplete="off"
           /></Field>
-          <Field label={t.usuarios.passwordAria}><input aria-label={t.usuarios.passwordAria}
-            className={inputCls}
+          <Field label={t.usuarios.passwordAria}><span className="relative block"><input aria-label={t.usuarios.passwordAria}
+            className={`${inputCls} pr-12`}
             placeholder={t.usuarios.passwordPlaceholder}
-            type="password"
+            type={createPwShow ? "text" : "password"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
             minLength={12}
             autoComplete="new-password"
-          /></Field>
+          /><PwToggle show={createPwShow} onToggle={() => setCreatePwShow((v) => !v)} showLabel={t.login.showPassword} hideLabel={t.login.hidePassword} /></span></Field>
           <Field label={t.usuarios.roleAria}><select aria-label={t.usuarios.roleAria}
             className={inputCls}
             value={role}

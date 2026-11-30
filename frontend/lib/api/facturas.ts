@@ -16,6 +16,9 @@ export const facturasApi = {
   // fetch memoizado: la petición en vuelo es compartida y abortarla
   // un consumidor dejaría a los demás sin datos; el hook ya evita
   // escribir tras desmontar con su guarda `cancelled`.
+  // Las mutaciones también invalidan el memo de BI (2026-11-30):
+  // ventas y resumen de Análisis de datos dependen de las facturas
+  // pagadas, así que tras guardar nunca muestran el agregado viejo.
   listInvoices: (opts?: { signal?: AbortSignal }) =>
     catalogMemo.get<Invoice[]>("/api/facturas/invoices", () =>
       request<Invoice[]>("/api/facturas/invoices", { auth: true, retry: true }),
@@ -23,11 +26,13 @@ export const facturasApi = {
   createInvoice: (body: { number?: string; client_name: string; client_email?: string; client_phone?: string; items: InvoiceItem[]; tax_rate?: number; due_date?: string | null; notes?: string }) =>
     request<Invoice>("/api/facturas/invoices", { method: "POST", auth: true, body }).then((res) => {
       catalogMemo.invalidate("/api/facturas/invoices");
+      catalogMemo.invalidate("/api/business/marketing/bi");
       return res;
     }),
   updateInvoiceStatus: (id: number, status: InvoiceStatus) =>
     request<Invoice>(`/api/facturas/invoices/${id}`, { method: "PATCH", auth: true, body: { status } }).then((res) => {
       catalogMemo.invalidate("/api/facturas/invoices");
+      catalogMemo.invalidate("/api/business/marketing/bi");
       return res;
     }),
   // Fecha de vencimiento de una factura existente (Fase 5b, tarea 2;
@@ -42,6 +47,7 @@ export const facturasApi = {
   deleteInvoice: (id: number) =>
     request<void>(`/api/facturas/invoices/${id}`, { method: "DELETE", auth: true }).then((res) => {
       catalogMemo.invalidate("/api/facturas/invoices");
+      catalogMemo.invalidate("/api/business/marketing/bi");
       return res;
     }),
 };

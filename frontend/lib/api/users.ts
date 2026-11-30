@@ -1,20 +1,41 @@
 // Dominio users del API (extraído de lib/api.ts en Fase 4, sin cambios de comportamiento).
 import { request } from "./client";
+import { catalogMemo } from "./memo";
 import type { AdminUser, RegisterChallenge } from "./types";
 
 export const usersApi = {
-  listUsers: () => request<AdminUser[]>("/api/users", { auth: true }),
+  // Lista de usuarios (2026-11-29): la misma para todos los lectores
+  // admin (GET /api/users exige require_admin) y cada panel que la
+  // lee — Control de usuarios y el portal de cliente vinculado —
+  // volvía a pedirla al montar; memo 60 s en cliente como
+  // Facturas/CRM/Correos. Crear/cambiar rol o clave/borrar/aprobar/
+  // rechazar invalida el prefijo, así que tras guardar nunca se
+  // muestra la lista vieja (los paneles además recargan tras cada
+  // mutación). El cambio de clave propio y el registro no invalidan:
+  // el primero revoca la sesión (el memo se vacía al cambiar el
+  // token) y el segundo lo hace otro navegador (el visitante que se
+  // registra), no este.
+  listUsers: () =>
+    catalogMemo.get<AdminUser[]>("/api/users", () =>
+      request<AdminUser[]>("/api/users", { auth: true }),
+    ),
   createUser: (username: string, password: string, role: "admin" | "prueba" | "super_admin") =>
     request<AdminUser>("/api/users", {
       method: "POST",
       auth: true,
       body: { username, password, role },
+    }).then((res) => {
+      catalogMemo.invalidate("/api/users");
+      return res;
     }),
   updateUser: (
     id: number,
     patch: { username?: string; role?: "admin" | "prueba" | "super_admin"; password?: string },
   ) =>
-    request<AdminUser>(`/api/users/${id}`, { method: "PATCH", auth: true, body: patch }),
+    request<AdminUser>(`/api/users/${id}`, { method: "PATCH", auth: true, body: patch }).then((res) => {
+      catalogMemo.invalidate("/api/users");
+      return res;
+    }),
   // Cambio de clave propio (2026-11-21): el usuario conoce su clave
   // actual; el backend revoca la sesión, así que tras el éxito hay que
   // volver a entrar con la clave nueva.
@@ -74,9 +95,18 @@ export const usersApi = {
       body: { code },
     }),
   deleteUser: (id: number) =>
-    request<void>(`/api/users/${id}`, { method: "DELETE", auth: true }),
+    request<void>(`/api/users/${id}`, { method: "DELETE", auth: true }).then((res) => {
+      catalogMemo.invalidate("/api/users");
+      return res;
+    }),
   approveUser: (id: number) =>
-    request<AdminUser>(`/api/users/${id}/approve`, { method: "POST", auth: true }),
+    request<AdminUser>(`/api/users/${id}/approve`, { method: "POST", auth: true }).then((res) => {
+      catalogMemo.invalidate("/api/users");
+      return res;
+    }),
   rejectUser: (id: number) =>
-    request<void>(`/api/users/${id}/reject`, { method: "POST", auth: true }),
+    request<void>(`/api/users/${id}/reject`, { method: "POST", auth: true }).then((res) => {
+      catalogMemo.invalidate("/api/users");
+      return res;
+    }),
 };

@@ -214,6 +214,10 @@ function InvoiceGenerator({ isAdmin }: { isAdmin: boolean }) {
     () => (saved === null ? null : statusFilter ? saved.filter((inv) => inv.status === statusFilter) : saved),
     [saved, statusFilter],
   );
+  // Conteo filtrado (2026-11-28): con el filtro por estado activo el
+  // badge muestra "visibles / total", mismo patrón que Talento,
+  // Planillas, Clases y Control de usuarios; sin filtro, solo el total
+  // como antes. La lista de abajo ya renderiza visibleSaved.
 
   const load = savedLoad.reload;
 
@@ -327,7 +331,7 @@ function InvoiceGenerator({ isAdmin }: { isAdmin: boolean }) {
         title={tt.facturas.genTitle}
         badge={
           <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-400">
-            {saved === null ? (savedError ? "—" : tt.facturas.badgeLoading) : tt.facturas.savedCount.replace("{n}", String(saved.length))}
+            {saved === null ? (savedError ? "—" : tt.facturas.badgeLoading) : statusFilter && visibleSaved !== null ? tt.facturas.savedCountFiltered.replace("{v}", String(visibleSaved.length)).replace("{n}", String(saved.length)) : tt.facturas.savedCount.replace("{n}", String(saved.length))}
           </span>
         }
       >

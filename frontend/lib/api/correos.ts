@@ -35,17 +35,44 @@ export const correosApi = {
       catalogMemo.invalidate("/api/correos/templates");
       return res;
     }),
+  // Historial de envíos (2026-11-29): la lista de logs es la misma
+  // para todos los lectores (solo el admin escribe; los lectores
+  // vinculados reciben 403) y cada panel que lo lee — Correos e
+  // Historial del CRM — volvía a pedirlo al montar; memo 60 s en
+  // cliente como Facturas/CRM, con la ruta completa (con limit/offset)
+  // como clave para que cada página tenga su propia entrada.
+  // Crear/cambiar estado/borrar invalida el prefijo, así que tras
+  // guardar nunca se muestra la lista vieja (los paneles además
+  // recargan tras cada mutación). El backend NO marca esta ruta con
+  // Cache-Control (cache_control.py la excluye a propósito): solo
+  // aplica el memo del cliente.
+  // La señal del llamador (useAsyncLoad al desmontar) NO se pasa al
+  // fetch memoizado: la petición en vuelo es compartida y abortarla
+  // un consumidor dejaría a los demás sin datos; el hook ya evita
+  // escribir tras desmontar con su guarda `cancelled`.
   listEmailLogs: (opts?: { signal?: AbortSignal; limit?: number; offset?: number }) => {
     const params = new URLSearchParams();
     if (opts?.limit != null) params.set("limit", String(opts.limit));
     if (opts?.offset != null) params.set("offset", String(opts.offset));
     const qs = params.toString();
-    return request<EmailLog[]>(`/api/correos/logs${qs ? `?${qs}` : ""}`, { auth: true, retry: true, signal: opts?.signal });
+    const path = `/api/correos/logs${qs ? `?${qs}` : ""}`;
+    return catalogMemo.get<EmailLog[]>(path, () =>
+      request<EmailLog[]>(path, { auth: true, retry: true }),
+    );
   },
   createEmailLog: (body: { contact_id?: number | null; contact_name: string; contact_email?: string; template_name?: string; subject?: string; body?: string }) =>
-    request<EmailLog>("/api/correos/logs", { method: "POST", auth: true, body }),
+    request<EmailLog>("/api/correos/logs", { method: "POST", auth: true, body }).then((res) => {
+      catalogMemo.invalidate("/api/correos/logs");
+      return res;
+    }),
   updateEmailLogStatus: (id: number, status: EmailLogStatus) =>
-    request<EmailLog>(`/api/correos/logs/${id}`, { method: "PATCH", auth: true, body: { status } }),
+    request<EmailLog>(`/api/correos/logs/${id}`, { method: "PATCH", auth: true, body: { status } }).then((res) => {
+      catalogMemo.invalidate("/api/correos/logs");
+      return res;
+    }),
   deleteEmailLog: (id: number) =>
-    request<void>(`/api/correos/logs/${id}`, { method: "DELETE", auth: true }),
+    request<void>(`/api/correos/logs/${id}`, { method: "DELETE", auth: true }).then((res) => {
+      catalogMemo.invalidate("/api/correos/logs");
+      return res;
+    }),
 };

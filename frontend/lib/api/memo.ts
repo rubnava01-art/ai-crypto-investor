@@ -19,7 +19,38 @@
 // solo por el admin, cada mutación invalida su prefijo. Excepción
 // desde 2026-11-25: la lista de inventario en lib/api/inventario.ts —
 // misma para todos los lectores autenticados, solo el admin escribe,
-// cada mutación (crear/editar/ajustar/borrar) invalida su prefijo. Talento y
+// cada mutación (crear/editar/ajustar/borrar) invalida su prefijo.
+// Excepción desde 2026-11-26: las plantillas de contenido en
+// lib/api/contenido.ts — generadas por reglas en el servidor, solo el
+// admin las crea/edita/borra, cada mutación invalida su prefijo.
+// Excepción desde 2026-11-27: los proyectos y las tareas de Desarrollo
+// de marca en lib/api/desarrollo.ts — listas compartidas gestionadas
+// solo por el admin, cada mutación (crear/editar/borrar proyecto o
+// tarea) invalida el prefijo /api/desarrollo/projects, que cubre ambas
+// listas. Excepción desde 2026-11-28: los contactos del CRM y su
+// resumen en lib/api/crm.ts — misma lista para todos los lectores
+// (prueba queda fuera por require_modulo, vinculados 403), solo el
+// admin escribe, cada mutación invalida el prefijo
+// /api/crm/contacts, que cubre lista y resumen. Excepción desde
+// 2026-11-29: el historial de envíos de Correos en lib/api/correos.ts
+// — misma lista para todos los lectores (vinculados 403), solo el
+// admin escribe (crear/cambiar estado/borrar), cada mutación invalida
+// el prefijo /api/correos/logs, que cubre todas las páginas. Excepción
+// desde 2026-11-29: la lista de usuarios en lib/api/users.ts —
+// GET /api/users exige require_admin, solo el admin escribe
+// (crear/editar/borrar/aprobar/rechazar), cada mutación invalida el
+// prefijo /api/users. El backend NO le pone Cache-Control a propósito
+// (cache_control.py): solo aplica este memo. Excepción desde
+// 2026-11-30: los agregados de BI en lib/api/bi.ts — resumen, ventas, clientes y costos, misma
+// lista para todos los lectores admin (require_admin en el servidor);
+// cada mutación de costo invalida el prefijo
+// /api/business/marketing/bi, y las mutaciones de facturas también
+// lo invalidan (ventas y resumen dependen de las facturas pagadas).
+// Los cambios de contactos del CRM pueden tardar hasta 60 s en verse
+// en clientes. A diferencia de los anteriores, el backend SÍ los
+// marca Cache-Control private max-age=60 (cache_control.py), como
+// las demás listas compartidas.
+// Talento y
 // Planillas devuelven [] para prueba y la lista completa para admin,
 // pero el memo vive en el navegador de una sola sesión y se vacía al
 // cambiar el token, así que una lista no sobrevive a un cambio de rol.

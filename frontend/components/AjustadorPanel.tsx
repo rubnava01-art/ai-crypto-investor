@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, ApiError, type MeResponse } from "../lib/api";
 import {
   ajustadorApi,
@@ -148,6 +148,16 @@ export function AjustadorPanel() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Filtro por estado (2026-11-29): el tablero no tenía forma de ver
+  // solo propuestas, en curso o aplicadas; mismo patrón que el filtro
+  // de estado de Facturas. Solo filtra en cliente: sin cambios de
+  // endpoints ni de datos. Con el filtro activo el encabezado muestra
+  // "visibles / total"; sin filtro, solo el total.
+  const [statusFilter, setStatusFilter] = useState<AjusteEstado | "">("");
+  const visibleRows = useMemo(
+    () => (rows === null ? null : statusFilter ? rows.filter((r) => r.estado === statusFilter) : rows),
+    [rows, statusFilter],
+  );
 
   const load = useCallback(async () => {
     try {
@@ -325,17 +335,44 @@ export function AjustadorPanel() {
         </div>
 
         {/* Mejoras propuestas */}
-        <h3 className="mb-2 text-sm font-semibold text-zinc-200">{t.ajustador.proposalsTitle}</h3>
+        <h3 className="mb-2 text-sm font-semibold text-zinc-200">
+          {t.ajustador.proposalsTitle} (
+          {visibleRows === null
+            ? "…"
+            : statusFilter && rows !== null
+              ? t.ajustador.proposalsCountFiltered.replace("{v}", String(visibleRows.length)).replace("{n}", String(rows.length))
+              : t.ajustador.proposalsCount.replace("{n}", String(visibleRows.length))}
+          )
+        </h3>
         <p className="mb-4 text-sm leading-relaxed text-zinc-400">{t.ajustador.proposalsIntro}</p>
+        {rows !== null && rows.length > 0 && (
+          <div className="mb-4">
+            <Field label={t.ajustador.filterAria}>
+              <select
+                className={inputCls}
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as AjusteEstado | "")}
+                aria-label={t.ajustador.filterAria}
+              >
+                <option value="">{t.ajustador.filterAll}</option>
+                <option value="propuesta">{t.ajustador.statusPropuesta}</option>
+                <option value="en_curso">{t.ajustador.statusEnCurso}</option>
+                <option value="aplicada">{t.ajustador.statusAplicada}</option>
+              </select>
+            </Field>
+          </div>
+        )}
         {loadError ? <ApiErrorBanner error={loadError} t={t} onRetry={load} /> : null}
         {rows === null ? (
           loadError ? null : <p className="py-4 text-center text-sm text-zinc-400">{t.ajustador.loading}</p>
         ) : rows.length === 0 ? (
           <p className="py-4 text-center text-sm text-zinc-400">{t.ajustador.proposalsEmpty}</p>
+        ) : visibleRows === null || visibleRows.length === 0 ? (
+          <p className="py-4 text-center text-sm text-zinc-400">{t.ajustador.emptyFiltered}</p>
         ) : (
           <>
             <ul className="space-y-3 sm:hidden">
-              {rows.map((r) => (
+              {visibleRows.map((r) => (
                 <li key={r.id} className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-sm font-semibold text-zinc-100">{sectionLabel(r.seccion)}</p>
@@ -366,7 +403,7 @@ export function AjustadorPanel() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/70">
-                  {rows.map((r) => (
+                  {visibleRows.map((r) => (
                     <tr key={r.id} className="align-top hover:bg-zinc-900/40">
                       <td className="py-3 pr-3"><span className="font-semibold text-zinc-100">{sectionLabel(r.seccion)}</span></td>
                       <td className="py-3 pr-3 text-zinc-300">{agentLabel(r.agente)}</td>

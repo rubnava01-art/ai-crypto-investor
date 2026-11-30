@@ -17,7 +17,14 @@ export function ManualesPanel() {
   ];
   return (
     <section aria-label={m.sectionTitle} className="rounded-2xl border-2 border-sky-500/60 bg-sky-500/10 px-4 py-4 sm:px-5">
-      <h2 className="text-base font-bold text-zinc-100">{m.sectionTitle}</h2>
+      {/* Contador (2026-11-28): mismo patrón de badge que el resto de
+        paneles de Estudiar (Academia, Clases); son 4 guías fijas. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="text-base font-bold text-zinc-100">{m.sectionTitle}</h2>
+        <span className="shrink-0 whitespace-nowrap rounded-full bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-300">
+          {m.manualesCount.replace("{n}", String(cards.length))}
+        </span>
+      </div>
       <p className="mt-1 text-sm leading-relaxed text-zinc-300">{m.sectionIntro}</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c) => (

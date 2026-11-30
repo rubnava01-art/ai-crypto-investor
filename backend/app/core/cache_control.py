@@ -45,6 +45,21 @@ invoices list carries client names/contact details, so `private`
   same rows for every authenticated reader, only the admin writes,
   every in-app mutation invalidates the client memo in
   lib/api/inventario.ts).
+- /api/desarrollo/projects — brand-development projects (2026-11-27;
+  same trade-off: shared admin-managed list, only the admin writes,
+  every in-app mutation invalidates the client memo in
+  lib/api/desarrollo.ts). The per-project tasks list
+  (/api/desarrollo/projects/{id}/tasks) is memoized client-side only:
+  the middleware matches exact paths, so it gets no header.
+- /api/business/marketing/bi/resumen, /ventas, /clientes, /costos —
+  BI aggregates (2026-11-30; same trade-off: require_admin, same rows
+  for every admin reader; every in-app cost mutation invalidates the
+  client memo in lib/api/bi.ts, and every invoice mutation invalidates
+  it too from lib/api/facturas.ts, since sales and summary depend on
+  paid invoices. CRM contact changes can take up to 60 s to show in
+  clientes — the same bound already accepted for the other lists.
+  Query strings (range/filters) are part of the cache key, so each
+  view has its own entry; the middleware matches request.url.path.)
 
 Deliberately NOT cached: /api/dashboard (per-user aggregate),
 /api/market/prices and /api/market/ticker (live data with their own
@@ -71,6 +86,11 @@ _CACHEABLE_GET_PATHS = frozenset(
         "/api/riesgos",
         "/api/planillas",
         "/api/inventario/items",
+        "/api/desarrollo/projects",
+        "/api/business/marketing/bi/resumen",
+        "/api/business/marketing/bi/ventas",
+        "/api/business/marketing/bi/clientes",
+        "/api/business/marketing/bi/costos",
     }
 )
 

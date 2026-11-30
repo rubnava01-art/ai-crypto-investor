@@ -27,6 +27,11 @@ export type NovedadSistema = {
 export const novedadesSistema: NovedadSistema[] = [
   {
     date: "2026-11-30",
+    title: "Mejoras diarias 27–30 de noviembre: listas más rápidas y contadores visibles",
+    body: "Publicado el 30 de noviembre: las listas que más se consultan ahora se guardan 60 segundos en tu navegador y ya no se vuelven a pedir al cambiar de sección — Desarrollo de marca, CRM, Correos, Control de usuarios y los agregados de Inteligencia; además, Videos, Facturas guardadas y el Ajustador muestran cuántos elementos ves del total, Manuales cuenta sus 4 manuales y Tendencias marca cuántas búsquedas recientes tienes, y en Control de usuarios ya se puede mostrar u ocultar la clave al escribirla. Solo velocidad e interfaz, sin tocar usuarios, trading real ni pagos. Trading real sigue apagado y las etiquetas de simulación intactas.",
+  },
+  {
+    date: "2026-11-30",
     title: "Herramientas con preguntas frecuentes para buscadores",
     body: "Publicado el 30 de noviembre: la página pública de Herramientas ahora incluye las preguntas frecuentes de las 26 herramientas en formato para buscadores (FAQPage), así cada herramienta explica qué hace y qué cubre. Los títulos y descripciones por herramienta quedan guardados para las futuras páginas de cada herramienta; hoy no hay páginas por herramienta y sus enlaces siguen sin existir a propósito. Solo SEO y contenido, sin tocar usuarios, trading real ni pagos. Trading real sigue apagado y las etiquetas de simulación intactas.",
   },

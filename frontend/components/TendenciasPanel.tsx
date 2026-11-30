@@ -159,7 +159,12 @@ export function TendenciasPanel() {
         </>
       )}
 
-      <Panel title={t.tendencias.recentTitle}>
+      {/* Contador (2026-11-30): la lista está limitada a las 20
+          búsquedas recientes del usuario; el badge muestra cuántas hay. */}
+      <Panel
+        title={t.tendencias.recentTitle}
+        badge={<span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">{recent.length}</span>}
+      >
         {recent.length === 0 ? (
           <p className="text-sm text-zinc-400">{t.tendencias.emptyRecent}</p>
         ) : (

@@ -181,7 +181,11 @@ export function VideosPanel() {
         title={t.videos.sectionTitle}
         badge={
           <span className="shrink-0 whitespace-nowrap rounded-full bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-400">
-            {rows === null ? t.videos.loading : `${rows.length}`}
+            {rows === null
+              ? t.videos.loading
+              : search.trim()
+                ? `${visible.length} / ${rows.length}`
+                : `${rows.length}`}
           </span>
         }
       >

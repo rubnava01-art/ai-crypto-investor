@@ -231,6 +231,7 @@ def test_register_with_invalid_plan_is_422(client, admin_headers):
 # ------------------------------------------------------------------ M4 --
 def test_cache_control_on_static_gets(client, admin_headers):
     """Solo los GET casi estáticos llevan private, max-age=60."""
+    # BI resumen/ventas exigen rango from/to (422 sin ellos).
     for path in (
         "/api/academy/courses",
         "/api/clases/classes",
@@ -245,6 +246,11 @@ def test_cache_control_on_static_gets(client, admin_headers):
         "/api/riesgos",
         "/api/planillas",
         "/api/inventario/items",
+        "/api/desarrollo/projects",
+        "/api/business/marketing/bi/resumen?from=2026-01-01&to=2026-11-30",
+        "/api/business/marketing/bi/ventas?from=2026-01-01&to=2026-11-30",
+        "/api/business/marketing/bi/clientes",
+        "/api/business/marketing/bi/costos",
     ):
         r = client.get(path, headers=admin_headers)
         assert r.status_code == 200, (path, r.text)
