@@ -27,6 +27,11 @@ export type NovedadSistema = {
 export const novedadesSistema: NovedadSistema[] = [
   {
     date: "2026-11-30",
+    title: "Rutas de aprendizaje en Estudiar: tres caminos paso a paso y uno en preparación",
+    body: "Estudiar tiene una sección nueva, Rutas: tres caminos ordenados — Emprendedor digital desde cero, Inversor en cripto y Creador de contenido con IA — con pasos que enlazan manuales, clases, juego y herramientas reales de la plataforma, cada uno con su proyecto final y tu progreso guardado en el navegador. Si no sabes por dónde empezar, un ayudante de tres preguntas te recomienda una ruta. Una cuarta ruta, Agentes de IA con MCP, está en preparación y se muestra sin fecha. Solo contenido educativo, sin tocar planes, trading real ni pagos. Trading real sigue apagado y las etiquetas de simulación intactas.",
+  },
+  {
+    date: "2026-11-30",
     title: "Nueva herramienta de Envíos internacionales (simulación): compara Wise, Remitly y USDC → Bitso → SPEI",
     body: "Publicado el 30 de noviembre: nueva herramienta pública en /herramientas/envios — compara vías de envío de EE. UU. a México con cifras de ejemplo: Wise, Remitly y USDC → Bitso → SPEI, con guía paso a paso y un formulario de seguimiento simulado. Es solo una simulación: no mueve dinero real, no da cotizaciones en vivo y no pide datos bancarios. El plan que la incluirá lo decide Rubén. Solo presentación y simulación, sin tocar permisos. Trading real sigue apagado y las etiquetas de simulación intactas.",
   },

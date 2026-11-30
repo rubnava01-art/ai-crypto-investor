@@ -10,7 +10,7 @@ import { useLanguage } from "../../lib/i18n";
 import { usePrefersReducedMotion, useSwipeNav } from "../../lib/useSwipeNav";
 
 // Carga diferida (optimización 2026-11-06): solo la primera sección
-// (Manuales) va en el chunk inicial; las otras 4 se descargan al
+// (Manuales) va en el chunk inicial; las otras 5 se descargan al
 // renderizar. Los <section id="..."> se quedan en el DOM desde el
 // primer render para que el IntersectionObserver del montaje y el
 // swipe los encuentren igual que antes.
@@ -30,8 +30,12 @@ const ClasesPanel = dynamic(
   () => import("../../components/ClasesPanel").then((m) => m.ClasesPanel),
   { ssr: false, loading: PanelLoading },
 );
+const RutasPanel = dynamic(
+  () => import("../../components/RutasPanel").then((m) => m.RutasPanel),
+  { ssr: false, loading: PanelLoading },
+);
 
-/** Estudiar con gestos (2026-11-05): las 5 secciones siguen apiladas
+/** Estudiar con gestos (2026-11-05): las 6 secciones siguen apiladas
  * verticalmente y todo el contenido sigue visible con scroll — el swipe
  * es solo un atajo. La barra sticky + las flechas ‹ › son la
  * alternativa visible y de teclado; la sección activa se sigue con
@@ -43,6 +47,7 @@ const SECTION_IDS = [
   "estudiar-videos",
   "estudiar-academia",
   "estudiar-clases",
+  "estudiar-rutas",
 ] as const;
 
 export default function EstudiarPage() {
@@ -55,6 +60,7 @@ export default function EstudiarPage() {
     { id: "estudiar-videos", label: g.tabVideos },
     { id: "estudiar-academia", label: g.tabAcademia },
     { id: "estudiar-clases", label: g.tabClases },
+    { id: "estudiar-rutas", label: g.tabRutas },
   ];
   const [activeId, setActiveId] = useState<string>(sections[0].id);
 
@@ -151,6 +157,9 @@ export default function EstudiarPage() {
         </section>
         <section id="estudiar-clases" className="scroll-mt-20">
           <ClasesPanel />
+        </section>
+        <section id="estudiar-rutas" className="scroll-mt-20">
+          <RutasPanel />
         </section>
       </div>
     </ModuleShell>

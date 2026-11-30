@@ -106,6 +106,8 @@ export type Dictionary = {
   // Manuales de Estudiar: mismo patrón Record.
   manuales: Record<string, string>;
   juego: Record<string, string>;
+  // Rutas de aprendizaje en Estudiar (2026-11-30): mismo patrón Record.
+  roadmaps: Record<string, string>;
   // Ajustador (tablero de mejora) y videos educativos: mismo patrón.
   ajustador: Record<string, string>;
   videos: Record<string, string>;

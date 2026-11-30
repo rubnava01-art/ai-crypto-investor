@@ -378,7 +378,7 @@ export function landingModuleKeys(): { key: NavKey; adminOnly: boolean }[] {
  * MODULES. */
 const GROUPS: { key: string; hrefs: string[] }[] = [
   { key: "invertir", hrefs: ["/"] },
-  { key: "estudiar", hrefs: ["/estudiar", "/estudiar/manual-plataforma", "/estudiar/manual-invertir", "/estudiar/manual-negocio", "/estudiar/juego", "/recomendaciones"] },
+  { key: "estudiar", hrefs: ["/estudiar", "/estudiar/manual-plataforma", "/estudiar/manual-invertir", "/estudiar/manual-negocio", "/estudiar/juego", "/estudiar/rutas", "/recomendaciones"] },
   { key: "crear", hrefs: ["/crear", "/tendencias", "/analizador"] },
   { key: "negocio", hrefs: ["/crm", "/referidos", "/business", "/facturas", "/correos", "/inventario", "/desarrollo", "/talento", "/riesgos", "/planillas", "/analisis", "/planes", "/portal"] },
   { key: "personal", hrefs: ["/espacio", "/perfil"] },
