@@ -2,6 +2,7 @@
 import asyncio
 import datetime as dt
 import logging
+import time
 import uuid
 from contextlib import asynccontextmanager
 
@@ -27,8 +28,14 @@ from app.models.tables import Signal, StrategyVersion, SystemEvent, User
 
 
 def seed_demo_data() -> None:
-    """Create tables and seed the admin user + DEMO content (Phase 1 only)."""
-    Base.metadata.create_all(bind=engine)
+    """Create tables and seed the admin user + DEMO content (Phase 1 only).
+
+    Corrida 2026-12-02 (B2, A2-3): en producción Alembic es la fuente
+    de esquema y create_all NO corre al arrancar; solo queda como red
+    de seguridad en tests/dev (environment != "production").
+    """
+    if settings.environment != "production":
+        Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
         if db.query(User).count() == 0:
@@ -149,6 +156,9 @@ async def lifespan(app: FastAPI):
     warmup_task = None
     if settings.warmup_public_market:
         warmup_task = asyncio.create_task(_warm_public_market_cache())
+    # B2 (2026-12-02): medir cuánto tarda el seed + restore en cada
+    # arranque (antes no había ninguna marca temporal de este tramo).
+    _lifespan_t0 = time.monotonic()
     seed_demo_data()
     # Fase 2/3: restore persisted runtime state + reconcile crash
     # leftovers BEFORE the scanner loop starts, so the loop never runs
@@ -171,6 +181,10 @@ async def lifespan(app: FastAPI):
         logger.exception("runtime restore/reconciliation failed; using in-memory state")
     finally:
         db.close()
+    logger.info(
+        "lifespan seed+restore took %.2fs",
+        time.monotonic() - _lifespan_t0,
+    )
     task = asyncio.create_task(_scanner_loop())
     # Precalentar la caché de mercado público en segundo plano, sin
     # bloquear el arranque (la tarea se creó al inicio del lifespan).

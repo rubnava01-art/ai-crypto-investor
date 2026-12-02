@@ -12,7 +12,7 @@ const money = (s: string | null) =>
 const sideColor: Record<SignalSide, string> = {
   buy: "text-emerald-400",
   sell: "text-red-400",
-  hold: "text-zinc-400",
+  hold: "text-slate-400",
 };
 
 type SignalsPanelProps = {
@@ -66,18 +66,18 @@ export function SignalsPanel({ signals, offline, time }: SignalsPanelProps) {
                   <span className="font-mono font-semibold">{sig.symbol}</span>
                   <span className={`shrink-0 font-bold uppercase ${sideColor[sig.side]}`}>{sideLabel[sig.side]}</span>
                 </div>
-                <div className="mt-2 grid grid-cols-1 gap-1 font-mono text-xs text-zinc-400 sm:grid-cols-3">
+                <div className="mt-2 grid grid-cols-1 gap-1 font-mono text-xs text-slate-400 sm:grid-cols-3">
                   <span>{t.dashboard.entry} {money(sig.entry_price)}</span>
                   <span>{t.dashboard.target} {money(sig.target_price)}</span>
                   <span>{t.dashboard.invalidation} {money(sig.invalidation_price)}</span>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-zinc-400">{sig.reason}</p>
-                <p className="mt-1 text-xs text-zinc-400">
+                <p className="mt-2 text-xs leading-relaxed text-slate-400">{sig.reason}</p>
+                <p className="mt-1 text-xs text-slate-400">
                   {sig.confidence_pct != null
                     ? t.dashboard.signalConfidence.replace("{pct}", String(sig.confidence_pct))
                     : t.dashboard.signalConfidenceNone}
                 </p>
-                <p className="mt-1 text-xs text-zinc-400">
+                <p className="mt-1 text-xs text-slate-400">
                   {sig.history
                     ? t.dashboard.signalHistory
                         .replace("{wins}", String(sig.history.wins))
@@ -85,7 +85,7 @@ export function SignalsPanel({ signals, offline, time }: SignalsPanelProps) {
                         .replace("{rate}", sig.history.win_rate_pct == null ? "—" : String(sig.history.win_rate_pct))
                     : t.dashboard.signalNoHistory}
                 </p>
-                <p className="mt-1 text-xs text-zinc-400">
+                <p className="mt-1 text-xs text-slate-400">
                   {statusLabel[sig.status] ?? sig.status} · {t.dashboard.signalAsOf.replace("{time}", time(sig.created_utc))}
                 </p>
               </li>

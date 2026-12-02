@@ -27,20 +27,6 @@ from app.schemas.api import HealthResponse, SystemStatus, utc_now_iso
 router = APIRouter(tags=["system"])
 
 
-def _database_status() -> str:
-    """Ping ligero a la BD (SELECT 1). "ok" si responde, "error" si no.
-
-    2026-11-05: la caída de la API del 3–4 de noviembre no dejaba saber
-    si la base de datos estaba implicada; health ahora lo dice en claro.
-    """
-    try:
-        with database.engine.connect() as conn:
-            conn.execute(text("SELECT 1"))
-        return "ok"
-    except Exception:
-        return "error"
-
-
 def _alembic_head() -> str:
     """Revisión cabeza de Alembic según los archivos de migración
     (sin tocar la BD). "unknown" si no hay una única cabeza."""
@@ -61,41 +47,54 @@ def _alembic_head() -> str:
         return "unknown"
 
 
-def _estado_migraciones(head: str) -> str:
-    """Compara la revisión aplicada en la BD con la cabeza.
+# Corrida 2026-12-02 (B1, A2-6): la cabeza de Alembic solo cambia con
+# un deploy, nunca en runtime: se calcula UNA vez al arrancar (import
+# del módulo) y se reutiliza en cada sondeo, en vez de parsear los
+# archivos de migración desde disco en cada petición a /api/health.
+ALEMBIC_HEAD = _alembic_head()
 
-    "al_dia" si coinciden, "pendientes" si la BD va por detrás (o
-    por delante), "desconocido" si no hay tabla alembic_version (BD
-    creada con create_all, como en tests) o no se pudo consultar.
+
+def _db_status_and_migrations(head: str) -> tuple[str, str]:
+    """Salud de BD + estado de migraciones en UN solo checkout del
+    pool (B1, 2026-12-02): antes /api/health abría 2 conexiones por
+    sondeo (una para SELECT 1 y otra para alembic_version). Si la
+    conexión falla, database="error" y migraciones="desconocido";
+    si la conexión va pero la consulta de versión falla, la BD
+    sigue siendo "ok" y solo migraciones queda "desconocido".
     """
-    if head == "unknown":
-        return "desconocido"
     try:
         with database.engine.connect() as conn:
-            if "alembic_version" not in inspect(conn).get_table_names():
-                return "desconocido"
-            row = conn.execute(
-                text("SELECT version_num FROM alembic_version")
-            ).fetchone()
-        if row is None:
-            return "desconocido"
-        return "al_dia" if row[0] == head else "pendientes"
+            conn.execute(text("SELECT 1"))
+            if head == "unknown":
+                return "ok", "desconocido"
+            try:
+                if "alembic_version" not in inspect(conn).get_table_names():
+                    return "ok", "desconocido"
+                row = conn.execute(
+                    text("SELECT version_num FROM alembic_version")
+                ).fetchone()
+            except Exception:
+                return "ok", "desconocido"
+            if row is None:
+                return "ok", "desconocido"
+            return "ok", "al_dia" if row[0] == head else "pendientes"
     except Exception:
-        return "desconocido"
+        return "error", "desconocido"
 
 
 @router.get("/api/health", response_model=HealthResponse)
 def health():
-    head = _alembic_head()
+    # La forma de la respuesta NO cambia (B1): mismos campos.
+    database_status, migraciones = _db_status_and_migrations(ALEMBIC_HEAD)
     return HealthResponse(
         version=settings.app_version,
         mode="live" if settings.real_trading_enabled else "demo",
         timestamp_utc=utc_now_iso(),
         git_sha=build_git_sha(),
         built_utc=build_timestamp_utc(),
-        database=_database_status(),
-        alembic_head=head,
-        migraciones=_estado_migraciones(head),
+        database=database_status,
+        alembic_head=ALEMBIC_HEAD,
+        migraciones=migraciones,
     )
 
 

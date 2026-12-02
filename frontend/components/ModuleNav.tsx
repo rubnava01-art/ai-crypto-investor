@@ -694,6 +694,20 @@ export function ModuleNav() {
           {/* Inicio: botón independiente siempre visible (móvil y escritorio),
               encima de las familias — nunca dentro de un grupo colapsable. */}
           {inicio && <div className="mb-2 sm:mb-4">{link(inicio)}</div>}
+          {/* Buscador en móvil (2026-12-02, F8): el mismo input de
+              escritorio, con el mismo query/matchesQuery — en el iPhone
+              no había forma de buscar entre los 30 módulos. */}
+          <div className="mb-3">
+            <input
+              data-no-swipe
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t.landing.modulesSearchPlaceholder}
+              aria-label={t.landing.modulesSearchAria}
+              className="fintech-input"
+            />
+          </div>
           {/* Mientras /me resuelve, indicador neutro (fail-closed): no se
               listan entradas admin ni se habla de "solo lectura"; las entradas
               adminOnly aparecen solo cuando /me confirma admin. */}
@@ -751,6 +765,19 @@ export function ModuleNav() {
               );
             })}
           </div>
+          {query.trim() !== "" &&
+            !CATEGORIES.some((cat) =>
+              cat.groups.some((gk) =>
+                GROUPS.find((g) => g.key === gk)?.hrefs.some((h) => {
+                  const m = byHref.get(h);
+                  return m ? matchesQuery(m) : false;
+                }),
+              ),
+            ) && (
+              <p role="status" className="px-1 py-2 text-sm text-slate-400">
+                {t.landing.modulesSearchNoResults}
+              </p>
+            )}
         </div>
       )}
       {/* Escritorio: buscador + Inicio + categorías seccionadas, todo visible. */}

@@ -21,6 +21,7 @@ from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.hardening import audit
@@ -63,6 +64,24 @@ def _invoice_total(inv: Invoice) -> Decimal:
             continue
         subtotal += qty * price
     tax = Decimal(str(inv.tax_rate or 0))
+    return (subtotal * (Decimal("1") + tax / Decimal("100"))).quantize(
+        Decimal("0.01")
+    )
+
+
+def _invoice_total_values(items: list | None, tax_rate) -> Decimal:
+    """Mismo cálculo que _invoice_total, pero sobre los valores ya
+    extraídos de la fila (B5): las consultas agregadas traen solo
+    (items, tax_rate) en vez del objeto Invoice completo."""
+    subtotal = Decimal("0")
+    for it in items or []:
+        try:
+            qty = Decimal(str(it.get("qty", 0)))
+            price = Decimal(str(it.get("unit_price", 0)))
+        except Exception:
+            continue
+        subtotal += qty * price
+    tax = Decimal(str(tax_rate or 0))
     return (subtotal * (Decimal("1") + tax / Decimal("100"))).quantize(
         Decimal("0.01")
     )
@@ -143,50 +162,80 @@ def bi_summary(
     db: Session = Depends(get_db),
 ):
     start, end = _parse_range(from_day, to_day, 366)
-    invoices = (
-        db.query(Invoice)
-        .filter(Invoice.created_at >= start, Invoice.created_at < end)
-        .all()
-    )
+    # Corrida 2026-12-02 (B5, A2-7): agregados en SQL, no full-table
+    # scans con bucles en Python. Los totales por factura SIGUEN en
+    # Python con Decimal: los items viven en JSON y no hay una columna
+    # de total derivada (ese cambio de esquema queda para cuando el
+    # volumen lo justifique); lo que se trae de la BD son solo las
+    # columnas necesarias (status, items, tax_rate).
     por_estado = {"borrador": 0, "enviada": 0, "pagada": 0}
+    n_facturas = 0
+    for estado, n in (
+        db.query(Invoice.status, func.count(Invoice.id))
+        .filter(Invoice.created_at >= start, Invoice.created_at < end)
+        .group_by(Invoice.status)
+        .all()
+    ):
+        if estado in por_estado:
+            por_estado[estado] = n
+        n_facturas += n
     total_pagado = Decimal("0")
     total_enviado = Decimal("0")
-    for inv in invoices:
-        if inv.status in por_estado:
-            por_estado[inv.status] += 1
-        if inv.status == "pagada":
-            total_pagado += _invoice_total(inv)
-        elif inv.status == "enviada":
-            total_enviado += _invoice_total(inv)
-    costs = (
-        db.query(BusinessCost)
-        .filter(BusinessCost.date >= start.date(), BusinessCost.date < end.date())
+    for estado, items, tax_rate in (
+        db.query(Invoice.status, Invoice.items, Invoice.tax_rate)
+        .filter(Invoice.created_at >= start, Invoice.created_at < end)
+        .all()
+    ):
+        if estado not in ("pagada", "enviada"):
+            continue
+        total = _invoice_total_values(items, tax_rate)
+        if estado == "pagada":
+            total_pagado += total
+        else:
+            total_enviado += total
+    cost_rows = (
+        db.query(
+            BusinessCost.category,
+            func.count(BusinessCost.id),
+            func.sum(BusinessCost.amount),
+        )
+        .filter(
+            BusinessCost.date >= start.date(),
+            BusinessCost.date < end.date(),
+        )
+        .group_by(BusinessCost.category)
         .all()
     )
-    total_costos = sum((c.amount or Decimal("0") for c in costs), Decimal("0"))
+    total_costos = Decimal("0")
     por_categoria: dict[str, float] = {}
-    for c in costs:
-        por_categoria[c.category] = por_categoria.get(c.category, 0.0) + float(
-            c.amount or Decimal("0")
-        )
-    costos_sin_datos = len(costs) == 0
+    n_costos = 0
+    for categoria, n, suma in cost_rows:
+        n_costos += n
+        total_costos += suma or Decimal("0")
+        por_categoria[categoria] = float(suma or Decimal("0"))
+    costos_sin_datos = n_costos == 0
     rentabilidad = None
     if not costos_sin_datos:
         rentabilidad = float((total_pagado - total_costos).quantize(Decimal("0.01")))
-    contacts = db.query(Contact).all()
-    por_status: dict[str, int] = {}
-    nuevos = 0
-    for ct in contacts:
-        por_status[ct.status] = por_status.get(ct.status, 0) + 1
-        if ct.created_at is not None and start <= _as_utc(ct.created_at) < end:
-            nuevos += 1
+    total_contactos = db.query(func.count(Contact.id)).scalar() or 0
+    por_status: dict[str, int] = {
+        estado: n
+        for estado, n in db.query(Contact.status, func.count(Contact.id))
+        .group_by(Contact.status)
+        .all()
+    }
+    nuevos = (
+        db.query(func.count(Contact.id))
+        .filter(Contact.created_at >= start, Contact.created_at < end)
+        .scalar()
+        or 0
+    )
     campanas_activas = (
         db.query(MarketingCampaign)
         .filter(MarketingCampaign.status == "activa").count()
     )
-    gasto_total = sum(
-        (c.spend or Decimal("0") for c in db.query(MarketingCampaign).all()),
-        Decimal("0"),
+    gasto_total = (
+        db.query(func.sum(MarketingCampaign.spend)).scalar() or Decimal("0")
     )
     referidos_activos = (
         db.query(ReferralCampaign)
@@ -196,7 +245,7 @@ def bi_summary(
         "ventas": {
             "total_pagado": float(total_pagado),
             "total_enviado": float(total_enviado),
-            "n_facturas": len(invoices),
+            "n_facturas": n_facturas,
             "por_estado": por_estado,
         },
         "costos": {
@@ -206,7 +255,7 @@ def bi_summary(
         "rentabilidad": rentabilidad,
         "costos_sin_datos": costos_sin_datos,
         "clientes": {
-            "total": len(contacts),
+            "total": total_contactos,
             "nuevos_en_periodo": nuevos,
             "por_status": por_status,
         },
@@ -248,10 +297,15 @@ def bi_sales_series(
         )
     totals: dict[str, Decimal] = {m: Decimal("0") for m in months}
     counts: dict[str, int] = {m: 0 for m in months}
-    for inv in query.all():
-        mes = _as_utc(inv.created_at).strftime("%Y-%m")
+    # B5: solo las columnas necesarias de las facturas pagadas del
+    # rango (el total por factura sigue calculándose en Python porque
+    # los items viven en JSON; ver bi_summary).
+    for creado, items, tax_rate in query.with_entities(
+        Invoice.created_at, Invoice.items, Invoice.tax_rate
+    ).all():
+        mes = _as_utc(creado).strftime("%Y-%m")
         if mes in totals:
-            totals[mes] += _invoice_total(inv)
+            totals[mes] += _invoice_total_values(items, tax_rate)
             counts[mes] += 1
     return [
         {"mes": m, "total_pagado": float(totals[m]), "n_facturas": counts[m]}
@@ -264,20 +318,32 @@ def bi_clients(
     admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    contacts = db.query(Contact).all()
-    por_status: dict[str, int] = {}
-    for ct in contacts:
-        por_status[ct.status] = por_status.get(ct.status, 0) + 1
+    # B5: por_status con GROUP BY en SQL; los totales por contacto se
+    # calculan en Python (items en JSON) sobre solo las columnas
+    # necesarias, y el top-10 se corta tras ordenar en Python: un
+    # ORDER BY ... LIMIT 10 en SQL exigiría una columna de total
+    # derivada, que es un cambio de esquema fuera de esta corrida.
+    por_status: dict[str, int] = {
+        estado: n
+        for estado, n in db.query(Contact.status, func.count(Contact.id))
+        .group_by(Contact.status)
+        .all()
+    }
     totals: dict[int, Decimal] = {}
-    for inv in (
-        db.query(Invoice).filter(Invoice.status == "pagada").all()
+    for contact_id, items, tax_rate in (
+        db.query(Invoice.contact_id, Invoice.items, Invoice.tax_rate)
+        .filter(Invoice.status == "pagada")
+        .all()
     ):
-        if inv.contact_id is None:
+        if contact_id is None:
             continue
-        totals[inv.contact_id] = totals.get(inv.contact_id, Decimal("0")) + (
-            _invoice_total(inv)
+        totals[contact_id] = totals.get(contact_id, Decimal("0")) + (
+            _invoice_total_values(items, tax_rate)
         )
-    names = {ct.id: ct.name for ct in contacts}
+    names = {
+        row[0]: row[1]
+        for row in db.query(Contact.id, Contact.name).all()
+    }
     top = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)[:10]
     return {
         "por_status": por_status,

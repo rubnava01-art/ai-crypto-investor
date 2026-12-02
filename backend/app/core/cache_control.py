@@ -67,6 +67,16 @@ invoices list carries client names/contact details, so `private`
   referral or changing its status also changes the campaign counts,
   so those two mutations invalidate the same prefix. Query strings
   (status filter) are part of the cache key.)
+- /api/dashboard/hoy — (2026-12-02, B9) the "Hoy" aggregate: same
+  rows for the same user during the day, only the user's own
+  mutations change it, and the 60 s staleness bound is already
+  accepted for invoices/BI. NOT the full /api/dashboard (per-user
+  aggregate with a wider surface) nor CRM.
+- /api/referrals/campaigns/{id}/referrals — (2026-12-02, B9) the
+  referrals of one campaign, same invalidation as campaigns (the
+  client invalidates the "/api/referrals/campaigns" memo prefix on
+  register/status change, see lib/api/referidos.ts). Parameterized,
+  so it matches via _CACHEABLE_GET_PREFIXES, not the exact set.
 
 Deliberately NOT cached: /api/dashboard (per-user aggregate),
 /api/market/prices and /api/market/ticker (live data with their own
@@ -99,8 +109,26 @@ _CACHEABLE_GET_PATHS = frozenset(
         "/api/business/marketing/bi/clientes",
         "/api/business/marketing/bi/costos",
         "/api/referrals/campaigns",
+        "/api/dashboard/hoy",
     }
 )
+
+# Parameterized GETs that get the same header (B9, 2026-12-02): each
+# entry is (prefix, suffix); the middle segment is the resource id.
+# Exact-path matching above cannot express them.
+_CACHEABLE_GET_PREFIXES = (
+    ("/api/referrals/campaigns/", "/referrals"),
+)
+
+
+def _is_cacheable_get_path(path: str) -> bool:
+    if path in _CACHEABLE_GET_PATHS:
+        return True
+    return any(
+        path.startswith(prefix) and path.endswith(suffix)
+        and len(path) > len(prefix) + len(suffix)
+        for prefix, suffix in _CACHEABLE_GET_PREFIXES
+    )
 
 
 class CacheControlMiddleware(BaseHTTPMiddleware):
@@ -111,7 +139,7 @@ class CacheControlMiddleware(BaseHTTPMiddleware):
         response = await call_next(request)
         if (
             request.method == "GET"
-            and request.url.path in _CACHEABLE_GET_PATHS
+            and _is_cacheable_get_path(request.url.path)
             and response.status_code == 200
         ):
             response.headers["Cache-Control"] = CACHE_CONTROL_VALUE

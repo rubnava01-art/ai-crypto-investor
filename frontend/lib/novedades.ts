@@ -27,6 +27,11 @@ export type NovedadSistema = {
 export const novedadesSistema: NovedadSistema[] = [
   {
     date: "2026-12-02",
+    title: "Login rediseñado y arranque más rápido: la plataforma abre antes y se ve más profesional",
+    body: "Publicado el 2 de diciembre: el inicio de sesión tiene un diseño nuevo — fondo oscuro con acento esmeralda, una sola entrada rápida y el formulario visible desde el primer momento, sin la espera de antes; además, entrar ya no exige 12 caracteres, solo el registro. La plataforma también arranca antes: la página muestra contenido desde el inicio aunque el servidor esté dormido, reintenta sin recargar todo y el chequeo de salud del servidor es más ligero; en el panel principal, las tarjetas muestran esqueletos con la forma real del contenido mientras cargan, en vez de confundir carga con vacío. Solo presentación y velocidad, sin tocar permisos. Trading real sigue apagado y las etiquetas de simulación intactas.",
+  },
+  {
+    date: "2026-12-02",
     title: "Mejoras diarias del 2 de diciembre: Referidos más rápido con filtro y búsqueda en Academia",
     body: "Publicado el 2 de diciembre: tres mejoras del día — en velocidad, la lista de campañas de Referidos ahora se guarda en caché 60 segundos y carga más rápido al navegar, con invalidación inmediata al crear, editar o cambiar el estado de una campaña o de un referido, porque ambas cambian los conteos; en Referidos, nuevo filtro por estado de campaña (Activa, Pausada, Terminada o Todas) con contador de visibles sobre total y mensaje propio cuando el filtro no coincide; y en Estudiar, el catálogo de Academia ya tiene búsqueda por título o descripción, con contador de visibles sobre total. Solo velocidad e interfaz, sin tocar permisos. Trading real sigue apagado y las etiquetas de simulación intactas.",
   },

@@ -71,12 +71,12 @@ class _SingleFlight:
     """Coalesce concurrentes de un mismo fetch: un líder, N seguidores
     que comparten su resultado o su error."""
 
-    # Peor caso del líder: fetch_ticker reintenta 3 veces con timeout
-    # 15 s + backoff (~48 s); _fetch_market_prices espera hasta 60 s
-    # a sus 4 monedas. 90 s cubre ambos con margen y sigue por debajo
-    # del timeout global de petición (120 s): si el líder no termina,
-    # el seguidor recibe TimeoutError y el endpoint lo trata como un
-    # fetch fallido (stale/503), nunca se queda colgado.
+    # Peor caso del líder (B4, 2026-12-02): fetch_ticker reintenta 2 veces
+    # con timeout 5 s + backoff (~11 s); _fetch_market_prices espera
+    # hasta 60 s a sus 4 monedas. 90 s cubre ambos con margen y sigue
+    # por debajo del timeout global de petición (120 s): si el líder
+    # no termina, el seguidor recibe TimeoutError y el endpoint lo
+    # trata como un fetch fallido (stale/503), nunca se queda colgado.
     WAIT_TIMEOUT_S = 90.0
 
     def __init__(self) -> None:

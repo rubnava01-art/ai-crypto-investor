@@ -33,17 +33,19 @@ function DashboardSkeleton() {
       {/* Fase 3 mejoras-v1, tarea 6: el esqueleto solo, sin texto, dejaba
           la espera sin explicar nada hasta que el ColdStartNotice
           aparecía a los 5 s. Texto visible y honesto desde el segundo 0
-          (sin prometer tiempos). */}
+          (sin prometer tiempos). Un solo role="status" en el contenedor
+          (2026-12-02, F16): antes cada skeleton emitía el suyo y el
+          lector anunciaba la carga 6 veces. */}
       <div role="status" aria-label={t.misc.loadingAria} className="space-y-4">
         <p className="text-sm text-zinc-400">{t.common.loading}</p>
-        <Skeleton className="h-8 w-48 rounded-lg" ariaLabel={t.misc.loadingAria} />
+        <Skeleton decorative className="h-8 w-48 rounded-lg" />
         <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <MetricCardSkeleton key={i} ariaLabel={t.misc.loadingAria} />
+            <MetricCardSkeleton key={i} decorative />
           ))}
         </div>
-        <Skeleton className="h-40 w-full rounded-xl" ariaLabel={t.misc.loadingAria} />
-        <Skeleton className="h-40 w-full rounded-xl" ariaLabel={t.misc.loadingAria} />
+        <Skeleton decorative className="h-40 w-full rounded-xl" />
+        <Skeleton decorative className="h-40 w-full rounded-xl" />
       </div>
     </main>
   );

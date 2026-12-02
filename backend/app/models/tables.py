@@ -642,6 +642,12 @@ class CrmReminder(Base):
 
     __tablename__ = "crm_reminders"
 
+    # Corrida 2026-12-02 (B6, A2-8): filtro exacto del panel "Hoy"
+    # (done + remind_date). Migración c20261202a01.
+    __table_args__ = (
+        Index("ix_crm_reminders_done_remind", "done", "remind_date"),
+    )
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     contact_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("crm_contacts.id", ondelete="CASCADE"), nullable=False, index=True
@@ -752,6 +758,10 @@ class Invoice(Base):
     __table_args__ = (
         Index("ix_invoices_created_at", "created_at"),
         Index("ix_invoices_status", "status"),
+        # Corrida 2026-12-02 (B6, A2-8): filtro exacto del panel "Hoy"
+        # (status + due_date). La migración c20261202a01 lo crea en BD
+        # existentes; aquí queda declarado para BD frescas (create_all).
+        Index("ix_invoices_status_due", "status", "due_date"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -1142,6 +1152,12 @@ class BusinessTask(Base):
 
     __tablename__ = "business_tasks"
 
+    # Corrida 2026-12-02 (B6, A2-8): filtro exacto del panel "Hoy"
+    # (done + due_date). Migración c20261202a01.
+    __table_args__ = (
+        Index("ix_business_tasks_done_due", "done", "due_date"),
+    )
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     area: Mapped[str] = mapped_column(String(32), nullable=False)
     title: Mapped[str] = mapped_column(String(256), nullable=False)
@@ -1492,6 +1508,12 @@ class InventoryItem(Base):
     """
 
     __tablename__ = "inventory_items"
+
+    # Corrida 2026-12-02 (B6, A2-8): filtro exacto del panel "Hoy"
+    # (stock bajo: min_stock + quantity). Migración c20261202a01.
+    __table_args__ = (
+        Index("ix_inventory_items_min_qty", "min_stock", "quantity"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(200), nullable=False)

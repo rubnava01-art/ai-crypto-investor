@@ -52,7 +52,7 @@ function emaSeries(values: number[], n: number): (number | null)[] {
 }
 
 function SectionTitle({ children }: { children: ReactNode }) {
-  return <h3 className="mb-2 mt-5 text-sm font-semibold text-zinc-100 first:mt-0">{children}</h3>;
+  return <h3 className="mb-2 mt-5 text-sm font-semibold text-slate-100 first:mt-0">{children}</h3>;
 }
 
 /** Tarjeta de una herramienta: número de orden + título a primera vista
@@ -71,9 +71,9 @@ function ToolCard({ id, num, title, badge, access, className, children }: { id: 
     <section id={id} aria-label={title} className={`fintech-card scroll-mt-24 p-4 sm:p-5 ${className ?? ""}`}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-700 text-xs font-bold text-white">{num}</span>
-        <h3 className="min-w-0 flex-1 text-sm font-semibold text-zinc-100">{title}</h3>
+        <h3 className="min-w-0 flex-1 text-sm font-semibold text-slate-100">{title}</h3>
         {access && (
-          <span className="inline-flex items-center rounded-full bg-zinc-800 px-2.5 py-1 text-xs font-semibold text-zinc-300">
+          <span className="inline-flex items-center rounded-full bg-zinc-800 px-2.5 py-1 text-xs font-semibold text-slate-300">
             {access === "open" ? t.landing.ai7GroupOpen : t.landing.ai7GroupAuth}
           </span>
         )}
@@ -206,7 +206,7 @@ function BtcConverter() {
       className="sm:col-span-2 lg:col-span-1"
       badge={status === "ready" && ticker ? <LiveBadge live={fresh} liveLabel={t.clases.convLive} staleLabel={t.clases.convStale} /> : undefined}
     >
-      {status === "loading" && <p className="text-sm text-zinc-400">{t.clases.convLoading}</p>}
+      {status === "loading" && <p className="text-sm text-slate-400">{t.clases.convLoading}</p>}
       {status === "nodata" && <p role="alert" className="text-sm text-amber-400">{t.clases.convUnavailable}</p>}
       {status === "error" && <ApiErrorBanner error={error} t={t} onRetry={load} />}
       {/* 2026-11-11: "ready" solo se pone en load() cuando r.last !==
@@ -217,14 +217,14 @@ function BtcConverter() {
       {status === "ready" && ticker && price !== null && (
         <>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <label className="text-xs text-zinc-400">{t.clases.convBtc}
-              <input data-no-swipe className="mt-1 w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40" type="number" min="0" step="any" inputMode="decimal" value={shownBtc} onChange={(e) => { setBtc(e.target.value); setLastEdited("btc"); }} />
+            <label className="text-xs text-slate-400">{t.clases.convBtc}
+              <input data-no-swipe className="mt-1 w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm text-slate-100 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40" type="number" min="0" step="any" inputMode="decimal" value={shownBtc} onChange={(e) => { setBtc(e.target.value); setLastEdited("btc"); }} />
             </label>
-            <label className="text-xs text-zinc-400">{t.clases.convUsd}
-              <input data-no-swipe className="mt-1 w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40" type="number" min="0" step="any" inputMode="decimal" value={shownUsd} onChange={(e) => { setUsd(e.target.value); setLastEdited("usd"); }} />
+            <label className="text-xs text-slate-400">{t.clases.convUsd}
+              <input data-no-swipe className="mt-1 w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm text-slate-100 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40" type="number" min="0" step="any" inputMode="decimal" value={shownUsd} onChange={(e) => { setUsd(e.target.value); setLastEdited("usd"); }} />
             </label>
           </div>
-          <p className={`mt-2 text-xs leading-relaxed ${fresh ? "text-zinc-400" : "text-amber-400"}`}>
+          <p className={`mt-2 text-xs leading-relaxed ${fresh ? "text-slate-400" : "text-amber-400"}`}>
             1 BTC = {fmtUsd(price, "en-US")} ·{" "}
             {t.clases.convSource.replace("{source}", displaySourceName(ticker.source)).replace("{time}", formatDateTimeTz(ticker.updated_utc, locale))}
             {!fresh && ` · ${t.clases.convStale} · ${convAge}`}
@@ -329,7 +329,7 @@ function BtcChart() {
       }
     >
       <SimulacionAviso />
-      {status === "loading" && <p className="text-sm text-zinc-400">{t.clases.chartLoading}</p>}
+      {status === "loading" && <p className="text-sm text-slate-400">{t.clases.chartLoading}</p>}
       {status === "nodata" && <p role="alert" className="text-sm text-amber-400">{t.clases.chartNoData}</p>}
       {status === "error" && <ApiErrorBanner error={error} t={t} onRetry={load} />}
       {status === "ready" && data && closes.length >= 2 && (
@@ -365,7 +365,7 @@ function BtcChart() {
             {hoverIdx !== null && hoverClose !== null && data.candles[hoverIdx] && (
               <div
                 role="status"
-                className="pointer-events-none absolute left-2 top-2 max-w-[90%] rounded-lg border border-zinc-700 bg-zinc-950/95 px-3 py-2 text-xs leading-relaxed text-zinc-200 shadow-lg"
+                className="pointer-events-none absolute left-2 top-2 max-w-[90%] rounded-lg border border-zinc-700 bg-zinc-950/95 px-3 py-2 text-xs leading-relaxed text-slate-200 shadow-lg"
               >
                 <p className="font-semibold">{fmtTime(data.candles[hoverIdx].openTimeUtc, locale)}</p>
                 <p>
@@ -379,26 +379,26 @@ function BtcChart() {
               </div>
             )}
           </div>
-          <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-400">
+          <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-400">
             <span><span className="text-emerald-400">—</span> {t.clases.chartClose}</span>
             <span><span className="text-amber-400">—</span> {t.clases.chartSma20}</span>
             <span><span className="text-sky-400">—</span> {t.clases.chartSma50}</span>
             <span><span className="text-violet-400">- -</span> {t.clases.chartEma20}</span>
           </p>
-          <p className="mt-1 text-xs text-zinc-400">{t.clases.chartHoverHint}</p>
+          <p className="mt-1 text-xs text-slate-400">{t.clases.chartHoverHint}</p>
           {/* Resumen textual + tabla compacta de últimos valores. */}
-          <p className="mt-2 text-sm leading-relaxed text-zinc-200">
+          <p className="mt-2 text-sm leading-relaxed text-slate-200">
             {t.clases.chartSummary
               .replace("{close}", fmtUsd(closes[lastIdx], "en-US"))
               .replace("{sma20}", lastNonNull(sma20) !== null ? fmtUsd(lastNonNull(sma20) as number, "en-US") : t.clases.indNoValue)
               .replace("{sma50}", lastNonNull(sma50) !== null ? fmtUsd(lastNonNull(sma50) as number, "en-US") : t.clases.indNoValue)}
           </p>
           <details className="mt-3 rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2">
-            <summary className="cursor-pointer py-1 text-sm font-semibold text-zinc-200">{t.clases.chartTableTitle}</summary>
+            <summary className="cursor-pointer py-1 text-sm font-semibold text-slate-200">{t.clases.chartTableTitle}</summary>
             <div className="overflow-auto">
               <table className="mt-2 w-full text-left text-sm tabular-nums">
                 <thead>
-                  <tr className="text-xs uppercase tracking-wide text-zinc-400">
+                  <tr className="text-xs uppercase tracking-wide text-slate-400">
                     <th scope="col" className="py-1.5 pr-2 font-semibold">{t.clases.chartTableTime}</th>
                     <th scope="col" className="py-1.5 pr-2 font-semibold">{t.clases.chartTableClose}</th>
                     <th scope="col" className="py-1.5 pr-2 font-semibold">{t.clases.chartTableSma20}</th>
@@ -409,7 +409,7 @@ function BtcChart() {
                   {lastRows.map((c) => {
                     const i = data.candles.indexOf(c);
                     return (
-                      <tr key={c.openTimeUtc} className="border-t border-zinc-800/80 text-zinc-200">
+                      <tr key={c.openTimeUtc} className="border-t border-zinc-800/80 text-slate-200">
                         <th scope="row" className="py-1.5 pr-2 font-normal">{fmtTime(c.openTimeUtc, locale)}</th>
                         <td className="py-1.5 pr-2">{fmtUsd(c.close, "en-US")}</td>
                         <td className="py-1.5 pr-2">{sma20[i] !== null ? fmtUsd(sma20[i] as number, "en-US") : "—"}</td>
@@ -421,7 +421,7 @@ function BtcChart() {
               </table>
             </div>
           </details>
-          <p className={`mt-1.5 text-xs leading-relaxed ${data.stale ? "text-amber-400" : "text-zinc-400"}`}>
+          <p className={`mt-1.5 text-xs leading-relaxed ${data.stale ? "text-amber-400" : "text-slate-400"}`}>
             {t.clases.chartSource.replace("{source}", displaySourceName(data.source))} ·{" "}
             {t.clases.chartNewest.replace("{time}", fmtTime(data.newest_candle_utc, locale))}
           </p>
@@ -434,7 +434,7 @@ function BtcChart() {
         type="button"
         data-no-swipe
         onClick={load}
-        className="mt-3 min-h-[44px] rounded-lg border border-zinc-700 px-3 py-2 text-sm font-semibold text-zinc-200 hover:border-zinc-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+        className="mt-3 min-h-[44px] rounded-lg border border-zinc-700 px-3 py-2 text-sm font-semibold text-slate-200 hover:border-zinc-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
       >
         {t.clases.chartRefresh}
       </button>
@@ -496,7 +496,7 @@ function IndicatorsStrip() {
 
   return (
     <ToolCard id="herramienta-indicadores" num="4" title={t.clases.indTitle} access="auth" className="sm:col-span-2 lg:col-span-1">
-      {status === "loading" && <p className="text-sm text-zinc-400">{t.clases.indLoading}</p>}
+      {status === "loading" && <p className="text-sm text-slate-400">{t.clases.indLoading}</p>}
       {status === "nodata" && <p role="alert" className="text-sm text-amber-400">{t.clases.indNoData}</p>}
       {status === "error" && <ApiErrorBanner error={error} t={t} onRetry={load} />}
       {status === "ready" && data && (
@@ -507,13 +507,13 @@ function IndicatorsStrip() {
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {cards.map((c) => (
               <li key={c.label} className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2.5">
-                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{c.label}</p>
-                <p className="mt-0.5 text-base font-semibold tabular-nums text-zinc-100">{c.value}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">{c.desc}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{c.label}</p>
+                <p className="mt-0.5 text-base font-semibold tabular-nums text-slate-100">{c.value}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-400">{c.desc}</p>
               </li>
             ))}
           </ul>
-          <p className={`mt-2 text-xs leading-relaxed ${data.stale ? "text-amber-400" : "text-zinc-400"}`}>
+          <p className={`mt-2 text-xs leading-relaxed ${data.stale ? "text-amber-400" : "text-slate-400"}`}>
             {t.clases.indSource.replace("{source}", displaySourceName(data.source)).replace("{time}", fmtTime(data.newest_candle_utc, locale))}
             {data.stale && ` · ${t.clases.convStale}`}
           </p>
@@ -538,18 +538,18 @@ function BitcoinEducation() {
   ];
   return (
     <ToolCard id="herramienta-bitcoin" num="5" title={t.clases.btcTitle} access="open" className="sm:col-span-2 lg:col-span-3">
-      <h4 className="text-sm font-semibold text-zinc-200">{t.clases.btcWhatTitle}</h4>
-      <p className="mt-1 text-sm leading-relaxed text-zinc-400">{t.clases.btcWhatBody}</p>
-      <h4 className="mt-3 text-sm font-semibold text-zinc-200">{t.clases.btcMoveTitle}</h4>
-      <p className="mt-1 text-sm leading-relaxed text-zinc-400">{t.clases.btcMoveBody}</p>
-      <h4 className="mt-3 text-sm font-semibold text-zinc-200">{t.clases.btcRisksTitle}</h4>
-      <p className="mt-1 text-sm leading-relaxed text-zinc-400">{t.clases.btcRisksBody}</p>
-      <p className="mt-2 text-sm font-semibold text-zinc-100">{t.clases.btcPast}</p>
+      <h4 className="text-sm font-semibold text-slate-200">{t.clases.btcWhatTitle}</h4>
+      <p className="mt-1 text-sm leading-relaxed text-slate-400">{t.clases.btcWhatBody}</p>
+      <h4 className="mt-3 text-sm font-semibold text-slate-200">{t.clases.btcMoveTitle}</h4>
+      <p className="mt-1 text-sm leading-relaxed text-slate-400">{t.clases.btcMoveBody}</p>
+      <h4 className="mt-3 text-sm font-semibold text-slate-200">{t.clases.btcRisksTitle}</h4>
+      <p className="mt-1 text-sm leading-relaxed text-slate-400">{t.clases.btcRisksBody}</p>
+      <p className="mt-2 text-sm font-semibold text-slate-100">{t.clases.btcPast}</p>
       <p className="mt-2 flex flex-wrap gap-2">
-        <a data-no-swipe href="/estudiar/manual-invertir" className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+        <a data-no-swipe href="/estudiar/manual-invertir" className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
           {t.clases.btcManualLink}
         </a>
-        <a data-no-swipe href="/" className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+        <a data-no-swipe href="/" className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
           {t.clases.btcInvestLink}
         </a>
       </p>
@@ -558,7 +558,7 @@ function BitcoinEducation() {
       <ul className="space-y-2">
         {items.map((label, i) => (
           <li key={i}>
-            <label className="flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2.5 text-sm text-zinc-200">
+            <label className="flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2.5 text-sm text-slate-200">
               <input
                 data-no-swipe
                 type="checkbox"
@@ -576,8 +576,8 @@ function BitcoinEducation() {
       <dl className="space-y-2">
         {glossary.map((g) => (
           <div key={g.term} className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2.5">
-            <dt className="text-sm font-semibold text-zinc-100">{g.term}</dt>
-            <dd className="mt-0.5 text-sm leading-relaxed text-zinc-400">{g.def}</dd>
+            <dt className="text-sm font-semibold text-slate-100">{g.term}</dt>
+            <dd className="mt-0.5 text-sm leading-relaxed text-slate-400">{g.def}</dd>
           </div>
         ))}
       </dl>
@@ -615,13 +615,13 @@ export function ClasesHerramientas() {
   return (
     <div data-no-swipe>
       <Panel title={t.clases.toolsTitle}>
-        <p className="mb-3 text-xs leading-relaxed text-zinc-400">{t.clases.toolsIntro}</p>
+        <p className="mb-3 text-xs leading-relaxed text-slate-400">{t.clases.toolsIntro}</p>
         <nav aria-label={t.clases.toolsJumpLabel} className="mb-4 flex flex-wrap gap-2">
           {jump.map((j) => (
             <a
               key={j.href}
               href={j.href}
-              className="inline-flex min-h-[44px] items-center rounded-full border border-zinc-700 px-3.5 py-1.5 text-xs font-semibold text-zinc-200 hover:border-sky-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-zinc-700 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-sky-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60"
             >
               {j.label}
             </a>

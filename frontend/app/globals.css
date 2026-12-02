@@ -57,50 +57,27 @@ input[type="file"]::file-selector-button:hover {
   display: none;
 }
 
-/* Intro login (2026-11-05, v2 más visible; colores Metro azul/blanco
- * desde v3 en page.tsx): entrada escalonada solo en la pantalla de
- * login/registro — el logo, el título, el subtítulo y el formulario
- * aparecen en cascada con un fade + subida marcada (24px) y leve escala,
- * para que la animación se note al entrar. CSS puro, sin assets ni
- * peticiones externas, y sin cambio de layout al terminar (el estado
- * final es el estado normal). Con movimiento reducido la animación se
- * apaga por completo y el contenido se muestra directo; el diseño del
- * formulario se ve igual sin animación. */
-[data-login] .login-intro {
-  opacity: 0;
-  animation: login-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: var(--login-delay, 0ms);
+/* Intro login (2026-12-02, corrida agentes, F1): UNA sola entrada
+ * suave sobre <main data-login> — fade de 250 ms sin desplazamiento
+ * ni escala, con el formulario visible desde el primer pintado. La
+ * cascada escalonada Metro (logo 0,6 s, título 150 ms, subtítulo
+ * 250 ms, formulario 350 ms, invitado 400 ms, nota 450 ms, subida de
+ * 24 px + escala) se retiró: el login sigue el sistema fintech como
+ * el resto de la plataforma. Con movimiento reducido no se anima nada. */
+[data-login] .login-intro-single {
+  animation: login-fade 250ms ease-out;
 }
-[data-login] .login-intro-badge {
-  opacity: 0;
-  animation: login-badge-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-@keyframes login-fade-up {
+@keyframes login-fade {
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-@keyframes login-badge-in {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-login] .login-intro,
-  [data-login] .login-intro-badge {
+  [data-login] .login-intro-single {
     animation: none;
-    opacity: 1;
-    transform: none;
   }
 }
 
@@ -187,8 +164,8 @@ input[type="file"]::file-selector-button:hover {
      * muy tenues — esmeralda arriba a la izquierda, azul arriba a la
      * derecha — sobre un degradado vertical hacia #0B0F19. Solo CSS, sin
      * imágenes; attachment fixed para que el ambiente no se desplace con
-     * el scroll. La página de login queda intacta: su contenedor
-     * bg-blue-700 opaco cubre el fondo del body. */
+     * el scroll. La página de login (2026-12-02, F1) ya no lleva fondo
+     * opaco propio: comparte estos glows con el resto de la plataforma. */
     background-image:
       radial-gradient(60rem 30rem at 85% -10%, rgb(59 130 246 / 0.1), transparent 60%),
       radial-gradient(50rem 26rem at -10% 0%, rgb(16 185 129 / 0.08), transparent 60%),
@@ -284,6 +261,19 @@ input[type="file"]::file-selector-button:hover {
   .fintech-btn-success:hover:not(:disabled) {
     background-color: var(--fintech-emerald);
     box-shadow: var(--fintech-shadow-glow-emerald);
+  }
+  /* Acción de venta / peligro (2026-12-02, F18): par del success para
+   * la acción vender — rojo-700 con texto blanco (5,92:1, AA) y hover
+   * rojo-600 (4,83:1, AA). Lo usa el botón Validar de InvestorPanel
+   * cuando el lado es vender; comprar sigue en success. */
+  .fintech-btn-danger {
+    background-color: #b91c1c; /* red-700 */
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0) 55%);
+    color: #fff;
+  }
+  .fintech-btn-danger:hover:not(:disabled) {
+    background-color: #dc2626; /* red-600 */
+    box-shadow: 0 0 0 1px rgb(239 68 68 / 0.25), 0 8px 32px rgb(239 68 68 / 0.18);
   }
   .fintech-btn-secondary {
     background-color: var(--fintech-surface);

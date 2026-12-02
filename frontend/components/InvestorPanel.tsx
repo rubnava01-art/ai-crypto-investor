@@ -10,7 +10,7 @@ import { useLanguage } from "../lib/i18n";
 import { SimulacionAviso } from "./SimulacionAviso";
 
 const inputCls =
-  "min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
+  "min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-slate-100 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
 
 type Step = "form" | "validate" | "done";
 
@@ -210,7 +210,7 @@ export function InvestorPanel({
           <p role="status" className="text-sm leading-relaxed text-emerald-400">✓ {result}</p>
           <button
             onClick={reset}
-            className="mt-4 min-h-[44px] w-full rounded-lg border border-zinc-700 px-3 py-2.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            className="mt-4 min-h-[44px] w-full rounded-lg border border-zinc-700 px-3 py-2.5 text-sm font-semibold text-slate-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           >
             {t.invertir.newOperation}
           </button>
@@ -222,43 +222,43 @@ export function InvestorPanel({
               ⚠️ <strong>{t.invertir.realWarningTitle}</strong> {t.invertir.realWarningBody}
             </div>
           )}
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-zinc-400">{t.invertir.stepValidate}</p>
-          <p className="text-base font-semibold text-zinc-100">{t.invertir.validateTitle}</p>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">{t.invertir.stepValidate}</p>
+          <p className="text-base font-semibold text-slate-100">{t.invertir.validateTitle}</p>
           <dl className="mt-3 space-y-2.5 text-sm">
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-zinc-400">{t.invertir.operation}</dt>
+              <dt className="text-slate-400">{t.invertir.operation}</dt>
               <dd className={`text-right font-semibold ${side === "buy" ? "text-emerald-400" : "text-red-400"}`}>
                 {side === "buy" ? t.invertir.enterBuy : t.invertir.exitSell} {symbol}
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-zinc-400">{t.invertir.amount}</dt>
+              <dt className="text-slate-400">{t.invertir.amount}</dt>
               <dd className="text-right font-mono tabular-nums">${amountNum.toFixed(2)} USD</dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-zinc-400">{t.invertir.currentPrice}</dt>
+              <dt className="text-slate-400">{t.invertir.currentPrice}</dt>
               <dd
-                className={`text-right font-mono tabular-nums ${priceStale ? "text-zinc-400 opacity-70" : ""}`}
+                className={`text-right font-mono tabular-nums ${priceStale ? "text-slate-400 opacity-70" : ""}`}
                 title={priceStale ? t.reliability.stalePrice : undefined}
               >
                 ${price?.toLocaleString("en-US", { maximumFractionDigits: 2 })}
                 {priceMeta() !== null && (
-                  <span className="block text-xs font-sans text-zinc-400">
+                  <span className="block text-xs font-sans text-slate-400">
                     {priceMeta()}
                   </span>
                 )}
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-zinc-400">{t.invertir.estQty}</dt>
+              <dt className="text-slate-400">{t.invertir.estQty}</dt>
               <dd className="text-right font-mono tabular-nums">{qty.toFixed(8)} {base}</dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-zinc-400">{t.invertir.pctCapital}</dt>
+              <dt className="text-slate-400">{t.invertir.pctCapital}</dt>
               <dd className="text-right font-mono tabular-nums">{pctCapital != null ? `${pctCapital.toFixed(1)}%` : "—"}</dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-zinc-400">{t.invertir.mode}</dt>
+              <dt className="text-slate-400">{t.invertir.mode}</dt>
               <dd className="text-right font-mono">
                 {isReal ? t.invertir.modeReal : orderMode === "paper" ? t.invertir.paperBadge : t.invertir.simBadge} {t.invertir.riskGuardNote}
               </dd>
@@ -283,7 +283,7 @@ export function InvestorPanel({
             <button
               onClick={() => setStep("form")}
               disabled={busy}
-              className="min-h-[44px] flex-1 rounded-lg border border-zinc-700 px-3 py-2.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+              className="min-h-[44px] flex-1 rounded-lg border border-zinc-700 px-3 py-2.5 text-sm font-semibold text-slate-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             >
               {t.invertir.back}
             </button>
@@ -291,7 +291,7 @@ export function InvestorPanel({
         </div>
       ) : (
         <div>
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">{t.invertir.stepForm}</p>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">{t.invertir.stepForm}</p>
           <div className="grid grid-cols-2 gap-2.5">
             <button
               onClick={() => setSide("buy")}
@@ -299,7 +299,7 @@ export function InvestorPanel({
               className={`min-h-[44px] rounded-lg px-3 py-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                 side === "buy"
                   ? "bg-emerald-700 text-white"
-                  : "border border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+                  : "border border-zinc-700 text-slate-300 hover:bg-zinc-800"
               }`}
             >
               {t.invertir.enterBtn}
@@ -310,20 +310,20 @@ export function InvestorPanel({
               className={`min-h-[44px] rounded-lg px-3 py-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                 side === "sell"
                   ? "bg-red-600 text-white"
-                  : "border border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+                  : "border border-zinc-700 text-slate-300 hover:bg-zinc-800"
               }`}
             >
               {t.invertir.exitBtn}
             </button>
           </div>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="text-xs text-zinc-400">{t.invertir.symbolLabel}
+            <label className="text-xs text-slate-400">{t.invertir.symbolLabel}
               <select aria-label={t.invertir.symbolAria} className={`${inputCls} mt-1`} value={symbol} onChange={(e) => setSymbol(e.target.value)}>
                 <option value="BTC/USD">{t.invertir.bitcoin}</option>
                 <option value="ETH/USD">{t.invertir.ethereum}</option>
               </select>
             </label>
-            <label className="text-xs text-zinc-400">{t.invertir.amountLabel}
+            <label className="text-xs text-slate-400">{t.invertir.amountLabel}
               <input aria-label={t.invertir.amountPlaceholder}
                 className={`${inputCls} mt-1`}
                 type="number"
@@ -338,7 +338,7 @@ export function InvestorPanel({
           {/* Montos rápidos: solo rellenan el campo, no ejecutan nada.
               20 es el tope acumulado de compras reales (Fase 8). */}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-zinc-400">{t.invertir.quickAmount}</span>
+            <span className="text-xs text-slate-400">{t.invertir.quickAmount}</span>
             {[5, 10, 20].map((v) => (
               <button
                 key={v}
@@ -348,7 +348,7 @@ export function InvestorPanel({
                 className={`min-h-[36px] rounded-full border px-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                   amount === String(v)
                     ? "border-emerald-500 bg-emerald-500/15 text-emerald-300"
-                    : "border-zinc-700 text-zinc-200 hover:bg-zinc-800"
+                    : "border-zinc-700 text-slate-200 hover:bg-zinc-800"
                 }`}
               >
                 ${v}
@@ -361,12 +361,12 @@ export function InvestorPanel({
               Semrush (2026-11-23): tarjeta con número grande + contexto. */}
           <div className="fintech-card mt-3 px-4 py-3.5">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
                 {t.invertir.price} {symbol}
               </span>
               {price ? (
                 <span
-                  className={`font-mono text-2xl font-extrabold tabular-nums ${priceStale ? "text-zinc-400 opacity-70" : "text-zinc-100"}`}
+                  className={`font-mono text-2xl font-extrabold tabular-nums ${priceStale ? "text-slate-400 opacity-70" : "text-slate-100"}`}
                   title={priceStale ? t.reliability.stalePrice : undefined}
                 >
                   ${price.toLocaleString("en-US", { maximumFractionDigits: 2 })}
@@ -377,7 +377,7 @@ export function InvestorPanel({
                   <button
                     type="button"
                     onClick={() => loadPrice(() => false)}
-                    className="font-semibold text-zinc-100 underline underline-offset-2 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                    className="font-semibold text-slate-100 underline underline-offset-2 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                   >
                     {t.invertir.retry}
                   </button>
@@ -386,7 +386,7 @@ export function InvestorPanel({
                 <Skeleton className="h-8 w-32" ariaLabel={t.misc.loadingAria} />
               )}
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400">
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
               {priceMeta() !== null && (
                 <span className={priceStale ? "text-amber-400" : undefined}>
                   {priceMeta()}
@@ -394,20 +394,20 @@ export function InvestorPanel({
               )}
               <span>
                 {t.invertir.capital}{" "}
-                <span className="font-mono tabular-nums text-zinc-200">
+                <span className="font-mono tabular-nums text-slate-200">
                   {equityUsd != null ? `$${equityUsd.toFixed(2)}` : "—"}
                 </span>
               </span>
             </div>
           </div>
           {validAmount && price !== null && (
-            <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+            <p className="mt-2 text-xs leading-relaxed text-slate-400">
               {t.invertir.estQty}:{" "}
-              <span className="font-mono font-semibold tabular-nums text-zinc-100">{qty.toFixed(8)} {base}</span>
+              <span className="font-mono font-semibold tabular-nums text-slate-100">{qty.toFixed(8)} {base}</span>
               {pctCapital != null && (
                 <>
                   {" "}· {t.invertir.pctCapital}:{" "}
-                  <span className="font-mono font-semibold tabular-nums text-zinc-100">{pctCapital.toFixed(1)}%</span>
+                  <span className="font-mono font-semibold tabular-nums text-slate-100">{pctCapital.toFixed(1)}%</span>
                 </>
               )}
             </p>
@@ -418,18 +418,22 @@ export function InvestorPanel({
             </p>
           )}
           {error && <p role="alert" className="mt-3 text-sm leading-relaxed text-red-400">{error}</p>}
+          {/* F18 (2026-12-02): el botón Validar pasa al sistema
+              fintech-btn — era el único botón claro de toda la app
+              (bg-zinc-100). El color de acción se mantiene: comprar en
+              verde (success), vender en rojo (danger). */}
           <button
             onClick={() => {
               setError(null);
               setStep("validate");
             }}
             disabled={!validAmount || !price}
-            className="mt-4 min-h-[44px] w-full rounded-lg bg-zinc-100 px-3 py-3 text-sm font-bold text-zinc-900 hover:bg-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            className={`fintech-btn mt-4 w-full text-sm uppercase tracking-wide ${side === "buy" ? "fintech-btn-success" : "fintech-btn-danger"}`}
           >
             {t.invertir.validateOrder}
           </button>
           {(!validAmount || !price) && (
-            <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+            <p className="mt-2 text-xs leading-relaxed text-slate-400">
               {!validAmount
                 ? t.invertir.validateAmountZero
                 : priceError

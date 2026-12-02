@@ -3,14 +3,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   api, ApiError,
-  type CrmContact, type MeResponse, type Referral, type ReferralCampaign,
+  type CrmContact, type Referral, type ReferralCampaign,
   type ReferralCampaignInput, type ReferralCampaignStatus, type ReferralInput,
   type ReferralRewardType, type ReferralStatus,
 } from "../lib/api";
 import { Panel } from "./Panel";
 import { EmptyState } from "./badges";
+import { ListSkeleton, Skeleton } from "./Skeleton";
 import { useLanguage } from "../lib/i18n";
 import { useAsyncLoad, useCancelled } from "../lib/useLoad";
+import { useMeProfile } from "../lib/useMeProfile";
 import { ApiErrorBanner, copyTextWithFallback, isAdminOnlyForbidden, Field } from "./ui";
 
 const inputCls =
@@ -84,8 +86,10 @@ export function ReferidosPanel() {
     c.reward_type === "percentage"
       ? t.referidos.rewardPercent.replace("{valor}", String(Number(c.reward_value)))
       : t.referidos.rewardFixedValue.replace("{valor}", String(Number(c.reward_value)));
-  const [me, setMe] = useState<MeResponse | null>(null);
-  const isAdmin = !!me?.is_admin;
+  // F19 (2026-12-02): perfil tri-estado — mientras /me resuelve, la
+  // zona de admin (botón "Nueva campaña") muestra skeleton; si /me
+  // falla, banner con reintento en vez de asumir que no es admin.
+  const { state: meState, error: meError, isAdmin, retry: retryMe } = useMeProfile();
 
   // Tri-estado (Fase 4, FE3/FE2): campañas con useAsyncLoad; un error ya
   // no se mapea a [] (antes parecía "sin campañas").
@@ -122,10 +126,6 @@ export function ReferidosPanel() {
   const [editingCampaignId, setEditingCampaignId] = useState<number | null>(null);
   const [showReferralForm, setShowReferralForm] = useState(false);
   const [referralForm, setReferralForm] = useState<ReferralForm>(emptyReferralForm);
-
-  useEffect(() => {
-    api.me().then((m) => { if (!isCancelled()) setMe(m); }).catch(() => { if (!isCancelled()) setMe(null); });
-  }, [isCancelled]);
 
   const loadCampaigns = campaignsLoad.reload;
 
@@ -286,6 +286,9 @@ export function ReferidosPanel() {
 
       {msg && <div className="rounded-lg bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">{msg}</div>}
       {error && <div role="alert" className="rounded-lg bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</div>}
+      {meState === "error" && (
+        <ApiErrorBanner error={meError} t={t} onRetry={retryMe} />
+      )}
 
       <Panel
         title={t.referidos.panelCampaigns}
@@ -299,7 +302,11 @@ export function ReferidosPanel() {
           </span>
         }
       >
-        {isAdmin && !showCampaignForm && (
+        {meState === "loading" ? (
+          <div role="status" aria-label={t.misc.loadingAria} className="mb-4">
+            <Skeleton decorative className="h-11 w-40" />
+          </div>
+        ) : isAdmin && !showCampaignForm && (
           <button
             onClick={() => { setShowCampaignForm(true); setEditingCampaignId(null); setCampaignForm(emptyCampaignForm); }}
             className="mb-4 min-h-[44px] rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
@@ -357,7 +364,14 @@ export function ReferidosPanel() {
         ) : campaignsError ? (
           <ApiErrorBanner error={campaignsError} t={t} onRetry={campaignsLoad.reload} />
         ) : null}
-        {campaigns === null && !campaignsError && <p className="text-sm text-zinc-400">{t.referidos.loadingCampaigns}</p>}
+        {/* F13 (2026-12-02): mientras las campañas no llegan, skeleton
+            en el cuerpo — antes el badge decía "Cargando campañas…" pero
+            el cuerpo quedaba vacío sin indicador de progreso. */}
+        {campaigns === null && !campaignsError && (
+          <div role="status" aria-label={t.referidos.loadingCampaigns}>
+            <ListSkeleton rows={3} decorative />
+          </div>
+        )}
         {campaigns !== null && campaigns.length === 0 && (
           <p className="text-sm text-zinc-400">{t.referidos.emptyCampaigns}</p>
         )}

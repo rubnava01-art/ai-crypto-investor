@@ -2571,34 +2571,33 @@ def _indice_biblioteca(db: Session) -> list[dict]:
 
     A4 (2026-11-26): caché en memoria con TTL 300 s — antes se
     reconstruía 2 veces por mensaje (búsqueda + calificador F4-07).
-    La caché se invalida por conteo (si cambia el nº de cursos,
-    clases o vídeos, se reconstruye) y por TTL; además los
-    endpoints que crean/borran cursos, clases o vídeos llaman a
-    invalidar_cache_biblioteca(). Un cambio de título/descripción
-    sin alta ni baja tarda como mucho el TTL en verse."""
+    Corrida 2026-12-02 (B3, A2-9): la caché se valida SOLO por TTL
+    y por invalidación explícita; los 3 COUNT() por mensaje que
+    validaban el conteo se eliminaron (cada mensaje de chat pagaba
+    3 round-trips a Neon antes de usar la caché caliente). Los
+    endpoints que crean/editan/borran cursos, clases o vídeos llaman
+    a invalidar_cache_biblioteca(). Un cambio de título/descripción
+    sin alta ni baja tarda como mucho el TTL en verse.
+    """
     ahora = time.monotonic()
-    conteos = (db.query(Course).count(), db.query(EduClass).count(),
-               db.query(VideoEducativo).count())
     if (_BIBLIOTECA_CACHE["entries"] is not None
-            and _BIBLIOTECA_CACHE["conteos"] == conteos
             and ahora - _BIBLIOTECA_CACHE["at"] < _BIBLIOTECA_TTL_S):
         return _BIBLIOTECA_CACHE["entries"]
     entries: list[dict] = _construir_indice_biblioteca(db)
-    _BIBLIOTECA_CACHE.update(
-        {"entries": entries, "conteos": conteos, "at": ahora})
+    _BIBLIOTECA_CACHE.update({"entries": entries, "at": ahora})
     return entries
 
 
-# A4: caché del índice de biblioteca (TTL 300 s + invalidación por
-# conteo; ver _indice_biblioteca).
+# A4: caché del índice de biblioteca (TTL 300 s + invalidación
+# explícita; ver _indice_biblioteca). B3 (2026-12-02): sin conteos.
 _BIBLIOTECA_TTL_S = 300
-_BIBLIOTECA_CACHE: dict = {"entries": None, "conteos": None, "at": 0.0}
+_BIBLIOTECA_CACHE: dict = {"entries": None, "at": 0.0}
 
 
 def invalidar_cache_biblioteca() -> None:
     """Vacía la caché del índice (la llaman los endpoints que crean,
     editan o borran cursos, clases o vídeos)."""
-    _BIBLIOTECA_CACHE.update({"entries": None, "conteos": None, "at": 0.0})
+    _BIBLIOTECA_CACHE.update({"entries": None, "at": 0.0})
 
 
 def _construir_indice_biblioteca(db: Session) -> list[dict]:

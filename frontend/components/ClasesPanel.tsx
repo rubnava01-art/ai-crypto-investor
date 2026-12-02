@@ -16,7 +16,7 @@ import { useCancelled } from "../lib/useLoad";
 import { normalizeClassUrl } from "../lib/urls";
 
 const inputCls =
-  "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40";
+  "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-400 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40";
 
 const fmtDateTime = (iso: string | null, locale: string) =>
   iso
@@ -193,7 +193,7 @@ function ClassSection({ kind, isAdmin, progress, onToggleComplete }: {
         </span>
       }
     >
-      <p className="mb-3 text-xs leading-relaxed text-zinc-400">
+      <p className="mb-3 text-xs leading-relaxed text-slate-400">
         {isLive ? t.clases.liveIntro : t.clases.recordedIntro}
         {!isAdmin && t.clases.readonly}
       </p>
@@ -204,7 +204,7 @@ function ClassSection({ kind, isAdmin, progress, onToggleComplete }: {
           data-no-swipe
           onClick={() => setShowForm((v) => !v)}
           aria-expanded={showForm}
-          className="mb-3 min-h-[44px] rounded-lg border border-zinc-700 px-3 py-2 text-sm font-semibold text-zinc-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60"
+          className="mb-3 min-h-[44px] rounded-lg border border-zinc-700 px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60"
         >
           {showForm ? t.clases.hideForm : t.clases.addClass}
         </button>
@@ -245,9 +245,9 @@ function ClassSection({ kind, isAdmin, progress, onToggleComplete }: {
             {visible.map((c) => (
               <li key={c.id} className="py-3">
                 <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="text-sm font-semibold text-zinc-100">{c.title}</span>
-                  {c.scheduled_at && <span className="text-xs text-zinc-400">{fmtDateTime(c.scheduled_at, locale)}</span>}
-                  {c.duration_min && <span className="text-xs text-zinc-400">{c.duration_min} min</span>}
+                  <span className="text-sm font-semibold text-slate-100">{c.title}</span>
+                  {c.scheduled_at && <span className="text-xs text-slate-400">{fmtDateTime(c.scheduled_at, locale)}</span>}
+                  {c.duration_min && <span className="text-xs text-slate-400">{c.duration_min} min</span>}
                   <span className="ml-auto flex items-center gap-2">
                     {c.url && (
                       <a
@@ -272,7 +272,7 @@ function ClassSection({ kind, isAdmin, progress, onToggleComplete }: {
                     )}
                   </span>
                 </div>
-                {c.description && <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{c.description}</p>}
+                {c.description && <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{c.description}</p>}
                 {progress !== null && (
                   <div className="mt-2">
                     <button
@@ -284,7 +284,7 @@ function ClassSection({ kind, isAdmin, progress, onToggleComplete }: {
                       className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 disabled:opacity-50 ${
                         progress.completed_class_ids.includes(c.id)
                           ? "border-emerald-700 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
-                          : "border-zinc-700 text-zinc-200 hover:bg-zinc-800"
+                          : "border-zinc-700 text-slate-200 hover:bg-zinc-800"
                       }`}
                     >
                       {progressBusyId === c.id
@@ -312,12 +312,12 @@ function ClassSection({ kind, isAdmin, progress, onToggleComplete }: {
           <Field label={t.clases.urlAria}><input aria-label={t.clases.urlAria} type="url" className={inputCls} placeholder={isLive ? t.clases.urlPlaceholderLive : t.clases.urlPlaceholderRecorded} value={url} onChange={(e) => setUrl(e.target.value)} maxLength={500} autoComplete="off" /></Field>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {isLive && (
-              <label className="text-xs text-zinc-400">{t.clases.dateLabel}
+              <label className="text-xs text-slate-400">{t.clases.dateLabel}
                 <input className={`${inputCls} mt-1`} type="datetime-local" value={scheduled} onChange={(e) => setScheduled(e.target.value)} />
                 {pastDate && <span className="mt-1 block text-xs text-amber-400">{t.clases.pastDateWarn}</span>}
               </label>
             )}
-            <label className="text-xs text-zinc-400">{t.clases.durationLabel}
+            <label className="text-xs text-slate-400">{t.clases.durationLabel}
               <input className={`${inputCls} mt-1`} type="number" min="1" step="1" value={duration} onChange={(e) => setDuration(e.target.value)} />
             </label>
           </div>
@@ -410,10 +410,10 @@ export function ClasesPanel() {
       {progress !== null && (
         <Panel title={t.clases.progressTitle}>
           {progress.total === 0 ? (
-            <p className="text-sm text-zinc-400">{t.clases.progressEmpty}</p>
+            <p className="text-sm text-slate-400">{t.clases.progressEmpty}</p>
           ) : (
             <>
-              <p className="text-sm font-semibold text-zinc-100">
+              <p className="text-sm font-semibold text-slate-100">
                 {t.clases.progressOverall
                   .replace("{completed}", String(progress.completed))
                   .replace("{total}", String(progress.total))
@@ -429,7 +429,7 @@ export function ClasesPanel() {
               >
                 <div className="h-full rounded-full bg-indigo-500" style={{ width: `${progress.pct}%` }} />
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+              <p className="mt-2 text-xs leading-relaxed text-slate-400">
                 {t.clases.progressRecorded
                   .replace("{completed}", String(progress.by_kind.grabada.completed))
                   .replace("{total}", String(progress.by_kind.grabada.total))
@@ -443,7 +443,7 @@ export function ClasesPanel() {
                   </>
                 )}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+              <p className="mt-1 text-xs leading-relaxed text-slate-400">
                 {t.clases.progressLive
                   .replace("{completed}", String(progress.by_kind.envivo.completed))
                   .replace("{total}", String(progress.by_kind.envivo.total))

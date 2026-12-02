@@ -6,12 +6,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, type TrendNote } from "../../lib/api";
 import { Panel } from "../Panel";
+import { Skeleton } from "../Skeleton";
 import { useConfirm, Field } from "../ui";
 import { useLanguage } from "../../lib/i18n";
 import { useCancelled } from "../../lib/useLoad";
 import { fmtDate, inputCls } from "./shared";
 
-export function TrendsPanel({ isAdmin }: { isAdmin: boolean }) {
+export function TrendsPanel({ isAdmin, profileLoading = false }: { isAdmin: boolean; profileLoading?: boolean }) {
   const isCancelled = useCancelled();
   const { t, lang } = useLanguage();
   const { confirm, dialog } = useConfirm(t);
@@ -78,7 +79,7 @@ export function TrendsPanel({ isAdmin }: { isAdmin: boolean }) {
     >
       <p className="mb-3 text-xs leading-relaxed text-zinc-400">
         {t.crear.trendsIntro}
-        {!isAdmin && t.crear.readonlyTrends}
+        {!isAdmin && !profileLoading && t.crear.readonlyTrends}
       </p>
 
       {trends === null ? (
@@ -120,7 +121,13 @@ export function TrendsPanel({ isAdmin }: { isAdmin: boolean }) {
         </ul>
       )}
 
-      {isAdmin && (
+      {/* F19: mientras /me resuelve, skeleton en la zona de admin en vez
+          de asumir "no admin" (el formulario aparecería y desaparecería). */}
+      {profileLoading ? (
+        <div role="status" aria-label={t.misc.loadingAria} className="mt-4">
+          <Skeleton decorative className="h-40 w-full" />
+        </div>
+      ) : isAdmin && (
         <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/40 p-4">
         <form onSubmit={add} className="space-y-3">
           <p className="text-sm font-semibold text-zinc-200">{t.crear.newTrend}</p>

@@ -3,21 +3,21 @@
 // solo conserva el flujo 1-2-3 y el montaje, sin cambio de comportamiento.
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { api, type MeResponse } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
-import { useCancelled } from "../lib/useLoad";
+import { useMeProfile } from "../lib/useMeProfile";
+import { ApiErrorBanner } from "./ui";
 import { LogoGenerator } from "./LogoGenerator";
 import { ShirtMockupGenerator } from "./ShirtMockupGenerator";
 import { CopyGenerator } from "./crear/CopyGenerator";
 import { TrendsPanel } from "./crear/TrendsPanel";
 
 export function CrearPanel() {
-  const isCancelled = useCancelled();
-  const [me, setMe] = useState<MeResponse | null>(null);
-  const isAdmin = !!me?.is_admin;
   const { t } = useLanguage();
+  // F19 (2026-12-02): perfil tri-estado — mientras /me resuelve, las
+  // zonas de admin muestran skeleton (no "solo lectura"); si /me falla,
+  // banner con reintento en vez de asumir que no es admin.
+  const { state: meState, error: meError, isAdmin, retry: retryMe } = useMeProfile();
   // Flujo 1-2-3 clicable (2026-11-17): los pasos 1 y 2 son anclas a su
   // generador en esta página; el paso 3 enlaza al módulo CRM. El orden
   // de montaje sigue la numeración: Tendencias arriba, Copies después.
@@ -27,12 +27,11 @@ export function CrearPanel() {
     { n: "3", label: t.nav.crm.label, href: "/crm", external: true },
   ];
 
-  useEffect(() => {
-    api.me().then((v) => { if (!isCancelled()) setMe(v); }).catch(() => { if (!isCancelled()) setMe(null); });
-  }, []);
-
   return (
     <div className="space-y-4">
+      {meState === "error" && (
+        <ApiErrorBanner error={meError} t={t} onRetry={retryMe} />
+      )}
       <div>
         <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
           {t.crear.flowLabel}
@@ -41,13 +40,13 @@ export function CrearPanel() {
           {flowSteps.map((s) => (
             <li key={s.n}>
               {s.external ? (
-                <Link href={s.href} className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-950/60 px-3.5 py-3 transition-colors hover:border-emerald-700 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+                <Link href={s.href} className="fintech-card flex items-center gap-3 px-3.5 py-3 transition-colors hover:border-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
                   <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-xs font-bold text-white">{s.n}</span>
                   <span className="text-sm font-semibold text-zinc-100">{s.label}</span>
                   <span aria-hidden="true" className="ml-auto text-zinc-400">→</span>
                 </Link>
               ) : (
-                <a href={s.href} className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-950/60 px-3.5 py-3 transition-colors hover:border-emerald-700 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+                <a href={s.href} className="fintech-card flex items-center gap-3 px-3.5 py-3 transition-colors hover:border-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
                   <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-xs font-bold text-white">{s.n}</span>
                   <span className="text-sm font-semibold text-zinc-100">{s.label}</span>
                   <span aria-hidden="true" className="ml-auto text-zinc-400">↓</span>
@@ -58,10 +57,10 @@ export function CrearPanel() {
         </ol>
       </div>
       <section id="crear-tendencias" className="scroll-mt-4">
-        <TrendsPanel isAdmin={isAdmin} />
+        <TrendsPanel isAdmin={isAdmin} profileLoading={meState === "loading"} />
       </section>
       <section id="crear-copies" className="scroll-mt-4">
-        <CopyGenerator isAdmin={isAdmin} />
+        <CopyGenerator isAdmin={isAdmin} profileLoading={meState === "loading"} />
       </section>
       <LogoGenerator />
       <ShirtMockupGenerator />

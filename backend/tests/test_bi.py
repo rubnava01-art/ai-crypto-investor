@@ -7,11 +7,32 @@ contactos en el mismo periodo. Por eso el test principal mide
 DELTAS (resumen antes/después de sembrar datos propios) en vez de
 totales absolutos, y el test de vacío usa un rango 2030 sin datos.
 """
+import calendar
 import datetime as dt
 import uuid
 
 BASE = "/api/business/marketing/bi"
-NOV = "from=2026-11-01&to=2026-11-30"
+# Corrida 2026-12-02 (B5): el rango ya NO es noviembre fijo — las
+# facturas/costos de prueba se crean "ahora" (created_at = hoy), así
+# que con noviembre fijo los deltas salían 0 en diciembre y los 2
+# tests principales fallaban por la ventana, no por la agregación.
+# El rango es el mes UTC en curso; el costo "fuera de rango" es del
+# mes anterior. La intención del test (medir deltas) no cambia.
+_HOY = dt.datetime.now(dt.timezone.utc).date()
+_MES_INICIO = _HOY.replace(day=1)
+_MES_FIN = _HOY.replace(
+    day=calendar.monthrange(_HOY.year, _HOY.month)[1]
+)
+_MES_ANTERIOR = (
+    _MES_INICIO.replace(year=_HOY.year - 1, month=12)
+    if _HOY.month == 1
+    else _MES_INICIO.replace(month=_HOY.month - 1)
+)
+NOV = f"from={_MES_INICIO.isoformat()}&to={_MES_FIN.isoformat()}"
+MES_ACTUAL = f"{_HOY.year:04d}-{_HOY.month:02d}"
+DIA_10 = _MES_INICIO.replace(day=10).isoformat()
+DIA_12 = _MES_INICIO.replace(day=12).isoformat()
+DIA_15_MES_ANTERIOR = _MES_ANTERIOR.replace(day=15).isoformat()
 
 
 def _uid(prefix: str) -> str:
@@ -73,11 +94,11 @@ def test_resumen_con_datos_reales_y_rentabilidad_decimal(client, admin_headers):
     _mk_invoice(client, admin_headers, contact_a, 1, 200, status="enviada")
     _mk_invoice(client, admin_headers, contact_a, 1, 999, status="borrador")
     _mk_invoice(client, admin_headers, contact_b, 1, 30, status="pagada")
-    # Costos en noviembre: 40 publicidad + 25 herramientas = 65.
-    # Costo de octubre: fuera del rango, no cuenta.
-    _mk_cost(client, admin_headers, "2026-11-10", "publicidad", 40)
-    _mk_cost(client, admin_headers, "2026-11-12", "herramientas", 25)
-    _mk_cost(client, admin_headers, "2026-10-15", "servicios", 10)
+    # Costos en el mes: 40 publicidad + 25 herramientas = 65.
+    # Costo del mes anterior: fuera del rango, no cuenta.
+    _mk_cost(client, admin_headers, DIA_10, "publicidad", 40)
+    _mk_cost(client, admin_headers, DIA_12, "herramientas", 25)
+    _mk_cost(client, admin_headers, DIA_15_MES_ANTERIOR, "servicios", 10)
     after = client.get(f"{BASE}/resumen?{NOV}", headers=admin_headers).json()
     ventas_b, ventas_a = before["ventas"], after["ventas"]
     assert ventas_a["total_pagado"] - ventas_b["total_pagado"] == 140
@@ -134,7 +155,7 @@ def test_ventas_serie_mensual_y_por_cliente(client, admin_headers):
     before = client.get(f"{BASE}/ventas?{NOV}", headers=admin_headers).json()
     _mk_invoice(client, admin_headers, contact, 3, 20, status="pagada")
     after = client.get(f"{BASE}/ventas?{NOV}", headers=admin_headers).json()
-    assert len(after) == 1 and after[0]["mes"] == "2026-11"
+    assert len(after) == 1 and after[0]["mes"] == MES_ACTUAL
     assert after[0]["total_pagado"] - before[0]["total_pagado"] == 60
     assert after[0]["n_facturas"] - before[0]["n_facturas"] == 1
     r = client.get(

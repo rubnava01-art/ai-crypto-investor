@@ -61,8 +61,15 @@ PUBLISHED_TRENDS: list[tuple[str, str]] = [
 
 
 def seed_trend_notes(db: Session) -> None:
-    """Insert the real published topics that are missing (idempotent)."""
-    existing = {(t.title, t.published_on) for t in db.query(TrendNote).all()}
+    """Insert the real published topics that are missing (idempotent).
+
+    B2 (2026-12-02): una sola consulta con solo las columnas de la
+    clave (title, published_on), en vez de cargar todas las filas.
+    """
+    existing = {
+        (row[0], row[1])
+        for row in db.query(TrendNote.title, TrendNote.published_on).all()
+    }
     added = False
     for title, day in PUBLISHED_TRENDS:
         published = dt.date.fromisoformat(day)

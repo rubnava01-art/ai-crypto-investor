@@ -311,8 +311,10 @@ def test_migration_single_head_and_new_tables(tmp_path):
     # terminaba en ef98abd287f8 (contact_messages), segunda cabeza
     # tras el merge; la revisión de fusión a51b00000008 une ambas
     # cabezas y es la única cabeza.
-    assert head_rev.revision == "a51b00000008"
-    assert set(head_rev.down_revision) == {"a51b00000007", "ef98abd287f8"}
+    # 2026-12-02 (corrida agentes, B6): la cabeza es la migración de
+    # índices "Hoy" c20261202a01, que revisa a51b00000008.
+    assert head_rev.revision == "c20261202a01"
+    assert head_rev.down_revision == "a51b00000008"
 
     # Fresh DB: upgrade head creates the three tables with model columns.
     db_file = tmp_path / "fresh.db"

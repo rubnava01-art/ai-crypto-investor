@@ -308,7 +308,9 @@ export function CrmPanel({
       await load();
       window.dispatchEvent(new CustomEvent("crm:changed"));
     } catch (err) {
-      setError(t.crm.csvImportError);
+      // F20: un 413 es el tope de 2 MB del cliente (o del backend) —
+      // mensaje propio en vez del genérico de importación.
+      setError(err instanceof ApiError && err.status === 413 ? t.crm.csvTooLarge : t.crm.csvImportError);
     } finally {
       setCsvBusy(false);
     }

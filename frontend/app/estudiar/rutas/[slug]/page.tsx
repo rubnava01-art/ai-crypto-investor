@@ -53,10 +53,10 @@ export default function RutaDetailPage() {
 
         {roadmap.outcomeKeys.length > 0 && (
           <section aria-label={r.outcomesTitle} className="rounded-2xl border border-zinc-700 bg-zinc-900/70 px-4 py-4">
-            <h2 className="text-base font-bold text-zinc-100">{r.outcomesTitle}</h2>
+            <h2 className="text-base font-bold text-slate-100">{r.outcomesTitle}</h2>
             <ul className="mt-2 space-y-1">
               {roadmap.outcomeKeys.map((key) => (
-                <li key={key} className="flex gap-2 text-sm leading-relaxed text-zinc-300">
+                <li key={key} className="flex gap-2 text-sm leading-relaxed text-slate-300">
                   <span aria-hidden="true" className="text-emerald-400">✓</span>
                   {r[key]}
                 </li>
@@ -65,7 +65,7 @@ export default function RutaDetailPage() {
           </section>
         )}
 
-        <p className="text-sm leading-relaxed text-zinc-300">
+        <p className="text-sm leading-relaxed text-slate-300">
           {r.stackTitle}: {r[roadmap.stackKey]}
         </p>
 
@@ -85,7 +85,7 @@ export default function RutaDetailPage() {
 
         {!roadmap.comingSoon && loaded && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-700 bg-zinc-900/70 px-4 py-3">
-            <p className="text-sm font-semibold text-zinc-200">
+            <p className="text-sm font-semibold text-slate-200">
               {r.progressLabel}:{" "}
               {r.progressSteps.replace("{hechos}", String(doneSteps)).replace("{total}", String(roadmap.steps.length))}
             </p>
@@ -94,7 +94,7 @@ export default function RutaDetailPage() {
               onClick={() => {
                 if (window.confirm(r.confirmReset)) reset();
               }}
-              className="min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs font-semibold text-zinc-300 hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+              className="min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
               {r.resetProgress}
             </button>
@@ -102,7 +102,7 @@ export default function RutaDetailPage() {
         )}
 
         <section aria-label={r.stepsTitle} className="space-y-2">
-          <h2 className="text-base font-bold text-zinc-100">{r.stepsTitle}</h2>
+          <h2 className="text-base font-bold text-slate-100">{r.stepsTitle}</h2>
           <ol className="space-y-2">
             {roadmap.steps.map((step, i) => {
               const unlocked = roadmap.comingSoon || isStepUnlocked(roadmap, i, progress);
@@ -118,15 +118,15 @@ export default function RutaDetailPage() {
                     <span
                       aria-hidden="true"
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                        done ? "bg-emerald-500/20 text-emerald-300" : "bg-zinc-800 text-zinc-300"
+                        done ? "bg-emerald-500/20 text-emerald-300" : "bg-zinc-800 text-slate-300"
                       }`}
                     >
                       {done ? "✓" : i + 1}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-zinc-100">
+                      <p className="text-sm font-semibold text-slate-100">
                         {r[step.titleKey]}{" "}
-                        <span className="ml-1 rounded-full bg-zinc-800 px-2 py-0.5 text-xs font-semibold text-zinc-400">
+                        <span className="ml-1 rounded-full bg-zinc-800 px-2 py-0.5 text-xs font-semibold text-slate-400">
                           {kindLabel(step.kind)}
                         </span>
                         {done && (
@@ -135,9 +135,9 @@ export default function RutaDetailPage() {
                           </span>
                         )}
                       </p>
-                      <p className="mt-0.5 text-sm leading-relaxed text-zinc-400">{r[step.descKey]}</p>
+                      <p className="mt-0.5 text-sm leading-relaxed text-slate-400">{r[step.descKey]}</p>
                       {!unlocked && (
-                        <p className="mt-1 text-xs text-zinc-500">{r.stepLocked}</p>
+                        <p className="mt-1 text-xs text-slate-400">{r.stepLocked}</p>
                       )}
                       {unlocked && !roadmap.comingSoon && (
                         <div className="mt-2 flex flex-wrap gap-2">
@@ -153,7 +153,7 @@ export default function RutaDetailPage() {
                             type="button"
                             onClick={() => toggleStep(step.id)}
                             aria-pressed={done}
-                            className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                            className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                           >
                             {done ? r.markUndone : r.markDone}
                           </button>
@@ -169,14 +169,14 @@ export default function RutaDetailPage() {
 
         {roadmap.project && (
           <section aria-label={r.projectTitle} className="rounded-2xl border-2 border-sky-500/60 bg-sky-500/10 px-4 py-4">
-            <h2 className="text-base font-bold text-zinc-100">{r.projectTitle}</h2>
-            <p className="mt-1 text-sm font-semibold text-zinc-100">{r[roadmap.project.titleKey]}</p>
-            <p className="mt-1 text-sm leading-relaxed text-zinc-300">{r[roadmap.project.descKey]}</p>
+            <h2 className="text-base font-bold text-slate-100">{r.projectTitle}</h2>
+            <p className="mt-1 text-sm font-semibold text-slate-100">{r[roadmap.project.titleKey]}</p>
+            <p className="mt-1 text-sm leading-relaxed text-slate-300">{r[roadmap.project.descKey]}</p>
             {projectUnlocked ? (
               <>
                 <ul className="mt-3 space-y-1">
                   {roadmap.project.checklistKeys.map((key) => (
-                    <li key={key} className="flex gap-2 text-sm leading-relaxed text-zinc-300">
+                    <li key={key} className="flex gap-2 text-sm leading-relaxed text-slate-300">
                       <span aria-hidden="true" className="text-sky-400">☐</span>
                       {r[key]}
                     </li>
@@ -195,19 +195,19 @@ export default function RutaDetailPage() {
                 )}
               </>
             ) : (
-              <p className="mt-2 text-sm text-zinc-400">{r.projectLocked}</p>
+              <p className="mt-2 text-sm text-slate-400">{r.projectLocked}</p>
             )}
           </section>
         )}
 
         {complete && (
           <section aria-label={r.certTitle} className="rounded-2xl border-2 border-emerald-500/60 bg-emerald-500/10 px-4 py-4 text-center">
-            <h2 className="text-base font-bold text-zinc-100">{r.certTitle}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-200">
+            <h2 className="text-base font-bold text-slate-100">{r.certTitle}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-200">
               {r.certBody.replace("{ruta}", r[roadmap.titleKey])}
             </p>
-            <p className="mt-1 text-sm text-zinc-300">{r.certDate.replace("{fecha}", completedDate)}</p>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-400">{r.certNote}</p>
+            <p className="mt-1 text-sm text-slate-300">{r.certDate.replace("{fecha}", completedDate)}</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-400">{r.certNote}</p>
             <button
               type="button"
               onClick={() => window.print()}
@@ -220,13 +220,13 @@ export default function RutaDetailPage() {
 
         {roadmap.faq.length > 0 && (
           <section aria-label={r.faqTitle} className="space-y-2">
-            <h2 className="text-base font-bold text-zinc-100">{r.faqTitle}</h2>
+            <h2 className="text-base font-bold text-slate-100">{r.faqTitle}</h2>
             {roadmap.faq.map((item) => (
               <details key={item.qKey} className="rounded-xl border border-zinc-700 bg-zinc-900/70 px-4 py-3">
-                <summary className="cursor-pointer text-sm font-semibold text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60">
+                <summary className="cursor-pointer text-sm font-semibold text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60">
                   {r[item.qKey]}
                 </summary>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-300">{r[item.aKey]}</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">{r[item.aKey]}</p>
               </details>
             ))}
           </section>
@@ -234,10 +234,10 @@ export default function RutaDetailPage() {
 
         {!roadmap.comingSoon && (
           <div className="rounded-xl border border-zinc-700 bg-zinc-900/70 px-4 py-3">
-            <p className="text-sm leading-relaxed text-zinc-300">{r.planNote}</p>
+            <p className="text-sm leading-relaxed text-slate-300">{r.planNote}</p>
             <Link
               href="/planes"
-              className="mt-2 inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+              className="mt-2 inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
               {r.planCta} →
             </Link>

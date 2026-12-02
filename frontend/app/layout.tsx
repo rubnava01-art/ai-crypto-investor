@@ -4,6 +4,7 @@ import "./globals.css";
 import { LanguageProvider } from "../lib/i18n";
 import { Analytics } from "../lib/analytics";
 import { AsistenteChatLazy } from "../components/AsistenteChatLazy";
+import { BootShell } from "../components/BootShell";
 
 // Gestión SEO 2026-11-03 (reel Peter Lead: servicios + nombre del
 // negocio en los títulos; contenido con términos que la gente busca).
@@ -12,7 +13,7 @@ import { AsistenteChatLazy } from "../components/AsistenteChatLazy";
 // (antes 87; el límite para que no se corte en resultados es 60) y
 // datos estructurados JSON-LD (Organization + WebSite; sin ItemList de
 // herramientas: no hay páginas por herramienta — [slug] da 404 a
-// propósito, ver frontend/app/herramientas/PENDIENTE.md; el FAQPage del
+// propósito, ver app/herramientas/page.tsx; el FAQPage del
 // pack SEO vive en app/herramientas/page.tsx).
 // Mensaje unificado (Fase 3 mejoras-v1, tarea 4): la descripción de
 // aquí y el subtítulo de la landing dicen lo mismo — los cuatro
@@ -28,7 +29,7 @@ const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 // JSON-LD (Fase 3 mejoras-v1, tarea 3): solo datos reales — nombre, URL
 // y logo de la plataforma. Sin ItemList: las herramientas no tienen
 // páginas propias ([slug] da 404 a propósito — ver
-// frontend/app/herramientas/PENDIENTE.md). El pack SEO de herramientas
+// app/herramientas/page.tsx). El pack SEO de herramientas
 // (Gemini 2026-11-26) vive como claves i18n y su FAQPage JSON-LD está
 // en app/herramientas/page.tsx, no aquí.
 const jsonLd = {
@@ -125,6 +126,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es-MX" className={`dark ${inter.variable} ${jakarta.variable}`}>
       <body className="min-h-dvh bg-[#030712] text-zinc-100 antialiased">
+        <BootShell />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

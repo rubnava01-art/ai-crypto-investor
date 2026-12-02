@@ -9,7 +9,7 @@ import { useLanguage } from "../lib/i18n";
  * flechas ‹ › son la alternativa visible y de teclado del swipe: la
  * pista de swipe se eliminó (2026-11-17) porque robaba una línea entera
  * en móvil y las flechas ya explican el gesto. Una sola fila: flechas +
- * pestañas con scroll + contador "N / 5" con la posición actual. Una
+ * pestañas con scroll + contador "N / 6" con la posición actual. Una
  * sola región `aria-live` anuncia el cambio de sección. */
 
 export interface EstudiarSection {
@@ -28,10 +28,10 @@ interface EstudiarTabsProps {
 const tabBtn = (active: boolean) =>
   active
     ? "min-h-[44px] min-w-[44px] shrink-0 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-    : "min-h-[44px] min-w-[44px] shrink-0 rounded-lg bg-zinc-800 px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-zinc-300 hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
+    : "min-h-[44px] min-w-[44px] shrink-0 rounded-lg bg-zinc-800 px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
 
 const arrowBtn =
-  "flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 text-lg font-bold text-zinc-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-50";
+  "flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 text-lg font-bold text-slate-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-50";
 
 export function EstudiarTabs({ sections, activeId, onSelect, onPrev, onNext }: EstudiarTabsProps) {
   const { t } = useLanguage();
@@ -87,7 +87,7 @@ export function EstudiarTabs({ sections, activeId, onSelect, onPrev, onNext }: E
             </button>
           ))}
         </div>
-        <span aria-hidden="true" className="shrink-0 px-1 text-xs font-semibold tabular-nums text-zinc-400">
+        <span aria-hidden="true" className="shrink-0 px-1 text-xs font-semibold tabular-nums text-slate-400">
           {activeIndex + 1} / {sections.length}
         </span>
         <button type="button" aria-label={g.nextSection} onClick={onNext} disabled={activeIndex === sections.length - 1} className={arrowBtn}>

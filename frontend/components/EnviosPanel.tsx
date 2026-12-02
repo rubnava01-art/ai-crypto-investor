@@ -155,7 +155,7 @@ export function EnviosPanel() {
               value={montoTexto}
               onChange={(ev) => setMontoTexto(ev.target.value)}
               placeholder={e.amountPlaceholder}
-              className="mt-1 min-h-[44px] w-full rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
             />
             {!montoOk && (
               <p role="status" className="mt-1 text-sm text-amber-300">
@@ -206,7 +206,7 @@ export function EnviosPanel() {
                   <option value="intercam">{e.bankIntercam}</option>
                   <option value="vector">{e.bankVector}</option>
                 </select>
-                <p className="mt-1 text-sm text-slate-500">{e.bankHint}</p>
+                <p className="mt-1 text-sm text-slate-400">{e.bankHint}</p>
               </div>
             )}
           </fieldset>
@@ -215,8 +215,8 @@ export function EnviosPanel() {
         <p className="mt-4 text-sm text-slate-400">
           {e.fxLabel}: <strong className="font-semibold text-slate-200">{e.fxValue}</strong>
         </p>
-        <p className="mt-1 text-sm leading-relaxed text-slate-500">{e.fxNote}</p>
-        <p className="mt-1 text-sm leading-relaxed text-slate-500">{e.feeSnapshotNote}</p>
+        <p className="mt-1 text-sm leading-relaxed text-slate-400">{e.fxNote}</p>
+        <p className="mt-1 text-sm leading-relaxed text-slate-400">{e.feeSnapshotNote}</p>
 
         {montoOk && (
           <>
@@ -285,11 +285,11 @@ export function EnviosPanel() {
                       {ruta.motivoNoDisponible ? ` — ${motivoTexto[ruta.motivoNoDisponible]}` : ""}
                     </p>
                   )}
-                  <p className="mt-2 text-xs leading-relaxed text-slate-500">{notaComision[ruta.id]}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-400">{notaComision[ruta.id]}</p>
                 </article>
               ))}
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-slate-500">
+            <p className="mt-3 text-xs leading-relaxed text-slate-400">
               {e.exampleBadge} · {e.fxLabel}: {fmtFx(ENVIOS_FX_EJEMPLO, locale)} MXN/USD
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
@@ -318,7 +318,7 @@ export function EnviosPanel() {
                 {e.calcCtaBitso}
               </a>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-slate-500">{e.noAffiliateNote}</p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-400">{e.noAffiliateNote}</p>
           </>
         )}
       </SectionCard>
@@ -367,7 +367,7 @@ export function EnviosPanel() {
               value={nombre}
               onChange={(ev) => setNombre(ev.target.value)}
               placeholder={e.demoNamePlaceholder}
-              className="mt-1 min-h-[44px] w-full rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
             />
           </div>
           <div>
@@ -387,7 +387,7 @@ export function EnviosPanel() {
                 </option>
               ))}
             </select>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-400">
               {e.demoMethodLabel}: {metodoCobro === "banco" ? e.payoutBanco : e.payoutEfectivo}
             </p>
           </div>

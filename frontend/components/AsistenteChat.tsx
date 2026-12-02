@@ -743,6 +743,24 @@ function AsistenteChatBody() {
   // Chat-fix 2026-11-26 (causa 1): el servidor está despertando
   // (cold start): se muestra a los 20 s sin respuesta.
   const [waking, setWaking] = useState(false);
+  // F15 (2026-12-02): segundos transcurridos desde que se envió el
+  // mensaje (no desde que apareció el aviso) y si ya va por el 2.º
+  // intento — el usuario ve cuánto lleva esperando en total (peor caso
+  // 180 s) en vez del mismo "escribiendo…" sin contador.
+  const [wakingElapsed, setWakingElapsed] = useState(0);
+  const [retrying, setRetrying] = useState(false);
+  const sendStartRef = useRef(0);
+  useEffect(() => {
+    if (!waking) {
+      setWakingElapsed(0);
+      return;
+    }
+    const id = setInterval(
+      () => setWakingElapsed(Math.floor((Date.now() - sendStartRef.current) / 1000)),
+      1000,
+    );
+    return () => clearInterval(id);
+  }, [waking]);
   // F3 (2026-11-23): rol para filtrar los chips de creación de admin.
   // Empieza en false (fail-closed, como ModuleNav) hasta que /me confirme.
   const [isAdmin, setIsAdmin] = useState(false);
@@ -873,6 +891,10 @@ function AsistenteChatBody() {
       const historial = buildHistorial(messagesRef.current);
       sendingRef.current = true;
       setTyping(true);
+      // F15: el cronómetro de espera arranca con el envío, no con el aviso.
+      sendStartRef.current = Date.now();
+      setWakingElapsed(0);
+      setRetrying(false);
       setMessages((prev) => [...prev, { id: nextMsgId++, role: "user", text, created_at: Date.now() }]);
       setInput("");
       setPendingCita(null);
@@ -896,6 +918,7 @@ function AsistenteChatBody() {
             if (k === "timeout" && attempt === 0) {
               attempt += 1;
               setWaking(true);
+              setRetrying(true);
               continue;
             }
             throw e;
@@ -967,6 +990,7 @@ function AsistenteChatBody() {
       } finally {
         clearTimeout(wakeTimer);
         setWaking(false);
+        setRetrying(false);
         setTyping(false);
         sendingRef.current = false;
       }
@@ -1110,6 +1134,8 @@ function AsistenteChatBody() {
             {waking && (
               <p role="status" className="text-xs leading-relaxed text-amber-300">
                 {t.asistente.wakingServer}
+                {wakingElapsed > 0 ? ` ${t.asistente.wakingElapsed.replace("{seconds}", String(wakingElapsed))}` : ""}
+                {retrying ? ` ${t.asistente.retryingSecond}` : ""}
               </p>
             )}
           </div>

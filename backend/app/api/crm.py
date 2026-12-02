@@ -431,6 +431,8 @@ def list_contacts(
 
 CSV_COLUMNS = ["nombre", "email", "telefono", "origen", "etapa", "estado", "etiquetas", "notas"]
 MAX_IMPORT_ROWS = 500
+# Corrida 2026-12-02 (B7, A3-14): tope de cuerpo para /import (2 MB).
+MAX_CSV_IMPORT_BYTES = 2 * 1024 * 1024
 
 
 def _contact_or_404(db: Session, contact_id: int) -> Contact:
@@ -723,8 +725,27 @@ async def csv_import(
     importación ni crear nada de esa fila. El nombre es obligatorio;
     origen/etapa/estado inválidos son error de esa fila (no se
     adivina otro valor). Máximo 500 filas por archivo.
+
+    Corrida 2026-12-02 (B7, A3-14): cuerpos >2 MB se rechazan con 413
+    antes de leerlos (Content-Length) o justo después (sin cabecera
+    o con transferencia fragmentada), sin decodificar ni parsear.
     """
+    content_length = request.headers.get("content-length")
+    if content_length is not None:
+        try:
+            if int(content_length) > MAX_CSV_IMPORT_BYTES:
+                raise HTTPException(
+                    status_code=413,
+                    detail="El archivo CSV supera el máximo de 2 MB.",
+                )
+        except ValueError:
+            pass
     raw = await request.body()
+    if len(raw) > MAX_CSV_IMPORT_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail="El archivo CSV supera el máximo de 2 MB.",
+        )
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:

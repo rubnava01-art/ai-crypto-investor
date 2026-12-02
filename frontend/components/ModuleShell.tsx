@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { getToken, isGuest, logout as logoutSession } from "../lib/api";
@@ -42,9 +42,12 @@ export function ModuleShell({
   // Cold start (Fase 5, 2026-11-23): si a los 5 s de montar el módulo el
   // shell sigue sin confirmar sesión o quedan skeletons/paneles cargando
   // (.fintech-skeleton o [data-panel-loading] dentro de <main>), se
-  // muestra el aviso con el tiempo real transcurrido y reintento manual
-  // (recarga la página). Los banners por perfil (role="status") no
-  // cuentan como carga: solo los skeletons.
+  // muestra el aviso con el tiempo real transcurrido y reintento manual.
+  // Los banners por perfil (role="status") no cuentan como carga: solo
+  // los skeletons. El sondeo es cada 5 s (2026-12-02, F10): antes era
+  // cada 1 s y re-renderizaba el shell en cada tick durante toda la
+  // carga; el tiempo transcurrido se calcula con Date.now(), así que
+  // sigue siendo exacto aunque el tick sea más espaciado.
   const [slowLoad, setSlowLoad] = useState(false);
   const [slowElapsed, setSlowElapsed] = useState(0);
   useEffect(() => {
@@ -58,11 +61,11 @@ export function ModuleShell({
       const slow = secs >= 5 && (!checked || stillLoading);
       setSlowLoad(slow);
       // Una vez cargado (o pasados 120 s), dejar de sondear: no tiene
-      // sentido re-renderizar el shell cada segundo para siempre.
+      // sentido re-renderizar el shell cada 5 s para siempre.
       if ((secs >= 5 && checked && !stillLoading) || secs > 120) {
         clearInterval(id);
       }
-    }, 1000);
+    }, 5000);
     return () => clearInterval(id);
   }, [pathname, checked]);
   // Invitado (Fase 1): solo inicio, estudiar (y sus manuales), planes y
@@ -93,15 +96,34 @@ export function ModuleShell({
     }
   }, [router, pathname]);
 
+  // Reintento del aviso de cold start (2026-12-02, F9; 2026-12-02
+  // corrección R1: estos dos hooks deben vivir POR ENCIMA del return
+  // temprano de !checked — las reglas de hooks de React exigen el mismo
+  // orden en cada render). Solo la verificación/paneles —
+  // router.refresh() + remontar los paneles con una key nueva — en vez
+  // de window.location.reload(), que reiniciaba todo el ciclo (arranque
+  // de la web, hidratación, getPerfil). El reload completo queda solo
+  // para el caso en que el shell mismo no resolvió sesión (!checked).
+  const [panelNonce, setPanelNonce] = useState(0);
+  const retrySlowLoad = useCallback(() => {
+    if (!checked) {
+      window.location.reload();
+      return;
+    }
+    setPanelNonce((n) => n + 1);
+    router.refresh();
+  }, [checked, router]);
+
   if (!checked) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         {/* Mismo Skeleton compartido que el resto de la app (antes eran
-            divs sueltos con animate-pulse y bg-slate-800). */}
+            divs sueltos con animate-pulse y bg-slate-800). Un solo
+            role="status" en el contenedor (2026-12-02, F16). */}
         <div role="status" aria-label={t.shell.loading} className="space-y-4">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-40 w-full" />
-          <Skeleton className="h-40 w-full" />
+          <Skeleton decorative className="h-8 w-48" />
+          <Skeleton decorative className="h-40 w-full" />
+          <Skeleton decorative className="h-40 w-full" />
         </div>
       </main>
     );
@@ -140,10 +162,10 @@ export function ModuleShell({
       <ColdStartNotice
         loading={slowLoad}
         elapsedSeconds={slowElapsed}
-        onRetry={() => window.location.reload()}
+        onRetry={retrySlowLoad}
       />
 
-      <div id="contenido" tabIndex={-1} className="outline-none">
+      <div id="contenido" key={panelNonce} tabIndex={-1} className="outline-none">
         {guestBlocked ? (
           <div
             role="status"

@@ -491,6 +491,13 @@ def test_f6_consejo_producto_propio_llega_a_estudiar(client, app, admin_headers)
         db.add(clase)
         db.commit()
         curso_id, clase_id = curso.id, clase.id
+        # B3 (2026-12-02): la siembra directa en BD no pasa por los
+        # endpoints (que invalidan al crear); el test invalida como
+        # lo haría el endpoint, o la caché TTL 300 s serviría el
+        # índice anterior sin el curso nuevo.
+        from app.api.asistente import invalidar_cache_biblioteca
+
+        invalidar_cache_biblioteca()
     finally:
         _close(gen)
     try:
@@ -535,6 +542,11 @@ def test_f6_consejo_producto_propio_llega_a_estudiar(client, app, admin_headers)
                 if fila is not None:
                     db.delete(fila)
             db.commit()
+            # B3: invalidar también al borrar, para no dejar el índice
+            # cacheado con filas que ya no existen.
+            from app.api.asistente import invalidar_cache_biblioteca
+
+            invalidar_cache_biblioteca()
         finally:
             _close(gen)
 

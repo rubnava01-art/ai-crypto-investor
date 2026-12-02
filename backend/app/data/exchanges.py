@@ -3,7 +3,8 @@
 Wraps ccxt with retries + backoff. All timestamps normalized to UTC.
 
 Fase 3 (M16): circuit breaker per exchange. A dead exchange used to
-cost every caller 3 attempts x 15s timeout with backoff; now, after a
+cost every caller 2 attempts x 5s timeout with backoff (3 x 15s antes
+de la corrida 2026-12-02, B4); now, after a
 final NETWORK failure (not a bad-request ExchangeError — the exchange
 answering "bad symbol" is alive), the breaker opens for 60s and further
 calls fail fast without touching the network. Any success closes it.
@@ -76,13 +77,17 @@ def make_exchange(exchange_id: str):
         {
             "enableRateLimit": True,
             "proxies": _compat.proxy_dict() or None,
-            "timeout": 15000,
+            # Corrida 2026-12-02 (B4, A2-5): timeout por intento 15 s -> 5 s.
+            # El circuit breaker (60 s) y el stale-while-revalidate ya
+            # protegen del exchange caído; un intento lento no debe
+            # retener un hilo 15 s cuando el cliente aborta a los 30 s.
+            "timeout": 5000,
         }
     )
 
 
 def fetch_ohlcv(exchange_id: str, symbol: str, timeframe: str = "1h", limit: int = 100,
-                attempts: int = 3):
+                attempts: int = 2):
     """Return list of [ts_ms, open, high, low, close, volume]. Retries on network errors."""
     if _breaker_open(exchange_id):
         raise CircuitOpenError(f"exchange circuit open: {exchange_id}")
@@ -103,7 +108,7 @@ def fetch_ohlcv(exchange_id: str, symbol: str, timeframe: str = "1h", limit: int
     raise last_err  # type: ignore[misc]
 
 
-def fetch_ticker(exchange_id: str, symbol: str, attempts: int = 3) -> dict:
+def fetch_ticker(exchange_id: str, symbol: str, attempts: int = 2) -> dict:
     if _breaker_open(exchange_id):
         raise CircuitOpenError(f"exchange circuit open: {exchange_id}")
     ex = make_exchange(exchange_id)

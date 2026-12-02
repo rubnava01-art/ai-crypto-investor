@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -11,7 +10,6 @@ import { setSessionCookie } from "../../lib/sessionCookie";
 import { passwordStrength } from "../../lib/passwordStrength";
 import { isPlanKey, planNameForKey, type PlanKey } from "../../lib/planes";
 import { useLanguage } from "../../lib/i18n";
-import { usePrefersReducedMotion } from "../../lib/useSwipeNav";
 import { PublicNav } from "../../components/PublicNav";
 import { GuestTrialButton } from "../../components/GuestTrial";
 import { ColdStartNotice } from "../../components/ColdStartNotice";
@@ -24,9 +22,12 @@ import { SkipLink } from "../../components/ui";
  * movimiento reducido no se anima nada (ver globals.css). Formulario
  * pro: iconos en los campos, mostrar/ocultar contraseña, botón con
  * gradiente y spinner al procesar, línea de acento en la tarjeta.
- * Metro azul/blanco (2026-11-05, v3): fondo azul fuerte plano con
- * mosaicos estilo Metro, tarjeta blanca de esquinas rectas, logo NEST
- * (public/nest-logo.svg: marca + N3ST, trazos blancos) en el encabezado.
+ * Fintech oscuro (2026-12-02, corrida agentes): fondo #030712 con los
+ * glows ambientales del body, tarjeta .fintech-card, acento esmeralda,
+ * una sola entrada suave (fade 250 ms, sin desplazamiento ni escala).
+ * Se retiraron el fondo azul plano, los mosaicos Metro, la tarjeta
+ * blanca de esquinas rectas y la cascada escalonada. La marca del logo
+ * sigue siendo NEST (decision de Ruben pendiente, A1-12).
  * Dentro de la web (2026-11-12): la página usa PublicNav como
  * encabezado, el mismo menú público de la landing (Inicio, Contacto,
  * Registrarse, Login), para que el login no se sienta como otro sitio.
@@ -58,12 +59,9 @@ function LoginPageInner() {
   const planParam = searchParams.get("plan");
   const plan: PlanKey | null = isPlanKey(planParam) ? planParam : null;
   const planName = plan ? planNameForKey(t, plan) : null;
-  // Intro animado: con movimiento reducido no se aplica ninguna clase de
-  // animación; la media query de globals.css es la red de seguridad.
-  const reducedMotion = usePrefersReducedMotion();
-  const introCls = reducedMotion ? undefined : "login-intro";
-  const introStyle = (delayMs: number): CSSProperties | undefined =>
-    reducedMotion ? undefined : ({ "--login-delay": `${delayMs}ms` } as CSSProperties);
+  // Entrada unica (2026-12-02, F1): un solo fade de 250 ms sin
+  // desplazamiento ni escala sobre <main>; con movimiento reducido la
+  // media query de globals.css la apaga por completo.
   // ?mode=register preselecciona el modo registro (enlace "Registrarse"
   // del menú público, /login?mode=register). La inicialización perezosa
   // cubre la llegada directa; el efecto de abajo cubre el cambio de
@@ -71,6 +69,14 @@ function LoginPageInner() {
   const [mode, setMode] = useState<"login" | "register">(() =>
     searchParams.get("mode") === "register" ? "register" : "login");
   const [username, setUsername] = useState("");
+  // F6 (2026-12-02): el foco inicial solo en escritorio (pointer:
+  // fine); en táctil el autoFocus abría el teclado de iOS tapando el
+  // formulario al cargar. Se enfoca por ref tras montar, no con el
+  // atributo autoFocus (que no se puede condicionar en el render).
+  const usernameRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (window.matchMedia("(pointer: fine)").matches) usernameRef.current?.focus();
+  }, []);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -92,10 +98,10 @@ function LoginPageInner() {
     : strength.level === "good" ? "bg-lime-500"
     : "bg-emerald-600";
   const strengthTextCls =
-    strength.level === "weak" ? "text-red-700"
-    : strength.level === "fair" ? "text-amber-700"
-    : strength.level === "good" ? "text-lime-700"
-    : "text-emerald-700";
+    strength.level === "weak" ? "text-red-400"
+    : strength.level === "fair" ? "text-amber-400"
+    : strength.level === "good" ? "text-lime-400"
+    : "text-emerald-400";
   const [challenge, setChallenge] = useState<{ challenge_id: string; question: string } | null>(null);
   const [answer, setAnswer] = useState("");
   // Fase 2 mejoras-v1, tarea 1: aceptación de los textos legales al
@@ -225,10 +231,12 @@ function LoginPageInner() {
   }, [searchParams, mode, switchMode]);
 
   // F1-2: validación temprana en cliente, antes de gastar un POST:
-  // usuario vacío tras recortar y clave de menos de 12 caracteres.
-  function validateCredentials(user: string, pass: string): string | null {
+  // usuario vacío tras recortar y, SOLO en registro/cambio de clave,
+  // menos de 12 caracteres. En modo login el backend acepta desde 1
+  // carácter (F2, 2026-12-02): la UI no debe bloquear cuentas válidas.
+  function validateCredentials(user: string, pass: string, requireMinLength: boolean): string | null {
     if (!user.trim()) return t.login.errorUserEmpty;
-    if (pass.length < 12) return t.login.errorPasswordShort;
+    if (requireMinLength && pass.length < 12) return t.login.errorPasswordShort;
     return null;
   }
 
@@ -349,7 +357,7 @@ function LoginPageInner() {
     clearLoginError();
     setNotice(null);
     setRegisteredPlan(null);
-    const validationError = validateCredentials(username, password);
+    const validationError = validateCredentials(username, password, false);
     if (validationError) {
       setError(validationError);
       return;
@@ -395,7 +403,7 @@ function LoginPageInner() {
     clearLoginError();
     setNotice(null);
     setRegisteredPlan(null);
-    const validationError = validateCredentials(username, password);
+    const validationError = validateCredentials(username, password, true);
     if (validationError) {
       setError(validationError);
       return;
@@ -449,24 +457,19 @@ function LoginPageInner() {
     }
   }
 
+  // Input oscuro del sistema fintech (F1): mismo patrón que
+  // .fintech-input (fondo slate-900, borde slate-800, placeholder
+  // slate-400 AA, foco esmeralda); el anillo lo da :focus-visible
+  // global. Sin ring azul: antes se sumaba al outline esmeralda (A1-11).
   const inputCls =
-    "w-full rounded-none border border-zinc-300 bg-white px-3.5 py-3 text-[15px] text-zinc-900 placeholder-zinc-600 outline-none transition hover:border-zinc-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/30";
+    "fintech-input px-3.5 py-3 text-[15px]";
 
   return (
-    <div className="flex min-h-dvh flex-col bg-blue-700">
-      <PublicNav variant="onBlue" />
-      <main data-login id="contenido" tabIndex={-1} className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-4 py-12 outline-none">
+    <div className="flex min-h-dvh flex-col">
+      <PublicNav />
+      <main data-login id="contenido" tabIndex={-1} className="login-intro-single relative flex flex-1 flex-col items-center justify-center overflow-hidden px-4 py-12 outline-none">
       {/* SkipLink a <main> (a11y): antes apuntaba al <form>. */}
       <SkipLink label={t.shell.skipLink} />
-      {/* Mosaicos estilo Metro: cuadrados planos blancos semitransparentes,
-       * decorativos, sin movimiento. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-10 -top-10 h-44 w-44 bg-white/10" />
-        <div className="absolute right-6 top-16 h-20 w-20 bg-white/10" />
-        <div className="absolute bottom-24 left-8 h-16 w-16 bg-white/[0.07]" />
-        <div className="absolute -bottom-8 -right-8 h-40 w-40 bg-white/[0.07]" />
-        <div className="absolute bottom-10 right-24 h-10 w-10 bg-white/10" />
-      </div>
       <div className="relative mb-7 flex flex-col items-center text-center">
         {/* Logo NEST: marca + N3ST en trazos blancos sobre el azul fuerte.
          * Recorte de presentación del logo original (sin el lema ni el
@@ -477,16 +480,16 @@ function LoginPageInner() {
           width={176}
           height={122}
           priority
-          className={`mb-5 h-auto w-44${reducedMotion ? "" : " login-intro-badge"}`}
+          className="mb-5 h-auto w-44"
         />
-        <h1 className={`text-2xl font-bold tracking-tight text-white sm:text-3xl${introCls ? " login-intro" : ""}`} style={introStyle(150)}>
+        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
           {mode === "login" ? t.login.welcome : t.login.createAccount}
         </h1>
-        <p className={`mt-1 max-w-xs text-sm leading-relaxed text-blue-100${introCls ? " login-intro" : ""}`} style={introStyle(250)}>
+        <p className="mt-1 max-w-xs text-sm leading-relaxed text-slate-400">
           {mode === "login" ? t.login.subtitleLogin : t.login.subtitleRegister}
         </p>
         {mode === "register" && planName && (
-          <p className="mt-2 rounded-none bg-white/15 px-3 py-1.5 text-sm font-semibold text-white">
+          <p className="mt-2 rounded-lg bg-emerald-500/15 px-3 py-1.5 text-sm font-semibold text-emerald-300">
             {t.login.pendingPlan.replace("{plan}", planName)}
           </p>
         )}
@@ -494,22 +497,19 @@ function LoginPageInner() {
 
       <form
         onSubmit={mode === "login" ? onSubmit : onRegister}
-        style={introStyle(350)}
-        className={`relative w-full max-w-sm overflow-hidden rounded-none border-0 bg-white p-6 shadow-2xl shadow-blue-900/40 sm:p-8${introCls ? " login-intro" : ""}`}
+        className="fintech-card relative w-full max-w-sm p-6 sm:p-8"
       >
-        {/* Barra superior azul sólida: detalle Metro de la tarjeta. */}
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-blue-600" />
         {/* Pestañas Entrar / Registrarse: el mismo cambio de modo que el
          * enlace de abajo, visible desde arriba para que el acceso se
          * entienda de un vistazo. M12: dos botones simples con
          * aria-pressed en vez de un tablist incompleto (sin tabpanel ni
          * navegación con flechas). */}
-        <div className="mb-5 grid grid-cols-2 gap-1 bg-zinc-100 p-1">
+        <div className="mb-5 grid grid-cols-2 gap-1 rounded-lg bg-slate-800/60 p-1">
           <button
             type="button"
             aria-pressed={mode === "login"}
             onClick={() => switchMode("login")}
-            className={`min-h-[44px] px-3 py-2.5 text-sm font-semibold transition ${mode === "login" ? "bg-white text-blue-700 shadow-sm" : "text-zinc-600 hover:text-zinc-700"}`}
+            className={`min-h-[44px] rounded-md px-3 py-2.5 text-sm font-semibold transition ${mode === "login" ? "bg-emerald-700 text-white shadow-sm" : "text-slate-400 hover:text-slate-200"}`}
           >
             {t.login.modeLoginTab}
           </button>
@@ -517,18 +517,19 @@ function LoginPageInner() {
             type="button"
             aria-pressed={mode === "register"}
             onClick={() => switchMode("register")}
-            className={`min-h-[44px] px-3 py-2.5 text-sm font-semibold transition ${mode === "register" ? "bg-white text-blue-700 shadow-sm" : "text-zinc-600 hover:text-zinc-700"}`}
+            className={`min-h-[44px] rounded-md px-3 py-2.5 text-sm font-semibold transition ${mode === "register" ? "bg-emerald-700 text-white shadow-sm" : "text-slate-400 hover:text-slate-200"}`}
           >
             {t.login.modeRegisterTab}
           </button>
         </div>
         <label className="mb-4 block">
-          <span className="mb-1.5 block text-sm font-semibold text-zinc-700">{t.login.userLabel}</span>
+          <span className="mb-1.5 block text-sm font-semibold text-slate-200">{t.login.userLabel}</span>
           <span className="relative block">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" strokeWidth={1.5} stroke="currentColor" className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" strokeWidth={1.5} stroke="currentColor" className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
             </svg>
             <input
+              ref={usernameRef}
               className={`${inputCls} pl-11`}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -536,18 +537,13 @@ function LoginPageInner() {
               placeholder={t.login.userPlaceholder}
               maxLength={64}
               required
-              // Acceso (2026-11-24): el cursor ya está en el usuario al
-              // abrir el login — un toque menos en móvil, donde Rubén
-              // trabaja. Solo al montar: cambiar de pestaña no remonta
-              // el campo y no roba el foco.
-              autoFocus
             />
           </span>
         </label>
         <label className="mb-5 block">
-          <span className="mb-1.5 block text-sm font-semibold text-zinc-700">{t.login.passwordLabel}</span>
+          <span className="mb-1.5 block text-sm font-semibold text-slate-200">{t.login.passwordLabel}</span>
           <span className="relative block">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" strokeWidth={1.5} stroke="currentColor" className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" strokeWidth={1.5} stroke="currentColor" className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400">
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
             </svg>
             <input
@@ -557,7 +553,7 @@ function LoginPageInner() {
               onChange={(e) => setPassword(e.target.value)}
               autoComplete={mode === "login" ? "current-password" : "new-password"}
               placeholder={t.login.passwordPlaceholder}
-              minLength={12}
+              minLength={mode === "register" ? 12 : undefined}
               maxLength={128}
               required
             />
@@ -565,7 +561,7 @@ function LoginPageInner() {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? t.login.hidePassword : t.login.showPassword}
-              className="absolute right-1.5 top-1/2 flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-none text-zinc-600 hover:text-blue-700"
+              className="absolute right-1.5 top-1/2 flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:text-emerald-400"
             >
               {showPassword ? (
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" strokeWidth={1.5} stroke="currentColor" className="h-5 w-5">
@@ -579,9 +575,11 @@ function LoginPageInner() {
               )}
             </button>
           </span>
-          {/* M12: la misma pista en ambos modos (todas las contraseñas
-              de la plataforma tienen al menos 12 caracteres). */}
-          <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">{t.login.passwordMinHint}</p>
+          {/* F2: la pista de 12 caracteres solo en registro; en login
+              el backend acepta claves mas cortas y la pista mentiria. */}
+          {mode === "register" && (
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{t.login.passwordMinHint}</p>
+          )}
         </label>
 
         {/* F1 (correcciones Fase 1): segundo paso del login (2FA). Solo
@@ -591,7 +589,7 @@ function LoginPageInner() {
             recuperación (XXXX-XXXX). */}
         {mode === "login" && needsTotp && (
           <label className="mb-5 block">
-            <span className="mb-1.5 block text-sm font-semibold text-zinc-700">{t.login.totpLabel}</span>
+            <span className="mb-1.5 block text-sm font-semibold text-slate-200">{t.login.totpLabel}</span>
             <input
               className={inputCls}
               value={totpCode}
@@ -602,7 +600,7 @@ function LoginPageInner() {
               required
               autoFocus
             />
-            <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">{t.login.totpHint}</p>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{t.login.totpHint}</p>
             <button
               type="button"
               onClick={() => {
@@ -610,7 +608,7 @@ function LoginPageInner() {
                 setTotpCode("");
                 setError(null);
               }}
-              className="mt-1 inline-block min-h-[44px] px-2 py-2.5 text-sm font-semibold text-blue-700 underline-offset-4 hover:underline"
+              className="mt-1 inline-block min-h-[44px] px-2 py-2.5 text-sm font-semibold text-emerald-400 underline-offset-4 hover:underline"
             >
               {t.login.totpBack}
             </button>
@@ -623,7 +621,7 @@ function LoginPageInner() {
           <div className="mb-5 -mt-3" aria-live="polite">
             <div className="flex gap-1" aria-hidden="true">
               {[0, 1, 2, 3].map((i) => (
-                <span key={i} className={`h-1.5 flex-1 rounded-full ${i < strength.segments ? strengthBarCls : "bg-zinc-200"}`} />
+                <span key={i} className={`h-1.5 flex-1 rounded-full ${i < strength.segments ? strengthBarCls : "bg-slate-700"}`} />
               ))}
             </div>
             <p className={`mt-1.5 text-xs font-semibold ${strengthTextCls}`}>
@@ -634,24 +632,24 @@ function LoginPageInner() {
 
         {mode === "register" && (
           <div className="mb-5">
-            <span className="mb-1.5 block text-sm font-semibold text-zinc-700">
+            <span className="mb-1.5 block text-sm font-semibold text-slate-200">
               {t.login.verificationLabel}
             </span>
             {challenge ? (
-              <p className="mb-2 text-sm text-zinc-900">{challenge.question}</p>
+              <p className="mb-2 text-sm text-slate-100">{challenge.question}</p>
             ) : challengeError ? (
               <div className="mb-2">
-                <p role="alert" className="text-sm leading-relaxed text-red-700">{t.login.errorChallenge}</p>
+                <p role="alert" className="text-sm leading-relaxed text-red-400">{t.login.errorChallenge}</p>
                 <button
                   type="button"
                   onClick={loadChallenge}
-                  className="mt-2 inline-flex min-h-[44px] items-center rounded-none border border-zinc-300 px-3 py-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                  className="mt-2 inline-flex min-h-[44px] items-center rounded-lg border border-slate-700 px-3 py-2.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
                 >
                   {t.login.retry}
                 </button>
               </div>
             ) : (
-              <p role="status" className="mb-2 flex items-center gap-2 text-sm text-zinc-600">
+              <p role="status" className="mb-2 flex items-center gap-2 text-sm text-slate-400">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4 animate-spin">
                   <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" className="opacity-25" />
                   <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" className="opacity-75" />
@@ -673,7 +671,7 @@ function LoginPageInner() {
               <button
                 type="button"
                 onClick={loadChallenge}
-                className="min-h-[44px] shrink-0 rounded-none border border-zinc-300 px-3 py-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                className="min-h-[44px] shrink-0 rounded-lg border border-slate-700 px-3 py-2.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
               >
                 {t.login.anotherQuestion}
               </button>
@@ -682,21 +680,21 @@ function LoginPageInner() {
         )}
 
         {mode === "register" && (
-          <label className="mb-5 flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-zinc-700">
+          <label className="mb-5 flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-slate-300">
             <input
               type="checkbox"
               checked={termsAccepted}
               onChange={(e) => setTermsAccepted(e.target.checked)}
               required
-              className="mt-0.5 h-5 w-5 shrink-0 accent-blue-700"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-600"
             />
             <span>
               {t.login.termsAcceptPrefix}{" "}
-              <Link href="/legal/terminos" target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-800">
+              <Link href="/legal/terminos" target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-400 underline underline-offset-2 hover:text-emerald-300">
                 {t.login.termsLink}
               </Link>{" "}
               {t.login.termsAcceptMiddle}{" "}
-              <Link href="/legal/privacidad" target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-800">
+              <Link href="/legal/privacidad" target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-400 underline underline-offset-2 hover:text-emerald-300">
                 {t.login.privacyLink}
               </Link>
             </span>
@@ -704,20 +702,20 @@ function LoginPageInner() {
         )}
 
         {mode === "register" && (
-          <p className="mb-5 rounded-none bg-blue-50 px-3.5 py-2.5 text-sm leading-relaxed text-blue-800 ring-1 ring-blue-200">
+          <p className="mb-5 rounded-lg bg-blue-500/10 px-3.5 py-2.5 text-sm leading-relaxed text-blue-300 ring-1 ring-blue-800/60">
             {t.login.registerPendingNote}
           </p>
         )}
 
         {/* M10: el aviso de sesión expirada se muestra en ambos modos. */}
         {sessionExpired && (
-          <p role="status" className="mb-5 rounded-none bg-amber-50 px-3.5 py-2.5 text-sm leading-relaxed text-amber-700 ring-1 ring-amber-200">
+          <p role="status" className="mb-5 rounded-lg bg-amber-500/10 px-3.5 py-2.5 text-sm leading-relaxed text-amber-300 ring-1 ring-amber-800/60">
             {t.reliability.sessionExpired}
           </p>
         )}
 
         {notice && (
-          <div role="status" className="mb-5 rounded-none bg-emerald-50 px-3.5 py-2.5 text-sm leading-relaxed text-emerald-700 ring-1 ring-emerald-200">
+          <div role="status" className="mb-5 rounded-lg bg-emerald-500/10 px-3.5 py-2.5 text-sm leading-relaxed text-emerald-300 ring-1 ring-emerald-800/60">
             <p>{notice}</p>
             {registeredPlan && (
               <p className="mt-1 font-semibold">{t.login.pendingPlan.replace("{plan}", registeredPlan)}</p>
@@ -727,7 +725,7 @@ function LoginPageInner() {
                 publicado; la página de contacto es el siguiente paso. */}
             <p className="mt-1">{t.login.pendingNext}</p>
             <p className="mt-2">
-              <Link href="/contacto" className="font-semibold text-emerald-800 underline underline-offset-2 hover:text-emerald-900">
+              <Link href="/contacto" className="font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
                 {t.login.contactLink}
               </Link>
             </p>
@@ -735,11 +733,11 @@ function LoginPageInner() {
         )}
 
         {error && (
-          <div role="alert" className="mb-5 rounded-none bg-red-50 px-3.5 py-2.5 ring-1 ring-red-200">
-            <p className="text-sm leading-relaxed text-red-700">{error}</p>
+          <div role="alert" className="mb-5 rounded-lg bg-red-500/10 px-3.5 py-2.5 ring-1 ring-red-800/60">
+            <p className="text-sm leading-relaxed text-red-400">{error}</p>
             {isPendingAccount && (
               <p className="mt-2">
-                <Link href="/contacto" className="text-sm font-semibold text-red-800 underline underline-offset-2 hover:text-red-900">
+                <Link href="/contacto" className="text-sm font-semibold text-red-300 underline underline-offset-2 hover:text-red-200">
                   {t.login.contactLink}
                 </Link>
               </p>
@@ -750,12 +748,12 @@ function LoginPageInner() {
                   type="button"
                   onClick={resendVerificationLink}
                   disabled={resendBusy}
-                  className="inline-flex min-h-[44px] items-center rounded-none border border-red-300 px-3 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                  className="inline-flex min-h-[44px] items-center rounded-lg border border-red-800 px-3 py-2.5 text-sm font-semibold text-red-300 hover:bg-red-950/50 disabled:opacity-50"
                 >
                   {resendBusy ? t.login.resending : t.login.resendVerification}
                 </button>
                 {resendMsg && (
-                  <span role="status" className="mt-2 block text-sm leading-relaxed text-emerald-700">{resendMsg}</span>
+                  <span role="status" className="mt-2 block text-sm leading-relaxed text-emerald-400">{resendMsg}</span>
                 )}
               </p>
             )}
@@ -767,7 +765,7 @@ function LoginPageInner() {
                 type="button"
                 onClick={retryLogin}
                 disabled={loading}
-                className="mt-2 inline-flex min-h-[44px] items-center rounded-none border border-red-300 px-3 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                className="mt-2 inline-flex min-h-[44px] items-center rounded-lg border border-red-800 px-3 py-2.5 text-sm font-semibold text-red-300 hover:bg-red-950/50 disabled:opacity-50"
               >
                 {t.login.retryLogin}
               </button>
@@ -785,7 +783,7 @@ function LoginPageInner() {
         <button
           type="submit"
           disabled={loading || (mode === "register" && !challenge) || rateRemaining > 0}
-          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-none bg-blue-600 px-3 py-3 text-[15px] font-bold uppercase tracking-wide text-white transition hover:bg-blue-700 motion-safe:active:scale-[0.99] disabled:opacity-50"
+          className="fintech-btn fintech-btn-success w-full text-[15px] uppercase tracking-wide"
         >
           {loading && (
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5 animate-spin">
@@ -802,18 +800,18 @@ function LoginPageInner() {
               : t.login.createSubmit}
         </button>
 
-        <p className="mt-5 text-center text-sm text-zinc-600">
+        <p className="mt-5 text-center text-sm text-slate-400">
           {mode === "login" ? (
             <>
               {t.login.noAccount}{" "}
-              <button type="button" onClick={() => switchMode("register")} className="inline-block min-h-[44px] px-2 py-2.5 font-semibold text-blue-700 underline-offset-4 hover:underline">
+              <button type="button" onClick={() => switchMode("register")} className="inline-block min-h-[44px] px-2 py-2.5 font-semibold text-emerald-400 underline-offset-4 hover:underline">
                 {t.login.registerLink}
               </button>
             </>
           ) : (
             <>
               {t.login.hasAccount}{" "}
-              <button type="button" onClick={() => switchMode("login")} className="inline-block min-h-[44px] px-2 py-2.5 font-semibold text-blue-700 underline-offset-4 hover:underline">
+              <button type="button" onClick={() => switchMode("login")} className="inline-block min-h-[44px] px-2 py-2.5 font-semibold text-emerald-400 underline-offset-4 hover:underline">
                 {t.login.loginSubmit}
               </button>
             </>
@@ -826,11 +824,11 @@ function LoginPageInner() {
           entra sin cuenta y sin volver al héroe; el botón enhebra
           ?next= (validado, con fragmento) y cae a /inicio sin destino
           válido. No toca el flujo entrar/registrarse de arriba. */}
-      <div className={`relative mt-6 flex w-full max-w-sm justify-center${introCls ? " login-intro" : ""}`} style={introStyle(400)}>
+      <div className="relative mt-6 flex w-full max-w-sm justify-center">
         <GuestTrialButton />
       </div>
 
-      <p className={`mt-6 flex items-center justify-center gap-1.5 text-xs font-medium text-blue-100${introCls ? " login-intro" : ""}`} style={introStyle(450)}>
+      <p className="mt-6 flex items-center justify-center gap-1.5 text-xs font-medium text-slate-400">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" strokeWidth={1.5} stroke="currentColor" className="h-3.5 w-3.5">
           <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
         </svg>

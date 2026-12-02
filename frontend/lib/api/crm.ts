@@ -1,16 +1,41 @@
 // Dominio crm del API (extraído de lib/api.ts en Fase 4, sin cambios de comportamiento).
-import { request, API_URL, getToken } from "./client";
+import {
+  request, API_URL, getToken,
+  fetchTimed, handleUnauthorized, errorDetail, errorKeyForStatus,
+  DEFAULT_TIMEOUT_MS, ApiError,
+} from "./client";
 import { catalogMemo } from "./memo";
 import type { CrmContact, CrmContactInput, CrmImportResult, CrmReminder, CrmResumen, CrmStage, CrmStageHistory } from "./types";
 
+// Tope de tamaño de un CSV a importar (2026-12-02, F20): 2 MB, el mismo
+// que el backend (B7). Se comprueba en el cliente antes de enviar.
+export const MAX_CSV_BYTES = 2 * 1024 * 1024;
+
 // Descarga autenticada de un CSV (Fase 5b, tarea 1): el token Bearer no
 // viaja en un <a href>, así que se pide con fetch y se entrega como blob.
+// 2026-12-02 (F20): pasa por el cliente central — fetchTimed con timeout
+// de 30 s (antes sin timeout: un backend dormido colgaba la descarga
+// para siempre), 401 centralizado (handleUnauthorized, como request())
+// y error con ApiError mapeable a i18n (antes Error genérico).
 async function downloadCsv(path: string, filename: string): Promise<void> {
   const token = getToken();
-  const res = await fetch(`${API_URL}${path}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
-  if (!res.ok) throw new Error(`CSV download failed: ${res.status}`);
+  const res = await fetchTimed(
+    `${API_URL}${path}`,
+    { headers: token ? { Authorization: `Bearer ${token}` } : {} },
+    DEFAULT_TIMEOUT_MS,
+    path,
+  );
+  if (res.status === 401) {
+    handleUnauthorized();
+    throw new ApiError(401, "Unauthorized", { key: "unauthorized" });
+  }
+  if (!res.ok) {
+    const detail = await errorDetail(res);
+    throw new ApiError(res.status, detail || res.statusText, {
+      key: errorKeyForStatus(res.status),
+      detail: detail || undefined,
+    });
+  }
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -93,22 +118,40 @@ export const crmApi = {
   // ---------- CSV: plantilla, exportar, importar ----------
   // La importación envía el texto del archivo tal cual (text/csv): sin
   // multipart, porque python-multipart no es dependencia del backend.
+  // 2026-12-02 (F20): tope de tamaño en cliente, 2 MB — el backend
+  // rechaza cuerpos mayores (B7); no gastar la subida si el archivo ya
+  // lo supera. El 413 lo mapea el panel a su mensaje i18n (csvTooLarge).
   downloadTemplate: () => downloadCsv("/api/crm/contacts/plantilla", "contactos-plantilla.csv"),
   exportContacts: () => downloadCsv("/api/crm/contacts/export", "contactos.csv"),
   importContacts: async (csvText: string): Promise<CrmImportResult> => {
+    const bytes = new TextEncoder().encode(csvText).length;
+    if (bytes > MAX_CSV_BYTES) {
+      throw new ApiError(413, "CSV too large", { key: "unknown" });
+    }
     const token = getToken();
-    const res = await fetch(`${API_URL}/api/crm/contacts/import`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "text/csv",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    const res = await fetchTimed(
+      `${API_URL}/api/crm/contacts/import`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/csv",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: csvText,
       },
-      body: csvText,
-    });
+      DEFAULT_TIMEOUT_MS,
+      "/api/crm/contacts/import",
+    );
+    if (res.status === 401) {
+      handleUnauthorized();
+      throw new ApiError(401, "Unauthorized", { key: "unauthorized" });
+    }
     if (!res.ok) {
-      let detail = "";
-      try { detail = (await res.json()).detail ?? ""; } catch { /* sin detalle */ }
-      throw new Error(detail || `CSV import failed: ${res.status}`);
+      const detail = await errorDetail(res);
+      throw new ApiError(res.status, detail || res.statusText, {
+        key: errorKeyForStatus(res.status),
+        detail: detail || undefined,
+      });
     }
     return (await res.json()) as CrmImportResult;
   },

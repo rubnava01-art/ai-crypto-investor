@@ -20,8 +20,9 @@ import {
  * ruta pasa a renderizarse por petición (cookies() la hace dinámica);
  * es el precio de decidir en el servidor y no afecta al SEO: un bot
  * sin cookie sigue recibiendo la landing completa.
- * /herramientas sigue PENDIENTE: sus archivos no existen en este
- * worktree (ver frontend/app/herramientas/PENDIENTE.md). */
+ * /herramientas existe (app/herramientas/page.tsx); su PENDIENTE.md
+ * dice RECONCILIADO desde 2026-11-26 — el comentario anterior, que
+ * decía que sus archivos no existían, quedó obsoleto (F17, 2026-12-02). */
 export const metadata: Metadata = {
   title: "Grow Business Platform — Invierte, estudia y crea",
   // Fase 4 mejoras-v1, tarea 1: la descripción es la promesa del

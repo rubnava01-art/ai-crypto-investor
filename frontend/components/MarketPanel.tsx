@@ -40,7 +40,7 @@ const PAIR_TO_SYMBOL: Record<string, string> = {
 };
 
 function Sparkline({ data, up }: { data: number[]; up: boolean }) {
-  if (data.length < 2) return <span className="text-xs text-zinc-400">—</span>;
+  if (data.length < 2) return <span className="text-xs text-slate-400">—</span>;
   const w = 96;
   const h = 32;
   const min = Math.min(...data);

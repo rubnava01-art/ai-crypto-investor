@@ -50,17 +50,23 @@ export function StatusDot({
 /** Estado vacío con acción opcional (2026-11-17): recuadro punteado +
  * frase + un botón que hace algo (crear el primer elemento, enfocar el
  * campo de creación…). Sin acción sigue siendo solo texto centrado. */
+/** Estado vacío (2026-12-02, F22): variante `compact` para listas
+ * (comentarios, posts) — mismo aspecto, menos aire que el py-8 de los
+ * paneles del dashboard. `.fintech-empty` queda como alias visual del
+ * mismo patrón; los paneles nuevos usan este componente. */
 export function EmptyState({
   text,
   actionLabel,
   onAction,
+  compact = false,
 }: {
   text: string;
   actionLabel?: string;
   onAction?: () => void;
+  compact?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-zinc-700 px-4 py-8 text-center">
+    <div className={`rounded-xl border border-dashed border-zinc-700 px-4 text-center ${compact ? "py-4" : "py-8"}`}>
       <p className="text-sm leading-relaxed text-zinc-400">{text}</p>
       {actionLabel && onAction && (
         <button

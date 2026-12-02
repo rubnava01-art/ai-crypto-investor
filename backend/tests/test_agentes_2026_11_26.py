@@ -697,8 +697,11 @@ def test_biblioteca_cache_reutiliza_y_se_invalida(app):
 
 
 def test_biblioteca_nueva_clase_visible_tras_insertar(client, admin_headers, app):
-    """A4: una clase nueva (cambia el conteo) invalida la caché y
-    aparece en la búsqueda sin esperar al TTL."""
+    """A4/B3 (2026-12-02): una clase nueva aparece en la búsqueda tras
+    invalidar explícitamente la caché. La inserción directa en BD no
+    pasa por los endpoints (que invalidan al crear/borrar), así que
+    el test invalida como lo haría el endpoint; la validación por
+    conteo (3 COUNT() por mensaje) se eliminó en B3."""
     titulo = f"Clase {_uid('zqxwvutl')}"
     db, gen = _db(app)
     try:
@@ -708,6 +711,7 @@ def test_biblioteca_nueva_clase_visible_tras_insertar(client, admin_headers, app
                          description=f"Descripción {_uid('zqx')}", url="")
         db.add(clase)
         db.commit()
+        asistente_api.invalidar_cache_biblioteca()
         clase_id = clase.id
     finally:
         _close(gen)

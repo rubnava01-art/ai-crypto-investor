@@ -7,17 +7,24 @@
 // t.misc.loadingAria, como hace loading.tsx con su propio
 // role="status"); sin ella no se emite aria-label — nunca se hardcodea
 // español aquí (corrección M-2, QA 2026-11-14).
+// `decorative` (2026-12-02, F16): el bloque es parte de una región de
+// carga mayor y NO emite su propio role="status" — el contenedor ya lo
+// lleva y el lector de pantalla anunciaría "cargando" una vez por
+// bloque. Decorativo = aria-hidden, sin rol ni etiqueta.
 export function Skeleton({
   className = "",
   ariaLabel,
+  decorative = false,
 }: {
   className?: string;
   ariaLabel?: string;
+  decorative?: boolean;
 }) {
   return (
     <div
-      role="status"
-      aria-label={ariaLabel}
+      role={decorative ? undefined : "status"}
+      aria-label={decorative ? undefined : ariaLabel}
+      aria-hidden={decorative || undefined}
       className={`fintech-skeleton motion-safe:animate-pulse rounded-lg bg-slate-800 ${className}`}
     />
   );
@@ -33,12 +40,14 @@ export default Skeleton;
 export function ListSkeleton({
   rows = 3,
   ariaLabel,
+  decorative = false,
 }: {
   rows?: number;
   ariaLabel?: string;
+  decorative?: boolean;
 }) {
   return (
-    <div role="status" aria-label={ariaLabel} className="space-y-3 py-2">
+    <div role={decorative ? undefined : "status"} aria-label={decorative ? undefined : ariaLabel} aria-hidden={decorative || undefined} className="space-y-3 py-2">
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} aria-hidden="true" className="space-y-2">
           <div className="fintech-skeleton motion-safe:animate-pulse h-4 w-2/5 rounded bg-slate-800" />
@@ -54,14 +63,17 @@ export function ListSkeleton({
 export function MetricCardSkeleton({
   className = "",
   ariaLabel,
+  decorative = false,
 }: {
   className?: string;
   ariaLabel?: string;
+  decorative?: boolean;
 }) {
   return (
     <div
-      role="status"
-      aria-label={ariaLabel}
+      role={decorative ? undefined : "status"}
+      aria-label={decorative ? undefined : ariaLabel}
+      aria-hidden={decorative || undefined}
       className={`fintech-card min-w-0 p-5 ${className}`}
     >
       <div className="fintech-skeleton motion-safe:animate-pulse h-4 w-24 rounded bg-slate-800" />
@@ -75,14 +87,17 @@ export function MetricCardSkeleton({
 export function HeroSkeleton({
   className = "",
   ariaLabel,
+  decorative = false,
 }: {
   className?: string;
   ariaLabel?: string;
+  decorative?: boolean;
 }) {
   return (
     <div
-      role="status"
-      aria-label={ariaLabel}
+      role={decorative ? undefined : "status"}
+      aria-label={decorative ? undefined : ariaLabel}
+      aria-hidden={decorative || undefined}
       className={`grid grid-cols-1 items-start gap-8 lg:grid-cols-2 ${className}`}
     >
       <div>

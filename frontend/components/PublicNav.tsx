@@ -22,9 +22,11 @@ import { getToken } from "../lib/api";
  * 2026-11-13 (A5/M9/M11): con sesión, Registrarse y Login se sustituyen
  * por un solo "Entrar a la plataforma" (el menú de 4 ítems para
  * visitantes no cambia); en /login?mode=register el ítem activo es
- * Registrarse, no Login; `variant="onBlue"` adapta los colores al fondo
- * azul de la página de login sin rediseñar el login Metro. La sesión se
- * lee en el cliente (getToken) para no romper el prerender estático. */
+ * Registrarse, no Login; `variant="onBlue"` adaptaba los colores al
+ * fondo azul del login Metro — desde el rediseño fintech (2026-12-02,
+ * F1) el login es oscuro y usa la variante por defecto; onBlue queda
+ * sin uso. La sesión se lee en el cliente (getToken) para no romper
+ * el prerender estático. */
 export function PublicNav({ variant = "dark" }: { variant?: "dark" | "onBlue" } = {}) {
   const { t } = useLanguage();
   const pathname = usePathname();
@@ -77,7 +79,7 @@ export function PublicNav({ variant = "dark" }: { variant?: "dark" | "onBlue" } 
         >
           {t.header.brand}
         </Link>
-        <nav aria-label={t.publicNav.navAria} className="flex min-w-0 items-center gap-1 overflow-x-auto">
+        <nav aria-label={t.publicNav.navAria} className="fintech-scroll-x flex min-w-0 items-center gap-1 overflow-x-auto">
           {items.map((item) => {
             const active =
               (item.key === "home" && pathname === "/" && !registerMode) ||

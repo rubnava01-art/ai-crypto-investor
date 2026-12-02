@@ -27,7 +27,7 @@ import { OnboardingWizard } from "./OnboardingWizard";
 import { HoyPanel } from "./HoyPanel";
 import { CommandPalette } from "./CommandPalette";
 import dynamic from "next/dynamic";
-import { MetricCardSkeleton, Skeleton } from "./Skeleton";
+import { ListSkeleton, MetricCardSkeleton, Skeleton } from "./Skeleton";
 
 // Carga diferida (optimización): los paneles que NO son la vista inicial del
 // dashboard se descargan solo cuando se renderizan — Invertir es solo-admin
@@ -68,6 +68,19 @@ function OfflineBanner({ apiUrl }: { apiUrl: string }) {
     >
       <strong className="font-semibold">{t.dashboard.offlineTitle}</strong> {t.dashboard.offlineBefore}{" "}
       <code className="text-amber-200">{apiUrl}</code>{t.dashboard.offlineAfter}
+    </div>
+  );
+}
+
+/** Skeleton de panel (2026-12-02, F4/F16): mientras los datos no han
+ * llegado, el panel muestra un esqueleto — no la caja de "vacío" con el
+ * texto "Cargando…", que confundía cargar con vacío real. Un solo
+ * role="status" por panel; las filas internas son decorativas. */
+function PanelSkeleton() {
+  const { t } = useLanguage();
+  return (
+    <div role="status" aria-label={t.misc.loadingAria}>
+      <ListSkeleton rows={3} decorative />
     </div>
   );
 }
@@ -268,14 +281,14 @@ export default function DashboardPage() {
     return (
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         <div role="status" aria-label={t.dashboard.loading} className="space-y-4">
-          <Skeleton className="h-8 w-48 rounded-lg" ariaLabel={t.misc.loadingAria} />
+          <Skeleton decorative className="h-8 w-48 rounded-lg" />
           <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
-              <MetricCardSkeleton key={i} ariaLabel={t.misc.loadingAria} />
+              <MetricCardSkeleton key={i} decorative />
             ))}
           </div>
-          <Skeleton className="h-40 w-full rounded-xl" ariaLabel={t.misc.loadingAria} />
-          <Skeleton className="h-40 w-full rounded-xl" ariaLabel={t.misc.loadingAria} />
+          <Skeleton decorative className="h-40 w-full rounded-xl" />
+          <Skeleton decorative className="h-40 w-full rounded-xl" />
         </div>
       </main>
     );
@@ -296,7 +309,7 @@ export default function DashboardPage() {
             {t.header.brand}
           </p>
           <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t.dashboard.title}</h1>
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-slate-400">
             Grow Business Platform — {system ? <>{t.dashboard.modeLabel} <span className="font-mono">{system.mode}</span></> : t.dashboard.loading}
           </p>
         </div>
@@ -310,7 +323,7 @@ export default function DashboardPage() {
             onClick={load}
             disabled={refreshing}
             aria-busy={refreshing}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-zinc-700 px-3 py-2 text-sm text-slate-300 hover:bg-zinc-800 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           >
             {refreshing && (
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4 animate-spin">
@@ -351,7 +364,7 @@ export default function DashboardPage() {
             <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
               {t.inicio.systemNews}
             </span>
-            <span className="text-sm font-semibold text-zinc-100">{novedad.title}</span>
+            <span className="text-sm font-semibold text-slate-100">{novedad.title}</span>
             <a
               href="/inicio"
               className="ml-auto inline-flex min-h-[44px] items-center rounded-lg px-2 py-2 text-sm font-semibold text-emerald-400 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
@@ -372,7 +385,7 @@ export default function DashboardPage() {
       )}
 
       <section id="contenido" tabIndex={-1} aria-label={t.dashboard.heroHeading} className="mb-6 outline-none sm:mb-8">
-        <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-zinc-100">
+        <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-100">
           <span aria-hidden="true" className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
           {t.dashboard.heroHeading}
         </h2>
@@ -386,14 +399,19 @@ export default function DashboardPage() {
           {balances ? (
             <div>
               <p className="text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">{money(balances.equity_usd)}</p>
-              <p className="mt-1 text-sm text-zinc-400">
-                {t.dashboard.available} <span className="text-zinc-200">{money(balances.available_usd)}</span>{" "}
+              <p className="mt-1 text-sm text-slate-400">
+                {t.dashboard.available} <span className="text-slate-200">{money(balances.available_usd)}</span>{" "}
                 <span className="font-mono text-xs">{balances.currency}</span>
               </p>
-              <p className="mt-3 text-xs text-zinc-400">{t.dashboard.asOf} {time(balances.as_of_utc)}</p>
+              <p className="mt-3 text-xs text-slate-400">{t.dashboard.asOf} {time(balances.as_of_utc)}</p>
             </div>
-          ) : (
-            <EmptyState text={offline ? t.dashboard.noDataDemo : t.dashboard.loading} />
+          ) : refreshing ? (
+              <div role="status" aria-label={t.misc.loadingAria}>
+                <Skeleton decorative className="h-9 w-40" />
+                <Skeleton decorative className="mt-3 h-4 w-56" />
+              </div>
+            ) : (
+              <EmptyState text={offline ? t.dashboard.noDataDemo : t.dashboard.noData} />
           )}
         </Panel>
 
@@ -412,7 +430,7 @@ export default function DashboardPage() {
             {/* Fase 2 mejoras-v1, tarea 2: la tarjeta informativa de
                 Invertir para cuentas Prueba también lleva el aviso. */}
             <SimulacionAviso />
-            <p className="text-sm leading-relaxed text-zinc-400">{t.dashboard.investInfoBody}</p>
+            <p className="text-sm leading-relaxed text-slate-400">{t.dashboard.investInfoBody}</p>
             <Link
               href="/estudiar"
               className="mt-4 inline-flex min-h-[44px] items-center rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
@@ -429,7 +447,7 @@ export default function DashboardPage() {
           2026-11-23, en todas las páginas; aquí ya no se duplica. */}
 
       <section aria-label={t.dashboard.secondaryHeading} className="mb-6 sm:mb-8">
-        <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-zinc-100">
+        <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-100">
           <span aria-hidden="true" className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
           {t.dashboard.secondaryHeading}
         </h2>
@@ -450,13 +468,15 @@ export default function DashboardPage() {
                 [t.dashboard.lastUpdate, <span key="u" className="font-mono text-xs">{time(system.last_update_utc)}</span>],
               ].map(([label, value]) => (
                 <div key={label as string} className="flex items-center justify-between gap-2">
-                  <dt className="text-zinc-400">{label}</dt>
+                  <dt className="text-slate-400">{label}</dt>
                   <dd className="flex items-center gap-2">{value}</dd>
                 </div>
               ))}
             </dl>
-          ) : (
-            <EmptyState text={offline ? t.dashboard.noDataDemo : t.dashboard.loading} />
+          ) : refreshing ? (
+              <PanelSkeleton />
+            ) : (
+              <EmptyState text={offline ? t.dashboard.noDataDemo : t.dashboard.noData} />
           )}
         </Panel>
 
@@ -471,15 +491,17 @@ export default function DashboardPage() {
                   <li key={s.id} className="rounded-lg border border-zinc-800 p-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold">{s.name}</span>
-                      <span className="shrink-0 text-xs text-zinc-400">v{s.version} · {s.status}</span>
+                      <span className="shrink-0 text-xs text-slate-400">v{s.version} · {s.status}</span>
                     </div>
-                    {s.notes && <p className="mt-1 text-xs leading-relaxed text-zinc-400">{s.notes}</p>}
+                    {s.notes && <p className="mt-1 text-xs leading-relaxed text-slate-400">{s.notes}</p>}
                   </li>
                 ))}
               </ul>
             )
-          ) : (
-            <EmptyState text={offline ? t.dashboard.noData : t.dashboard.loading} />
+          ) : refreshing ? (
+              <PanelSkeleton />
+            ) : (
+              <EmptyState text={t.dashboard.noData} />
           )}
         </Panel>
 
@@ -493,14 +515,14 @@ export default function DashboardPage() {
               <ul className="max-h-64 space-y-1.5 overflow-auto text-xs">
                 {logs.slice(0, logsVisible).map((l) => (
                   <li key={l.id} className="flex gap-2 font-mono">
-                    <span className="shrink-0 text-zinc-400">{time(l.created_utc)}</span>
+                    <span className="shrink-0 text-slate-400">{time(l.created_utc)}</span>
                     <span className={`shrink-0 font-semibold ${
-                      l.level === "ERROR" ? "text-red-400" : l.level === "WARNING" ? "text-amber-400" : "text-zinc-400"
+                      l.level === "ERROR" ? "text-red-400" : l.level === "WARNING" ? "text-amber-400" : "text-slate-400"
                     }`}>
                       {l.level}
                     </span>
-                    <span className="break-words text-zinc-400">
-                      <span className="text-zinc-400">[{l.category}]</span> {l.message}
+                    <span className="break-words text-slate-400">
+                      <span className="text-slate-400">[{l.category}]</span> {l.message}
                     </span>
                   </li>
                 ))}
@@ -508,8 +530,10 @@ export default function DashboardPage() {
               <LoadMore visible={logsVisible} total={logs.length} t={t} onLoadMore={() => setLogsVisible((v) => v + 25)} />
               </>
             )
-          ) : (
-            <EmptyState text={offline ? t.dashboard.noData : t.dashboard.loading} />
+          ) : refreshing ? (
+              <PanelSkeleton />
+            ) : (
+              <EmptyState text={t.dashboard.noData} />
           )}
         </Panel>
 
@@ -517,7 +541,7 @@ export default function DashboardPage() {
       </section>
 
       <section aria-label={t.dashboard.controlTitle} className="mb-6 sm:mb-8">
-        <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-zinc-100">
+        <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-100">
           <span aria-hidden="true" className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
           {t.dashboard.controlTitle}
         </h2>
@@ -526,7 +550,7 @@ export default function DashboardPage() {
         <Panel title={t.dashboard.scannerControlsTitle}>
           <div className="flex items-center gap-3">
             <StatusDot on={scanning} srText={scanning ? t.dashboard.running : t.dashboard.stopped} />
-            <span className="text-sm text-zinc-300">{scanning ? t.dashboard.running : t.dashboard.stopped}</span>
+            <span className="text-sm text-slate-300">{scanning ? t.dashboard.running : t.dashboard.stopped}</span>
           </div>
           {isAdmin ? (
           <div className="mt-4 flex gap-2.5">
@@ -540,13 +564,13 @@ export default function DashboardPage() {
             <button
               onClick={() => scanner("stop")}
               disabled={!scanning}
-              className="min-h-[44px] flex-1 rounded-lg border border-zinc-700 px-3 py-2.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-800 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+              className="min-h-[44px] flex-1 rounded-lg border border-zinc-700 px-3 py-2.5 text-sm font-semibold text-slate-200 hover:bg-zinc-800 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             >
               {t.dashboard.stop}
             </button>
           </div>
           ) : (
-            <p className="mt-3 text-xs text-zinc-400">{t.dashboard.controlsAdminOnly}</p>
+            <p className="mt-3 text-xs text-slate-400">{t.dashboard.controlsAdminOnly}</p>
           )}
         </Panel>
 
@@ -564,13 +588,15 @@ export default function DashboardPage() {
                   <option key={m} value={m}>{m}</option>
                 ))}
               </select>
-              <p className="mt-3 text-xs leading-relaxed text-zinc-400">
+              <p className="mt-3 text-xs leading-relaxed text-slate-400">
                 {t.dashboard.realModePrefix} {sim.real_enabled ? t.dashboard.realModeOn : t.dashboard.realModeOff} {t.dashboard.realModeSuffix}
                 {!isAdmin && <> {t.dashboard.changeModeAdminOnly}</>}
               </p>
             </div>
-          ) : (
-            <EmptyState text={offline ? t.dashboard.noData : t.dashboard.loading} />
+          ) : refreshing ? (
+              <PanelSkeleton />
+            ) : (
+              <EmptyState text={t.dashboard.noData} />
           )}
         </Panel>
 
@@ -587,7 +613,7 @@ export default function DashboardPage() {
                   [t.dashboard.noLeverage, risk.no_leverage ? t.dashboard.yes : t.dashboard.no],
                 ].map(([label, value]) => (
                   <div key={label} className="flex items-center justify-between">
-                    <dt className="text-zinc-400">{label}</dt>
+                    <dt className="text-slate-400">{label}</dt>
                     <dd className="font-mono">{value}</dd>
                   </div>
                 ))}
@@ -615,7 +641,7 @@ export default function DashboardPage() {
                     </button>
                     <button
                       onClick={() => setConfirmKill(false)}
-                      className="min-h-[44px] flex-1 rounded-lg border border-zinc-700 px-3 py-2.5 text-sm text-zinc-300 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                      className="min-h-[44px] flex-1 rounded-lg border border-zinc-700 px-3 py-2.5 text-sm text-slate-300 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                     >
                       {t.dashboard.cancel}
                     </button>
@@ -623,8 +649,10 @@ export default function DashboardPage() {
                 </div>
               )}
             </div>
-          ) : (
-            <EmptyState text={offline ? t.dashboard.noDataDemo : t.dashboard.loading} />
+          ) : refreshing ? (
+              <PanelSkeleton />
+            ) : (
+              <EmptyState text={offline ? t.dashboard.noDataDemo : t.dashboard.noData} />
           )}
         </Panel>
 
@@ -643,14 +671,16 @@ export default function DashboardPage() {
                 [t.dashboard.fees, money(performance.fees_paid_usd)],
               ].map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between">
-                  <dt className="text-zinc-400">{label}</dt>
+                  <dt className="text-slate-400">{label}</dt>
                   <dd className="font-mono">{value}</dd>
                 </div>
               ))}
-              <p className="pt-2 text-xs text-zinc-400">{t.dashboard.asOf} {time(performance.as_of_utc)}</p>
+              <p className="pt-2 text-xs text-slate-400">{t.dashboard.asOf} {time(performance.as_of_utc)}</p>
             </dl>
-          ) : (
-            <EmptyState text={offline ? t.dashboard.noDataDemo : t.dashboard.loading} />
+          ) : refreshing ? (
+              <PanelSkeleton />
+            ) : (
+              <EmptyState text={offline ? t.dashboard.noDataDemo : t.dashboard.noData} />
           )}
         </Panel>
 
@@ -665,9 +695,9 @@ export default function DashboardPage() {
             ) : (
               <div className="space-y-3 text-sm">
                 <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase text-zinc-400">{t.dashboard.ordersTitle}</h3>
+                  <h3 className="mb-2 text-xs font-semibold uppercase text-slate-400">{t.dashboard.ordersTitle}</h3>
                   {operations.orders.length === 0 ? (
-                    <p className="text-sm text-zinc-400">{t.dashboard.noOrders}</p>
+                    <p className="text-sm text-slate-400">{t.dashboard.noOrders}</p>
                   ) : (
                     <ul className="space-y-2">
                       {operations.orders.map((o, i) => (
@@ -678,10 +708,10 @@ export default function DashboardPage() {
                               {String(o["side"] ?? "—")}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-zinc-400">
+                          <p className="mt-1 text-xs text-slate-400">
                             {t.dashboard.quantity} {String(o["quantity"] ?? "—")} · {String(o["status"] ?? "—")} · {String(o["mode"] ?? "—")}
                           </p>
-                          <p className="mt-1 text-xs text-zinc-400">
+                          <p className="mt-1 text-xs text-slate-400">
                             {time(typeof o["created_utc"] === "string" ? o["created_utc"] : null)}
                           </p>
                         </li>
@@ -691,7 +721,7 @@ export default function DashboardPage() {
                 </div>
                 {operations.trades.length > 0 && (
                   <div>
-                    <h3 className="mb-2 text-xs font-semibold uppercase text-zinc-400">{t.dashboard.operationsTitle}</h3>
+                    <h3 className="mb-2 text-xs font-semibold uppercase text-slate-400">{t.dashboard.operationsTitle}</h3>
                     <ul className="space-y-2">
                       {operations.trades.map((tr, i) => (
                         <li key={i} className="rounded-lg border border-zinc-800 p-3">
@@ -701,7 +731,7 @@ export default function DashboardPage() {
                               {String(tr["side"] ?? "—")}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-zinc-400">
+                          <p className="mt-1 text-xs text-slate-400">
                             {t.dashboard.quantity} {String(tr["quantity"] ?? "—")} · {String(tr["status"] ?? "—")}
                           </p>
                         </li>
@@ -711,8 +741,10 @@ export default function DashboardPage() {
                 )}
               </div>
             )
-          ) : (
-            <EmptyState text={offline ? t.dashboard.noData : t.dashboard.loading} />
+          ) : refreshing ? (
+              <PanelSkeleton />
+            ) : (
+              <EmptyState text={t.dashboard.noData} />
           )}
         </Panel>
 

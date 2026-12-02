@@ -1,17 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { api, ApiError, isGuest, type HomeComment, type HomePost, type MeResponse } from "../lib/api";
+import { useCallback, useState } from "react";
+import { api, ApiError, isGuest, type HomeComment, type HomePost } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import { novedadesOrdenadas } from "../lib/novedades";
 import { Panel } from "./Panel";
-import { Skeleton } from "./Skeleton";
+import { EmptyState } from "./badges";
+import { Skeleton, ListSkeleton } from "./Skeleton";
 import { MetricCard } from "./MetricCard";
 import { useAsyncLoad, useCancelled } from "../lib/useLoad";
+import { useMeProfile } from "../lib/useMeProfile";
 import { ApiErrorBanner, LoadMore, useConfirm, Field } from "./ui";
 
 const inputCls =
-  "w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950";
+  "w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-slate-100 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950";
 
 /** Inicio: noticias y actualizaciones de la plataforma como posts, con
  * comentarios. La lista de posts del administrador empieza VACÍA — aquí
@@ -24,7 +26,12 @@ const inputCls =
 export function InicioPanel() {
   const { t, lang } = useLanguage();
   const locale = lang === "en" ? "en-US" : "es-MX";
-  const [me, setMe] = useState<MeResponse | null>(null);
+  // F19 (2026-12-02): perfil tri-estado — mientras /me resuelve, la
+  // zona de admin (formulario de publicar) muestra skeleton; si /me
+  // falla, banner con reintento en vez de asumir que no es admin. El
+  // invitado nunca pide /me (skip): no tiene fila de usuario y un 401
+  // expulsaría la prueba.
+  const { state: meState, error: meError, isAdmin, retry: retryMe } = useMeProfile({ skip: isGuest() });
   // Tri-estado (Fase 4, FE3/FE2): posts con useAsyncLoad — al desmontar se
   // aborta el fetch y un error ya no se mapea a [] (antes parecía "sin
   // noticias"). La lista anterior se conserva y el banner explica el fallo.
@@ -47,14 +54,6 @@ export function InicioPanel() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const isAdmin = !!me?.is_admin;
-
-  useEffect(() => {
-    // Invitado (Fase 1): nunca es admin y /me no tiene fila de usuario —
-    // no se pide, para que un 401 no expulse la prueba.
-    if (!isGuest()) api.me().then((m) => { if (!isCancelled()) setMe(m); }).catch(() => { if (!isCancelled()) setMe(null); });
-  }, [isCancelled]);
 
   const loadComments = useCallback(async (postId: number) => {
     try {
@@ -183,7 +182,7 @@ export function InicioPanel() {
         </span>
       }
     >
-      <p className="mb-4 text-sm leading-relaxed text-zinc-400">
+      <p className="mb-4 text-sm leading-relaxed text-slate-400">
         {t.inicio.intro}
       </p>
 
@@ -209,23 +208,23 @@ export function InicioPanel() {
         return (
           <section aria-label={t.inicio.progressTitle} className="fintech-card border-emerald-900/60 p-4 sm:p-5 lg:col-span-3">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-semibold text-zinc-100">{t.inicio.progressTitle}</h2>
+              <h2 className="text-base font-semibold text-slate-100">{t.inicio.progressTitle}</h2>
               <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
                 {t.inicio.progressCount.replace("{nombre}", String(avances.length))}
               </span>
             </div>
-            <p className="mt-1 text-sm leading-relaxed text-zinc-400">{t.inicio.progressIntro}</p>
+            <p className="mt-1 text-sm leading-relaxed text-slate-400">{t.inicio.progressIntro}</p>
             <ol className="mt-3 space-y-3 border-l-2 border-emerald-900/60 pl-4">
               {avances.map((n) => (
                 <li key={`avance-${n.date}-${n.title}`}>
-                  <p className="text-xs text-zinc-400">{fmtDate(n.date)}</p>
-                  <p className="mt-0.5 flex flex-wrap items-center gap-2 text-sm font-semibold text-zinc-100">
+                  <p className="text-xs text-slate-400">{fmtDate(n.date)}</p>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-100">
                     {n.title}
                     <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-300">
                       {t.inicio.systemNews}
                     </span>
                   </p>
-                  <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-zinc-300">{n.body}</p>
+                  <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-300">{n.body}</p>
                 </li>
               ))}
             </ol>
@@ -234,7 +233,14 @@ export function InicioPanel() {
       })()}
       </div>
 
-      {isAdmin && (
+      {meState === "error" && (
+        <ApiErrorBanner error={meError} t={t} onRetry={retryMe} />
+      )}
+      {meState === "loading" ? (
+        <div role="status" aria-label={t.misc.loadingAria}>
+          <Skeleton decorative className="h-40 w-full" />
+        </div>
+      ) : isAdmin && (
         <form onSubmit={savePost} className="space-y-3">
           <Field label={t.inicio.titleAria}><input aria-label={t.inicio.titleAria} className={inputCls} placeholder={t.inicio.titlePlaceholder} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} autoComplete="off" /></Field>
           <Field label={t.inicio.bodyAria}><textarea aria-label={t.inicio.bodyAria} className={inputCls} placeholder={t.inicio.bodyPlaceholder} value={body} onChange={(e) => setBody(e.target.value)} rows={3} /></Field>
@@ -247,7 +253,7 @@ export function InicioPanel() {
               {busy ? t.inicio.saving : editing ? t.inicio.updatePost : t.inicio.publishNews}
             </button>
             {editing && (
-              <button type="button" onClick={resetForm} className="min-h-[44px] rounded-lg border border-zinc-700 px-4 py-2.5 text-sm text-zinc-300 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
+              <button type="button" onClick={resetForm} className="min-h-[44px] rounded-lg border border-zinc-700 px-4 py-2.5 text-sm text-slate-300 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
                 {t.inicio.cancel}
               </button>
             )}
@@ -260,14 +266,12 @@ export function InicioPanel() {
       {postsError ? <ApiErrorBanner error={postsError} t={t} onRetry={postsLoad.reload} /> : null}
       <div className="mt-4 border-t border-zinc-800 pt-3">
         {posts === null && !postsError ? (
-          <div className="space-y-4 py-2" aria-label={t.inicio.loadingPosts}>
-            <Skeleton className="h-24 w-full" ariaLabel={t.inicio.loadingPosts} />
-            <Skeleton className="h-24 w-full" ariaLabel={t.inicio.loadingPosts} />
+          <div role="status" aria-label={t.inicio.loadingPosts} className="space-y-4 py-2">
+            <Skeleton decorative className="h-24 w-full" />
+            <Skeleton decorative className="h-24 w-full" />
           </div>
         ) : items.length === 0 ? (
-          <p className="fintech-empty">
-            {t.inicio.emptyPosts}
-          </p>
+          <EmptyState compact text={t.inicio.emptyPosts} />
         ) : (
           <ul className="space-y-4">
             {items.map((p) => {
@@ -276,12 +280,12 @@ export function InicioPanel() {
               return (
                 <li key={p.id} className="fintech-card p-4 sm:p-5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-lg font-semibold leading-snug text-zinc-100">{p.title}</span>
+                    <span className="text-lg font-semibold leading-snug text-slate-100">{p.title}</span>
                     {isAdmin && (
                       <span className="ml-auto flex gap-2">
                         <button
                           onClick={() => { setEditing(p); setTitle(p.title); setBody(p.body); }}
-                          className="min-h-[44px] rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                          className="min-h-[44px] rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-slate-300 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
                         >
                           {t.inicio.edit}
                         </button>
@@ -294,11 +298,11 @@ export function InicioPanel() {
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-zinc-400">
+                  <p className="mt-1 text-xs text-slate-400">
                     {t.inicio.by.replace("{nombre}", p.author_name)}
                     {p.author_username ? ` (@${p.author_username})` : ""} · {fmtDate(p.created_at)}
                   </p>
-                  {p.body && <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-zinc-300">{p.body}</p>}
+                  {p.body && <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-300">{p.body}</p>}
                   <button
                     onClick={() => toggleComments(p.id)}
                     className="mt-3 min-h-[44px] rounded-lg px-1 py-2 text-sm font-semibold text-emerald-400 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
@@ -311,20 +315,22 @@ export function InicioPanel() {
                         <ApiErrorBanner error={commentsError[p.id]} t={t} onRetry={() => loadComments(p.id)} />
                       ) : null}
                       {rows === undefined ? (
-                        <p className="text-sm text-zinc-400">{t.inicio.loadingComments}</p>
+                        <div role="status" aria-label={t.inicio.loadingComments}>
+                          <ListSkeleton rows={2} decorative />
+                        </div>
                       ) : rows.length === 0 ? (
-                        <p className="fintech-empty">{t.inicio.firstComment}</p>
+                        <EmptyState compact text={t.inicio.firstComment} />
                       ) : (
                         <>
                         <ul className="space-y-2">
                           {rows.slice(0, commentsVisible[p.id] ?? 20).map((c) => (
                             <li key={c.id} className="rounded-lg border border-zinc-800 bg-zinc-900 p-3.5">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-semibold text-zinc-200">{c.author_name}</span>
+                                <span className="text-xs font-semibold text-slate-200">{c.author_name}</span>
                                 {c.author_username && (
-                                  <span className="text-xs text-zinc-400">@{c.author_username}</span>
+                                  <span className="text-xs text-slate-400">@{c.author_username}</span>
                                 )}
-                                <span className="text-xs text-zinc-400">{fmtDate(c.created_at)}</span>
+                                <span className="text-xs text-slate-400">{fmtDate(c.created_at)}</span>
                                 {c.can_delete && (
                                   <button
                                     onClick={() => removeComment(p.id, c)}
@@ -334,7 +340,7 @@ export function InicioPanel() {
                                   </button>
                                 )}
                               </div>
-                              <p className="mt-1 whitespace-pre-wrap text-sm text-zinc-300">{c.body}</p>
+                              <p className="mt-1 whitespace-pre-wrap text-sm text-slate-300">{c.body}</p>
                             </li>
                           ))}
                         </ul>

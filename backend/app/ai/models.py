@@ -20,6 +20,41 @@ class AIModelError(Exception):
     """Raised when the configured model cannot produce an answer."""
 
 
+# Corrida 2026-12-02 (B10, A2-10): timeout del modelo 30 s -> 15 s.
+_MODEL_TIMEOUT_S = 15.0
+
+
+def _post_with_retry(url: str, *, headers: dict, payload: dict):
+    """POST al proveedor con UN reintento solo ante error de red
+    (httpx.RequestError, incluido timeout) o HTTP 5xx. Un 4xx nunca
+    se reintenta (repetir la misma petición no lo arregla) y un
+    error inesperado tampoco. Devuelve la respuesta 200 o lanza
+    AIModelError."""
+    last_error: AIModelError | None = None
+    for attempt in range(2):
+        try:
+            resp = httpx.post(
+                url, headers=headers, json=payload, timeout=_MODEL_TIMEOUT_S
+            )
+        except httpx.RequestError as e:
+            last_error = AIModelError(
+                f"model request failed: {type(e).__name__}"
+            )
+            if attempt == 0:
+                continue
+            raise last_error from e
+        except Exception as e:  # noqa: BLE001
+            raise AIModelError(
+                f"model request failed: {type(e).__name__}"
+            ) from e
+        if resp.status_code == 200:
+            return resp
+        if 500 <= resp.status_code < 600 and attempt == 0:
+            continue
+        raise AIModelError(f"model returned HTTP {resp.status_code}")
+    raise last_error  # pragma: no cover - el bucle siempre retorna o lanza
+
+
 class AIModel:
     """Interface every model backend must implement."""
 
@@ -87,25 +122,21 @@ class OpenAICompatibleModel(AIModel):
     def complete(self, system: str, prompt: str) -> str:
         # Single request. The key travels only in the Authorization header;
         # it is never written to logs, DB, repo or error messages.
-        try:
-            resp = httpx.post(
-                f"{self.api_url}/chat/completions",
-                headers={"Authorization": f"Bearer {self._api_key}"},
-                json={
-                    "model": self._model,
-                    "messages": [
-                        {"role": "system", "content": system},
-                        {"role": "user", "content": prompt},
-                    ],
-                    "temperature": 0.2,
-                    "max_tokens": 800,
-                },
-                timeout=30.0,
-            )
-        except Exception as e:  # noqa: BLE001
-            raise AIModelError(f"model request failed: {type(e).__name__}") from e
-        if resp.status_code != 200:
-            raise AIModelError(f"model returned HTTP {resp.status_code}")
+        # B10 (2026-12-02): timeout 15 s + un reintento solo ante error
+        # de red/5xx (ver _post_with_retry).
+        resp = _post_with_retry(
+            f"{self.api_url}/chat/completions",
+            headers={"Authorization": f"Bearer {self._api_key}"},
+            payload={
+                "model": self._model,
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": prompt},
+                ],
+                "temperature": 0.2,
+                "max_tokens": 800,
+            },
+        )
         try:
             return resp.json()["choices"][0]["message"]["content"].strip()
         except (KeyError, IndexError, ValueError) as e:
@@ -126,27 +157,23 @@ class AnthropicModel(AIModel):
         self._model = model
 
     def complete(self, system: str, prompt: str) -> str:
-        try:
-            resp = httpx.post(
-                "https://api.anthropic.com/v1/messages",
-                headers={
-                    "x-api-key": self._api_key,
-                    "anthropic-version": "2023-06-01",
-                    "content-type": "application/json",
-                },
-                json={
-                    "model": self._model,
-                    "max_tokens": 800,
-                    "temperature": 0.2,
-                    "system": system,
-                    "messages": [{"role": "user", "content": prompt}],
-                },
-                timeout=30.0,
-            )
-        except Exception as e:  # noqa: BLE001
-            raise AIModelError(f"model request failed: {type(e).__name__}") from e
-        if resp.status_code != 200:
-            raise AIModelError(f"model returned HTTP {resp.status_code}")
+        # B10 (2026-12-02): timeout 15 s + un reintento solo ante error
+        # de red/5xx (ver _post_with_retry).
+        resp = _post_with_retry(
+            "https://api.anthropic.com/v1/messages",
+            headers={
+                "x-api-key": self._api_key,
+                "anthropic-version": "2023-06-01",
+                "content-type": "application/json",
+            },
+            payload={
+                "model": self._model,
+                "max_tokens": 800,
+                "temperature": 0.2,
+                "system": system,
+                "messages": [{"role": "user", "content": prompt}],
+            },
+        )
         try:
             blocks = resp.json()["content"]
             text = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")

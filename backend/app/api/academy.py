@@ -189,8 +189,13 @@ EBOOK_SLUGS = [entry[0] for entry in CATALOG if entry[4] == "ebook"]
 
 
 def seed_academy_catalog(db: Session) -> None:
-    """Insert any catalog item that is missing (idempotent by slug)."""
-    existing = {c.slug for c in db.query(Course).all()}
+    """Insert any catalog item that is missing (idempotent by slug).
+
+    B2 (2026-12-02): una sola consulta con solo la columna slug, en
+    vez de cargar todas las filas completas (.all() + set en Python).
+    (Un exists() por candidato serían N consultas, peor que una sola.)
+    """
+    existing = {row[0] for row in db.query(Course.slug).all()}
     added = False
     for i, (slug, title, desc, price, kind, url, note) in enumerate(CATALOG):
         if slug in existing:

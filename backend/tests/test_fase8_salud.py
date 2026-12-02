@@ -17,9 +17,9 @@ def test_f8_health_ampliado(client):
     assert body["status"] == "ok"
     assert body["database"] in ("ok", "error")
     assert body["git_sha"]
-    # La cabeza es la migración de fusión mejoras-todas (une
-    # a51b00000007 de mejoras-v1 y ef98abd287f8 de sync #72).
-    assert body["alembic_head"] == "a51b00000008"
+    # La cabeza es la migración de índices "Hoy" de la corrida
+    # agentes 2026-12-02 (B6, c20261202a01; antes a51b00000008).
+    assert body["alembic_head"] == "c20261202a01"
     # En la BD de tests (create_all, sin tabla alembic_version) el
     # estado es "desconocido", no inventado.
     assert body["migraciones"] == "desconocido"

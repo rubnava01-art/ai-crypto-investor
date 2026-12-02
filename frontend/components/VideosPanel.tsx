@@ -11,7 +11,7 @@ import { useCancelled } from "../lib/useLoad";
 import { ApiErrorBanner, useConfirm, Field } from "./ui";
 
 const inputCls =
-  "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60";
+  "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-slate-100 placeholder-slate-400 transition-colors focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60";
 
 type SortMode = "newest" | "az";
 
@@ -189,7 +189,7 @@ export function VideosPanel() {
           </span>
         }
       >
-        <p className="mb-4 text-sm leading-relaxed text-zinc-400">{t.videos.sectionIntro}</p>
+        <p className="mb-4 text-sm leading-relaxed text-slate-400">{t.videos.sectionIntro}</p>
         {me && !isAdmin && (
           <p className="mb-4 rounded-lg border border-amber-900/60 bg-amber-950/40 px-3 py-2.5 text-sm text-amber-200">
             {t.videos.readOnly}
@@ -227,9 +227,9 @@ export function VideosPanel() {
                   <span className="rounded-full bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-400">
                     {t.videos.nowPlaying}
                   </span>
-                  <p className="text-sm font-semibold text-zinc-100">{selected.titulo}</p>
+                  <p className="text-sm font-semibold text-slate-100">{selected.titulo}</p>
                   {formatAdded(selected.added_at, lang) && (
-                    <p className="text-xs text-zinc-400">
+                    <p className="text-xs text-slate-400">
                       {t.videos.addedOn.replace("{fecha}", formatAdded(selected.added_at, lang) as string)}
                     </p>
                   )}
@@ -250,11 +250,11 @@ export function VideosPanel() {
                 maxLength={200}
                 autoComplete="off"
               />
-              <label className="flex items-center gap-2 text-sm text-zinc-300">
+              <label className="flex items-center gap-2 text-sm text-slate-300">
                 <span className="sr-only">{t.videos.sortAria}</span>
                 <select
                   aria-label={t.videos.sortAria}
-                  className="min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60"
+                  className="min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-slate-100 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60"
                   value={sort}
                   onChange={(e) => setSort(e.target.value as SortMode)}
                 >
@@ -308,7 +308,7 @@ export function VideosPanel() {
                         )}
                         <span className="block p-3">
                           <span className="flex items-start justify-between gap-2">
-                            <span className="text-sm font-semibold text-zinc-100">{v.titulo}</span>
+                            <span className="text-sm font-semibold text-slate-100">{v.titulo}</span>
                             {isPlaying && (
                               <span className="shrink-0 rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-400">
                                 {t.videos.nowPlaying}
@@ -316,7 +316,7 @@ export function VideosPanel() {
                             )}
                           </span>
                           {added && (
-                            <span className="mt-1 block text-xs text-zinc-400">
+                            <span className="mt-1 block text-xs text-slate-400">
                               {t.videos.addedOn.replace("{fecha}", added)}
                             </span>
                           )}
@@ -327,7 +327,7 @@ export function VideosPanel() {
                           <button
                             type="button"
                             onClick={() => startEdit(v)}
-                            className="min-h-[44px] flex-1 rounded-lg border border-zinc-700 px-3 py-2.5 text-xs text-zinc-200 hover:bg-zinc-800 active:bg-zinc-800 motion-safe:active:scale-[0.98]"
+                            className="min-h-[44px] flex-1 rounded-lg border border-zinc-700 px-3 py-2.5 text-xs text-slate-200 hover:bg-zinc-800 active:bg-zinc-800 motion-safe:active:scale-[0.98]"
                           >
                             {t.videos.edit}
                           </button>
@@ -345,15 +345,15 @@ export function VideosPanel() {
                 })}
               </ul>
             )}
-            <p className="mt-3 text-xs text-zinc-400">{t.videos.playlistTitle}: {visible.length}</p>
+            <p className="mt-3 text-xs text-slate-400">{t.videos.playlistTitle}: {visible.length}</p>
           </>
         )}
         {isAdmin && (
           <form data-no-swipe onSubmit={submit} className="mt-5 space-y-3 border-t border-zinc-800 pt-5">
-            <p className="text-sm font-semibold text-zinc-200">
+            <p className="text-sm font-semibold text-slate-200">
               {editingId !== null ? t.videos.editTitle : t.videos.addTitle}
             </p>
-            <p className="text-xs text-zinc-400">{t.videos.adminHint}</p>
+            <p className="text-xs text-slate-400">{t.videos.adminHint}</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label={t.videos.urlAria}>
                 <input
@@ -390,7 +390,7 @@ export function VideosPanel() {
                   type="button"
                   onClick={cancelEdit}
                   disabled={busy}
-                  className="min-h-[44px] rounded-lg border border-zinc-700 px-3 py-2.5 text-sm text-zinc-200 hover:bg-zinc-800 active:bg-zinc-800 motion-safe:active:scale-[0.98] disabled:opacity-50"
+                  className="min-h-[44px] rounded-lg border border-zinc-700 px-3 py-2.5 text-sm text-slate-200 hover:bg-zinc-800 active:bg-zinc-800 motion-safe:active:scale-[0.98] disabled:opacity-50"
                 >
                   {t.videos.cancel}
                 </button>

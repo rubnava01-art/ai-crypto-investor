@@ -9,12 +9,13 @@ import {
   type AIStatusResponse, type CopyDraft, type CopyPlatform, type CopyTone,
 } from "../../lib/api";
 import { Panel } from "../Panel";
+import { Skeleton } from "../Skeleton";
 import { useConfirm, Field, copyTextWithFallback } from "../ui";
 import { useLanguage } from "../../lib/i18n";
 import { useCancelled } from "../../lib/useLoad";
 import { PLATFORMS, fmtDate, inputCls, platformLabel } from "./shared";
 
-export function CopyGenerator({ isAdmin }: { isAdmin: boolean }) {
+export function CopyGenerator({ isAdmin, profileLoading = false }: { isAdmin: boolean; profileLoading?: boolean }) {
   const isCancelled = useCancelled();
   const { t, lang } = useLanguage();
   const { confirm, dialog } = useConfirm(t);
@@ -113,10 +114,15 @@ export function CopyGenerator({ isAdmin }: { isAdmin: boolean }) {
       )}
       <p className="mb-3 text-xs leading-relaxed text-zinc-400">
         {t.crear.copyIntro}
-        {!isAdmin && t.crear.readonlyCopy}
+        {!isAdmin && !profileLoading && t.crear.readonlyCopy}
       </p>
 
-      {isAdmin && (
+      {/* F19: mientras /me resuelve, skeleton en la zona de admin. */}
+      {profileLoading ? (
+        <div role="status" aria-label={t.misc.loadingAria}>
+          <Skeleton decorative className="h-40 w-full" />
+        </div>
+      ) : isAdmin && (
         <form onSubmit={generate} className="space-y-3">
           <Field label={t.crear.topicAria}><input aria-label={t.crear.topicAria}
             className={inputCls}
