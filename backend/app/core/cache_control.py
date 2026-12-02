@@ -60,6 +60,13 @@ invoices list carries client names/contact details, so `private`
   clientes — the same bound already accepted for the other lists.
   Query strings (range/filters) are part of the cache key, so each
   view has its own entry; the middleware matches request.url.path.)
+- /api/referrals/campaigns — referral campaigns (2026-12-02; same
+  trade-off: same rows for every non-linked reader, only the admin
+  creates/edits/changes status, every in-app campaign mutation
+  invalidates the client memo in lib/api/referidos.ts. Registering a
+  referral or changing its status also changes the campaign counts,
+  so those two mutations invalidate the same prefix. Query strings
+  (status filter) are part of the cache key.)
 
 Deliberately NOT cached: /api/dashboard (per-user aggregate),
 /api/market/prices and /api/market/ticker (live data with their own
@@ -91,6 +98,7 @@ _CACHEABLE_GET_PATHS = frozenset(
         "/api/business/marketing/bi/ventas",
         "/api/business/marketing/bi/clientes",
         "/api/business/marketing/bi/costos",
+        "/api/referrals/campaigns",
     }
 )
 

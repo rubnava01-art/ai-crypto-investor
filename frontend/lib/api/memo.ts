@@ -50,6 +50,13 @@
 // en clientes. A diferencia de los anteriores, el backend SÍ los
 // marca Cache-Control private max-age=60 (cache_control.py), como
 // las demás listas compartidas.
+// Excepción desde 2026-12-02: las campañas de referidos en
+// lib/api/referidos.ts — misma lista para todos los lectores no
+// vinculados, solo el admin escribe; cada mutación de campaña invalida
+// el prefijo /api/referrals/campaigns, y registrar un referido o
+// cambiar su estado también lo invalida porque cambian los conteos.
+// El backend SÍ las marca Cache-Control private max-age=60
+// (cache_control.py), como las demás listas compartidas.
 // Talento y
 // Planillas devuelven [] para prueba y la lista completa para admin,
 // pero el memo vive en el navegador de una sola sesión y se vacía al

@@ -251,6 +251,7 @@ def test_cache_control_on_static_gets(client, admin_headers):
         "/api/business/marketing/bi/ventas?from=2026-01-01&to=2026-11-30",
         "/api/business/marketing/bi/clientes",
         "/api/business/marketing/bi/costos",
+        "/api/referrals/campaigns",
     ):
         r = client.get(path, headers=admin_headers)
         assert r.status_code == 200, (path, r.text)

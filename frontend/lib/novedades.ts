@@ -26,6 +26,11 @@ export type NovedadSistema = {
 
 export const novedadesSistema: NovedadSistema[] = [
   {
+    date: "2026-12-02",
+    title: "Mejoras diarias del 2 de diciembre: Referidos más rápido con filtro y búsqueda en Academia",
+    body: "Publicado el 2 de diciembre: tres mejoras del día — en velocidad, la lista de campañas de Referidos ahora se guarda en caché 60 segundos y carga más rápido al navegar, con invalidación inmediata al crear, editar o cambiar el estado de una campaña o de un referido, porque ambas cambian los conteos; en Referidos, nuevo filtro por estado de campaña (Activa, Pausada, Terminada o Todas) con contador de visibles sobre total y mensaje propio cuando el filtro no coincide; y en Estudiar, el catálogo de Academia ya tiene búsqueda por título o descripción, con contador de visibles sobre total. Solo velocidad e interfaz, sin tocar permisos. Trading real sigue apagado y las etiquetas de simulación intactas.",
+  },
+  {
     date: "2026-11-30",
     title: "Rutas de aprendizaje en Estudiar: tres caminos paso a paso y uno en preparación",
     body: "Estudiar tiene una sección nueva, Rutas: tres caminos ordenados — Emprendedor digital desde cero, Inversor en cripto y Creador de contenido con IA — con pasos que enlazan manuales, clases, juego y herramientas reales de la plataforma, cada uno con su proyecto final y tu progreso guardado en el navegador. Si no sabes por dónde empezar, un ayudante de tres preguntas te recomienda una ruta. Una cuarta ruta, Agentes de IA con MCP, está en preparación y se muestra sin fecha. Solo contenido educativo, sin tocar planes, trading real ni pagos. Trading real sigue apagado y las etiquetas de simulación intactas.",

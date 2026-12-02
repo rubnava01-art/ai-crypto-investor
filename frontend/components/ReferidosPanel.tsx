@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   api, ApiError,
   type CrmContact, type MeResponse, type Referral, type ReferralCampaign,
@@ -95,6 +95,16 @@ export function ReferidosPanel() {
   // H1 (2026-11-17): cliente vinculado → 403 (S1): estado amable en vez
   // del banner rojo, sin reintento.
   const campaignsForbidden = isAdminOnlyForbidden(campaignsError, isAdmin);
+  // Filtro por estado de campaña (2026-12-02): la lista se podía
+  // filtrar por estado solo en los referidos de una campaña, no en las
+  // campañas mismas; mismo patrón que Facturas/Riesgos (useMemo +
+  // badge "visibles / total" + vacío filtrado diferenciado).
+  const [campaignStatusFilter, setCampaignStatusFilter] = useState<ReferralCampaignStatus | "">("");
+  const visibleCampaigns = useMemo(
+    () => (campaigns ?? []).filter((c) => !campaignStatusFilter || c.status === campaignStatusFilter),
+    [campaigns, campaignStatusFilter],
+  );
+  const filteringCampaigns = campaignStatusFilter !== "";
   const [referralsError, setReferralsError] = useState<unknown>(null);
   const referralsForbidden = isAdminOnlyForbidden(referralsError, isAdmin);
   const isCancelled = useCancelled();
@@ -277,7 +287,18 @@ export function ReferidosPanel() {
       {msg && <div className="rounded-lg bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">{msg}</div>}
       {error && <div role="alert" className="rounded-lg bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</div>}
 
-      <Panel title={t.referidos.panelCampaigns}>
+      <Panel
+        title={t.referidos.panelCampaigns}
+        badge={
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-400">
+            {campaigns === null
+              ? t.referidos.loadingCampaigns
+              : filteringCampaigns
+                ? t.referidos.campaignsCountFiltered.replace("{v}", String(visibleCampaigns.length)).replace("{n}", String(campaigns.length))
+                : t.referidos.campaignsCount.replace("{n}", String(campaigns.length))}
+          </span>
+        }
+      >
         {isAdmin && !showCampaignForm && (
           <button
             onClick={() => { setShowCampaignForm(true); setEditingCampaignId(null); setCampaignForm(emptyCampaignForm); }}
@@ -340,8 +361,22 @@ export function ReferidosPanel() {
         {campaigns !== null && campaigns.length === 0 && (
           <p className="text-sm text-zinc-400">{t.referidos.emptyCampaigns}</p>
         )}
+        {campaigns !== null && campaigns.length > 0 && (
+          <label className="mb-4 flex items-center gap-2 text-sm text-zinc-400">
+            {t.referidos.statusLabel}
+            <select className={inputCls} style={{ width: "auto" }} value={campaignStatusFilter} onChange={(e) => setCampaignStatusFilter(e.target.value as ReferralCampaignStatus | "")} aria-label={t.referidos.campaignFilterAria}>
+              <option value="">{t.referidos.allFilter}</option>
+              {campaignStatuses.map((s) => (
+                <option key={s.value} value={s.value}>{s.label}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        {campaigns !== null && campaigns.length > 0 && visibleCampaigns.length === 0 && (
+          <p className="text-sm text-zinc-400">{t.referidos.emptyCampaignsFiltered}</p>
+        )}
         <ul className="space-y-3">
-          {campaigns?.map((c) => (
+          {visibleCampaigns.map((c) => (
             <li key={c.id} className={`rounded-lg border p-4 sm:p-5 ${selectedId === c.id ? "border-emerald-600 bg-zinc-900" : "border-zinc-800 hover:border-zinc-700"}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>

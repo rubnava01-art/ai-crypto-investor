@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   api, ApiError, isGuest,
   type AcademyCourse, type AcademyEnrollment, type CrmContact, type MeResponse,
 } from "../lib/api";
 import { Panel } from "./Panel";
-import { useConfirm } from "./ui";
+import { Field, useConfirm } from "./ui";
 import { useLanguage } from "../lib/i18n";
 import { isFreePrice } from "../lib/format";
 import { useCancelled } from "../lib/useLoad";
@@ -67,7 +67,7 @@ function StudentsSection({ course, isAdmin, contacts }: { course: AcademyCourse;
       setContactId("");
       await load();
     } catch (err) {
-      setError(t.academy.errRegister);
+      setError(err instanceof ApiError ? err.message : t.academy.errRegister);
     } finally {
       setBusy(false);
     }
@@ -79,7 +79,7 @@ function StudentsSection({ course, isAdmin, contacts }: { course: AcademyCourse;
       await api.updateEnrollment(enr.id, { delivered: !enr.delivered });
       await load();
     } catch (err) {
-      setError(t.academy.errUpdateDelivery);
+      setError(err instanceof ApiError ? err.message : t.academy.errUpdateDelivery);
     }
   };
 
@@ -90,7 +90,7 @@ function StudentsSection({ course, isAdmin, contacts }: { course: AcademyCourse;
       await api.deleteEnrollment(enr.id);
       await load();
     } catch (err) {
-      setError(t.academy.errRemove);
+      setError(err instanceof ApiError ? err.message : t.academy.errRemove);
     }
   };
 
@@ -187,7 +187,7 @@ function DownloadButtons({ course }: { course: AcademyCourse }) {
     try {
       await api.downloadCoursePdf(d.course_id, d.filename);
     } catch (err) {
-      setError(t.academy.errDownload);
+      setError(err instanceof ApiError ? err.message : t.academy.errDownload);
     } finally {
       setBusyId(null);
     }
@@ -223,6 +223,21 @@ export function AcademyPanel() {
   const [courses, setCourses] = useState<AcademyCourse[] | null>(null);
   const [contacts, setContacts] = useState<CrmContact[]>([]);
   const [openId, setOpenId] = useState<number | null>(null);
+  // Búsqueda en el catálogo (2026-12-02): Clases y Videos ya tenían
+  // búsqueda; la Academia era el único catálogo de Estudiar sin ella.
+  // Solo presentación sobre la lista ya cargada (useMemo + badge
+  // "visibles / total" + vacío filtrado diferenciado).
+  const [search, setSearch] = useState("");
+  const visibleCourses = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return courses ?? [];
+    return (courses ?? []).filter(
+      (c) =>
+        c.title.toLowerCase().includes(q) ||
+        (c.description ?? "").toLowerCase().includes(q),
+    );
+  }, [courses, search]);
+  const searching = search.trim() !== "";
 
   useEffect(() => {
     // Invitado (Fase 1): nunca es admin y /me no tiene fila de usuario —
@@ -238,7 +253,7 @@ export function AcademyPanel() {
         title={t.academy.panelTitle}
         badge={
           <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-400">
-            {courses === null ? t.academy.badgeLoading : `${courses.length} ${t.academy.productsWord}`}
+            {courses === null ? t.academy.badgeLoading : searching ? `${visibleCourses.length} / ${courses.length} ${t.academy.productsWord}` : `${courses.length} ${t.academy.productsWord}`}
           </span>
         }
       >
@@ -246,6 +261,11 @@ export function AcademyPanel() {
           {t.academy.intro}
           {!isAdmin && t.academy.readonly}
         </p>
+        <div className="mt-3">
+          <Field label={t.academy.searchAria}>
+            <input className={inputCls} placeholder={t.academy.searchPlaceholder} value={search} onChange={(e) => setSearch(e.target.value)} aria-label={t.academy.searchAria} autoComplete="off" />
+          </Field>
+        </div>
       </Panel>
 
       {courses === null ? (
@@ -256,8 +276,12 @@ export function AcademyPanel() {
         <Panel title={t.academy.emptyTitle}>
           <p className="py-2 text-sm text-zinc-400">{t.academy.emptyText}</p>
         </Panel>
+      ) : visibleCourses.length === 0 ? (
+        <Panel title={t.academy.emptyTitle}>
+          <p className="py-2 text-sm text-zinc-400">{t.academy.emptyFiltered}</p>
+        </Panel>
       ) : (
-        courses.map((c) => {
+        visibleCourses.map((c) => {
           // F4 (2026-11-23, B3): solo http/https llega a href; un esquema
           // no admitido (p. ej. javascript:) guardado por otra vía no se
           // enlaza. El `rel` ya llevaba noopener noreferrer.
