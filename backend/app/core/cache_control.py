@@ -49,8 +49,10 @@ invoices list carries client names/contact details, so `private`
   same trade-off: shared admin-managed list, only the admin writes,
   every in-app mutation invalidates the client memo in
   lib/api/desarrollo.ts). The per-project tasks list
-  (/api/desarrollo/projects/{id}/tasks) is memoized client-side only:
-  the middleware matches exact paths, so it gets no header.
+  (/api/desarrollo/projects/{id}/tasks) is also cached since 2026-12-01
+  via the prefix rule below: same rows for every reader, only the admin
+  writes, and every task mutation invalidates the same client memo
+  prefix, so the list after saving never shows stale rows.
 - /api/business/marketing/bi/resumen, /ventas, /clientes, /costos —
   BI aggregates (2026-11-30; same trade-off: require_admin, same rows
   for every admin reader; every in-app cost mutation invalidates the
@@ -118,6 +120,7 @@ _CACHEABLE_GET_PATHS = frozenset(
 # Exact-path matching above cannot express them.
 _CACHEABLE_GET_PREFIXES = (
     ("/api/referrals/campaigns/", "/referrals"),
+    ("/api/desarrollo/projects/", "/tasks"),
 )
 
 

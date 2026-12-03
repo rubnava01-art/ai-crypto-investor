@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, ApiError, type MeResponse } from "../lib/api";
 import { empresaApi, type Empleado, type EmpleadoEstado } from "../lib/api/empresa";
 import { Panel } from "./Panel";
@@ -57,12 +57,16 @@ export function TalentoPanel() {
     load();
   }, [load, isCancelled]);
 
-  const visible = (rows ?? []).filter((r) => {
+  // Filtro memorizado (2026-12-01): mismo patrón que Riesgos
+  // (2026-11-24) y Planillas — antes se recalculaba en cada render;
+  // con la lista en memo ya no se re-pide, y el filtrado no se rehace
+  // si no cambian filas o filtros.
+  const visible = useMemo(() => (rows ?? []).filter((r) => {
     if (estadoFilter !== "todos" && r.estado !== estadoFilter) return false;
     const q = query.trim().toLowerCase();
     if (!q) return true;
     return [r.nombre, r.puesto, r.contacto].join(" ").toLowerCase().includes(q);
-  });
+  }), [rows, query, estadoFilter]);
   // Conteo filtrado (2026-11-21): con búsqueda o filtro activo el badge
   // muestra "visibles / total", mismo patrón que Facturas; sin filtro,
   // solo el total como antes.

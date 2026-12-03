@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   api, ApiError,
@@ -155,12 +155,19 @@ export function CrmPanel({
 
   // Filtro por etiqueta (2026-11-20): en cliente sobre la página cargada
   // (la búsqueda y el estado ya filtran en el servidor); las etiquetas
-  // disponibles salen de los contactos cargados.
-  const allTags = Array.from(
-    new Set((contacts ?? []).flatMap((c) => c.tags)),
-  ).sort((a, b) => a.localeCompare(b));
-  const visible = (contacts ?? []).filter(
-    (c) => !tagFilter || c.tags.includes(tagFilter),
+  // disponibles salen de los contactos cargados. Memorizado
+  // (2026-12-03): el filtro y la lista de etiquetas se recalculaban
+  // en cada render; mismo patrón que Talento/Riesgos/Planillas.
+  const allTags = useMemo(
+    () =>
+      Array.from(new Set((contacts ?? []).flatMap((c) => c.tags))).sort((a, b) =>
+        a.localeCompare(b),
+      ),
+    [contacts],
+  );
+  const visible = useMemo(
+    () => (contacts ?? []).filter((c) => !tagFilter || c.tags.includes(tagFilter)),
+    [contacts, tagFilter],
   );
   // Conteo filtrado (2026-11-23): con el filtro por etiqueta activo el
   // badge muestra "visibles / total", mismo patrón que Talento humano y

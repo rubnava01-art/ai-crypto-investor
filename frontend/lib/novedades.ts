@@ -26,6 +26,16 @@ export type NovedadSistema = {
 
 export const novedadesSistema: NovedadSistema[] = [
   {
+    date: "2026-12-03",
+    title: "Mejoras diarias del 3 de diciembre: Referidos y CRM más rápidos y búsqueda en Facturas guardadas",
+    body: "Publicado el 3 de diciembre: tres mejoras del día — en velocidad, la lista de referidos de cada campaña ahora se guarda en caché 60 segundos y carga más rápido al navegar, con invalidación inmediata al registrar un referido o cambiar su estado; en CRM, el filtro por etiqueta y la lista de etiquetas ya no se recalculan en cada render; y en Facturas, las facturas guardadas ya se pueden buscar por cliente o número, con contador de visibles sobre total y mensaje propio cuando la búsqueda no coincide. Solo velocidad e interfaz, sin tocar permisos. Trading real sigue apagado y las etiquetas de simulación intactas.",
+  },
+  {
+    date: "2026-12-01",
+    title: "Mejoras diarias del 1 de diciembre: tareas de Desarrollo más rápidas y filtro de Talento memorizado",
+    body: "Publicado el 1 de diciembre: dos mejoras del día — en velocidad, la lista de tareas de cada proyecto de Desarrollo de marca ahora lleva caché de 60 segundos y carga más rápido al navegar, con invalidación inmediata al crear, editar o borrar una tarea; y en Talento humano, el filtro de empleados ya no se recalcula en cada render. Solo velocidad, sin tocar permisos. Trading real sigue apagado y las etiquetas de simulación intactas.",
+  },
+  {
     date: "2026-12-02",
     title: "Login rediseñado y arranque más rápido: la plataforma abre antes y se ve más profesional",
     body: "Publicado el 2 de diciembre: el inicio de sesión tiene un diseño nuevo — fondo oscuro con acento esmeralda, una sola entrada rápida y el formulario visible desde el primer momento, sin la espera de antes; además, entrar ya no exige 12 caracteres, solo el registro. La plataforma también arranca antes: la página muestra contenido desde el inicio aunque el servidor esté dormido, reintenta sin recargar todo y el chequeo de salud del servidor es más ligero; en el panel principal, las tarjetas muestran esqueletos con la forma real del contenido mientras cargan, en vez de confundir carga con vacío. Solo presentación y velocidad, sin tocar permisos. Trading real sigue apagado y las etiquetas de simulación intactas.",

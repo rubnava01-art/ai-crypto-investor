@@ -231,6 +231,27 @@ def test_register_with_invalid_plan_is_422(client, admin_headers):
 # ------------------------------------------------------------------ M4 --
 def test_cache_control_on_static_gets(client, admin_headers):
     """Solo los GET casi estáticos llevan private, max-age=60."""
+    # Tareas de Desarrollo (2026-12-01): la ruta lleva id variable, así
+    # que se crea un proyecto para comprobar el prefijo.
+    created = client.post(
+        "/api/desarrollo/projects",
+        json={"title": "Cache-Control tareas"},
+        headers=admin_headers,
+    )
+    assert created.status_code == 201, created.text
+    tasks_path = f"/api/desarrollo/projects/{created.json()['id']}/tasks"
+    # Referidos por campaña (2026-12-03): la ruta también lleva id
+    # variable; se crea una campaña para comprobar el prefijo. No hay
+    # DELETE de campañas: la fila queda en la BD temporal de tests,
+    # que se descarta al terminar la suite (mismo patrón que
+    # test_referrals.py).
+    campaign = client.post(
+        "/api/referrals/campaigns",
+        json={"name": "Cache-Control referidos", "reward_type": "fixed", "reward_value": "0"},
+        headers=admin_headers,
+    )
+    assert campaign.status_code == 201, campaign.text
+    referrals_path = f"/api/referrals/campaigns/{campaign.json()['id']}/referrals"
     # BI resumen/ventas exigen rango from/to (422 sin ellos).
     for path in (
         "/api/academy/courses",
@@ -247,15 +268,23 @@ def test_cache_control_on_static_gets(client, admin_headers):
         "/api/planillas",
         "/api/inventario/items",
         "/api/desarrollo/projects",
+        tasks_path,
         "/api/business/marketing/bi/resumen?from=2026-01-01&to=2026-11-30",
         "/api/business/marketing/bi/ventas?from=2026-01-01&to=2026-11-30",
         "/api/business/marketing/bi/clientes",
         "/api/business/marketing/bi/costos",
         "/api/referrals/campaigns",
+        referrals_path,
     ):
         r = client.get(path, headers=admin_headers)
         assert r.status_code == 200, (path, r.text)
         assert r.headers.get("cache-control") == "private, max-age=60", path
+    # Limpieza: el proyecto de prueba no queda como dato real.
+    deleted = client.delete(
+        f"/api/desarrollo/projects/{created.json()['id']}",
+        headers=admin_headers,
+    )
+    assert deleted.status_code == 204, deleted.text
 
 
 def test_no_cache_control_on_dashboard_me_users_and_prices(

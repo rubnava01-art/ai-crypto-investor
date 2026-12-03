@@ -57,6 +57,14 @@
 // cambiar su estado también lo invalida porque cambian los conteos.
 // El backend SÍ las marca Cache-Control private max-age=60
 // (cache_control.py), como las demás listas compartidas.
+// Excepción desde 2026-12-03: los referidos de una campaña en
+// lib/api/referidos.ts — misma lista para todos los lectores no
+// vinculados, solo el admin registra o cambia estados; ambas
+// mutaciones invalidan el mismo prefijo /api/referrals/campaigns, que
+// cubre también estas claves (la ruta de cambio de estado no lleva el
+// id de campaña, así que no se invalida más fino). El backend SÍ los
+// marca Cache-Control private max-age=60 (cache_control.py, regla de
+// prefijo como las tareas de Desarrollo).
 // Talento y
 // Planillas devuelven [] para prueba y la lista completa para admin,
 // pero el memo vive en el navegador de una sola sesión y se vacía al

@@ -35,9 +35,24 @@ export const referidosApi = {
       catalogMemo.invalidate("/api/referrals/campaigns");
       return res;
     }),
-  listReferrals: (campaignId: number, status?: string, opts?: { signal?: AbortSignal }) => {
+  // Referidos por campaña (2026-12-03): misma lista para todos los
+  // lectores no vinculados, solo el admin registra o cambia estados, y
+  // el backend ya la marca Cache-Control private max-age=60
+  // (cache_control.py, regla de prefijo como las tareas de
+  // Desarrollo); memo 60 s en cliente como las campañas, con la ruta
+  // completa (con filtro de estado) como clave. Registrar un referido
+  // o cambiar su estado invalida el prefijo
+  // /api/referrals/campaigns, que cubre también estas claves (la ruta
+  // de cambio de estado no lleva el id de campaña, así que no se
+  // puede invalidar más fino — era el punto que el 2026-12-02 dejó
+  // pendiente). La señal del llamador NO se pasa al fetch memoizado,
+  // mismo patrón que las campañas.
+  listReferrals: (campaignId: number, status?: string) => {
     const qs = status ? `?status=${encodeURIComponent(status)}` : "";
-    return request<Referral[]>(`/api/referrals/campaigns/${campaignId}/referrals${qs}`, { auth: true, retry: true, signal: opts?.signal });
+    const path = `/api/referrals/campaigns/${campaignId}/referrals${qs}`;
+    return catalogMemo.get<Referral[]>(path, () =>
+      request<Referral[]>(path, { auth: true, retry: true }),
+    );
   },
   registerReferral: (campaignId: number, body: ReferralInput) =>
     request<Referral>(`/api/referrals/campaigns/${campaignId}/referrals`, { method: "POST", auth: true, body }).then((res) => {

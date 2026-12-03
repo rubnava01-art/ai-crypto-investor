@@ -210,12 +210,32 @@ function InvoiceGenerator({ isAdmin }: { isAdmin: boolean }) {
   // de estado del CRM. Solo filtra en cliente: sin cambios de endpoints
   // ni de datos.
   const [statusFilter, setStatusFilter] = useState<InvoiceStatus | "">("");
+  // Búsqueda en guardadas (2026-12-03): por cliente o número de
+  // factura; la lista guardada solo se podía filtrar por estado y con
+  // muchas facturas no se encontraba una en concreto. Mismo patrón que
+  // la búsqueda de la Academia (2026-12-02): filtra en cliente dentro
+  // del useMemo de visibleSaved, sin cambios de endpoints ni de datos.
+  const [search, setSearch] = useState("");
   const visibleSaved = useMemo(
-    () => (saved === null ? null : statusFilter ? saved.filter((inv) => inv.status === statusFilter) : saved),
-    [saved, statusFilter],
+    () => {
+      if (saved === null) return null;
+      const q = search.trim().toLowerCase();
+      return saved.filter(
+        (inv) =>
+          (!statusFilter || inv.status === statusFilter) &&
+          (!q ||
+            inv.client_name.toLowerCase().includes(q) ||
+            inv.number.toLowerCase().includes(q)),
+      );
+    },
+    [saved, statusFilter, search],
   );
-  // Conteo filtrado (2026-11-28): con el filtro por estado activo el
-  // badge muestra "visibles / total", mismo patrón que Talento,
+  // Con filtro por estado o búsqueda activos el badge muestra
+  // "visibles / total", mismo patrón que Talento, Planillas, Clases y
+  // Control de usuarios; sin filtro, solo el total como antes.
+  const filteringSaved = statusFilter !== "" || search.trim() !== "";
+  // Conteo filtrado (2026-11-28, ampliado 2026-12-03 con la búsqueda):
+  // con el filtro por estado o la búsqueda activos el badge muestra "visibles / total", mismo patrón que Talento,
   // Planillas, Clases y Control de usuarios; sin filtro, solo el total
   // como antes. La lista de abajo ya renderiza visibleSaved.
 
@@ -331,7 +351,7 @@ function InvoiceGenerator({ isAdmin }: { isAdmin: boolean }) {
         title={tt.facturas.genTitle}
         badge={
           <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-400">
-            {saved === null ? (savedError ? "—" : tt.facturas.badgeLoading) : statusFilter && visibleSaved !== null ? tt.facturas.savedCountFiltered.replace("{v}", String(visibleSaved.length)).replace("{n}", String(saved.length)) : tt.facturas.savedCount.replace("{n}", String(saved.length))}
+            {saved === null ? (savedError ? "—" : tt.facturas.badgeLoading) : filteringSaved && visibleSaved !== null ? tt.facturas.savedCountFiltered.replace("{v}", String(visibleSaved.length)).replace("{n}", String(saved.length)) : tt.facturas.savedCount.replace("{n}", String(saved.length))}
           </span>
         }
       >
@@ -406,7 +426,18 @@ function InvoiceGenerator({ isAdmin }: { isAdmin: boolean }) {
             {tt.facturas.savedHeading} ({visibleSaved === null ? "…" : visibleSaved.length})
           </p>
           {saved !== null && saved.length > 0 && (
-            <div className="mt-3">
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <Field label={tt.facturas.searchAria}>
+                <input
+                  className={inputCls}
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={tt.facturas.searchPlaceholder}
+                  aria-label={tt.facturas.searchAria}
+                  autoComplete="off"
+                />
+              </Field>
               <Field label={tt.facturas.filterAria}>
                 <select
                   className={inputCls}
@@ -431,7 +462,7 @@ function InvoiceGenerator({ isAdmin }: { isAdmin: boolean }) {
             <ListSkeleton ariaLabel={tt.misc.loadingAria} />
           ) : visibleSaved === null ? null : visibleSaved.length === 0 ? (
             <EmptyState
-              text={saved !== null && saved.length > 0 ? tt.facturas.emptyFiltered : tt.facturas.emptyInvoices}
+              text={search.trim() !== "" ? tt.facturas.emptyFilteredSearch : saved !== null && saved.length > 0 ? tt.facturas.emptyFiltered : tt.facturas.emptyInvoices}
               actionLabel={isAdmin ? tt.facturas.createFirstInvoice : undefined}
               onAction={
                 isAdmin
