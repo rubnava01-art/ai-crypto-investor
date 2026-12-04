@@ -79,6 +79,18 @@ invoices list carries client names/contact details, so `private`
   client invalidates the "/api/referrals/campaigns" memo prefix on
   register/status change, see lib/api/referidos.ts). Parameterized,
   so it matches via _CACHEABLE_GET_PREFIXES, not the exact set.
+- /api/business/marketing/citas — appointments agenda (2026-12-04;
+  same trade-off: require_admin, same rows for every admin reader,
+  only the admin writes via PATCH/DELETE and the shared POST, every
+  in-app mutation invalidates the client memo in lib/api/marketing.ts.
+  Query strings (status/from/to/contact_id) are part of the cache
+  key, so each view has its own entry; the middleware matches
+  request.url.path. The portal agenda (/portal/citas) is NOT cached:
+  it is per linked client.)
+- /api/privacidad/items — compliance checklist (2026-12-04; same
+  trade-off: same rows for every authenticated reader — the GET does
+  not filter per user — only the admin writes, every in-app mutation
+  invalidates the client memo in lib/api/privacidad.ts.)
 
 Deliberately NOT cached: /api/dashboard (per-user aggregate),
 /api/market/prices and /api/market/ticker (live data with their own
@@ -112,6 +124,8 @@ _CACHEABLE_GET_PATHS = frozenset(
         "/api/business/marketing/bi/costos",
         "/api/referrals/campaigns",
         "/api/dashboard/hoy",
+        "/api/business/marketing/citas",
+        "/api/privacidad/items",
     }
 )
 

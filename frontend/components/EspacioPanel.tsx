@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, type EmotionEntry, type MeResponse, type Revelation } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
@@ -199,6 +199,26 @@ function RevelationsPanel({ isAdmin }: { isAdmin: boolean }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Búsqueda en revelaciones (2026-12-04): por título o texto; el
+  // diario solo se podía recorrer entero y con muchas notas no se
+  // encontraba una en concreto. Mismo patrón que la búsqueda de
+  // Facturas (2026-12-03): filtra en cliente dentro de un useMemo,
+  // sin cambios de endpoints ni de datos.
+  const [search, setSearch] = useState("");
+  const visible = useMemo(() => {
+    if (rows === null) return null;
+    const q = search.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter(
+      (r) =>
+        r.title.toLowerCase().includes(q) ||
+        (r.text ?? "").toLowerCase().includes(q),
+    );
+  }, [rows, search]);
+  // Con búsqueda activa el badge muestra "visibles / total", mismo
+  // patrón que Talento, Planillas, Clases, Facturas y Control de
+  // usuarios; sin búsqueda, solo el total como antes.
+  const filtering = search.trim() !== "";
 
   const load = useCallback(async () => {
     try {
@@ -250,7 +270,11 @@ function RevelationsPanel({ isAdmin }: { isAdmin: boolean }) {
       title={t.espacio.revelationsTitle}
       badge={
         <span className="rounded-full bg-teal-500/15 px-2.5 py-1 text-xs font-semibold text-teal-300">
-          {rows === null ? t.espacio.loading : t.espacio.notesCount.replace("{nombre}", String(rows.length))}
+          {rows === null
+            ? t.espacio.loading
+            : filtering
+              ? t.espacio.notesCountFiltered.replace("{v}", String(visible?.length ?? 0)).replace("{n}", String(rows.length))
+              : t.espacio.notesCount.replace("{nombre}", String(rows.length))}
         </span>
       }
     >
@@ -276,13 +300,28 @@ function RevelationsPanel({ isAdmin }: { isAdmin: boolean }) {
       )}
 
       <div className="mt-4 border-t border-zinc-800 pt-3">
-        {rows === null ? (
+        {rows !== null && rows.length > 0 && (
+          <div className="mb-3">
+            <Field label={t.espacio.searchAria}>
+              <input
+                className={inputCls}
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t.espacio.searchPlaceholder}
+                aria-label={t.espacio.searchAria}
+                autoComplete="off"
+              />
+            </Field>
+          </div>
+        )}
+        {visible === null ? (
           <p className="py-2 text-sm text-zinc-400">{t.espacio.loadingRevelations}</p>
-        ) : rows.length === 0 ? (
-          <p className="py-2 text-sm text-zinc-400">{t.espacio.emptyRevelations}</p>
+        ) : visible.length === 0 ? (
+          <p className="py-2 text-sm text-zinc-400">{filtering ? t.espacio.emptyFilteredSearch : t.espacio.emptyRevelations}</p>
         ) : (
           <ul className="divide-y divide-zinc-800/70">
-            {rows.map((r) => (
+            {visible.map((r) => (
               <li key={r.id} className="py-3">
                 <div className="flex flex-wrap items-baseline gap-2">
                   <span className="text-sm font-semibold text-zinc-100">{r.title}</span>

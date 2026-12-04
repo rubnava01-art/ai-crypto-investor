@@ -65,6 +65,18 @@
 // id de campaña, así que no se invalida más fino). El backend SÍ los
 // marca Cache-Control private max-age=60 (cache_control.py, regla de
 // prefijo como las tareas de Desarrollo).
+// Excepción desde 2026-12-04: la agenda de citas en
+// lib/api/marketing.ts — GET exige require_admin, misma lista para
+// todos los lectores admin, solo el admin escribe (el POST lo comparte
+// con la reserva del cliente vinculado); cada mutación invalida el
+// prefijo /api/business/marketing/citas. La agenda del portal
+// (/portal/citas) NO se memoiza: es por cliente vinculado. El backend
+// SÍ la marca Cache-Control private max-age=60 (cache_control.py).
+// Excepción desde 2026-12-04: los ítems de Privacidad y cumplimiento
+// en lib/api/privacidad.ts — mismas filas para todos los lectores
+// autenticados (el GET no filtra por usuario), solo el admin escribe;
+// cada mutación invalida el prefijo /api/privacidad/items. El backend
+// SÍ los marca Cache-Control private max-age=60 (cache_control.py).
 // Talento y
 // Planillas devuelven [] para prueba y la lista completa para admin,
 // pero el memo vive en el navegador de una sola sesión y se vacía al
