@@ -30,8 +30,8 @@ def test_b1_health_misma_forma_y_cabeza_cacheada(client):
     assert body1["status"] == "ok"
     assert body1["mode"] == "demo"
     assert body1["database"] in ("ok", "error")
-    # Nueva cabeza tras la migración B6 de esta misma corrida.
-    assert body1["alembic_head"] == "t20261203a01"
+    # Nueva cabeza tras la migración N2 (login_lockouts) de Nukitch.
+    assert body1["alembic_head"] == "d3c41203a01"
     assert body1["migraciones"] == "desconocido"
     r2 = client.get("/api/health")
     assert r2.json()["alembic_head"] == body1["alembic_head"]
@@ -40,7 +40,7 @@ def test_b1_health_misma_forma_y_cabeza_cacheada(client):
 def test_b1_cabeza_calculada_una_vez_al_arrancar():
     from app.api import system
 
-    assert system.ALEMBIC_HEAD == "t20261203a01"
+    assert system.ALEMBIC_HEAD == "d3c41203a01"
 
 
 # ------------------------------------------------------------------ B3 --
@@ -129,7 +129,7 @@ def test_b6_migracion_una_cabeza_e_indices_hoy(tmp_path):
     cfg = Config()
     cfg.set_main_option("script_location", os.path.join(backend_dir, "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["t20261203a01"]
+    assert script.get_heads() == ["d3c41203a01"]
 
     db_file = tmp_path / "b6.db"
     _run_alembic(db_file, "head")

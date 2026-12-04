@@ -1,6 +1,7 @@
 """Application configuration. All secrets come from environment variables only."""
 import os
 
+import bcrypt
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -138,4 +139,42 @@ def assert_production_secrets(s: "Settings | None" = None) -> None:
             "Refusing to start in production without real secrets: set "
             "JWT_SECRET_KEY (long, random) and ADMIN_PASSWORD_HASH (bcrypt) "
             "in the API service environment."
+        )
+
+
+def assert_production_admin_not_default(
+    password_hash: str | None, s: "Settings | None" = None
+) -> None:
+    """Fail closed en producción: negarse a arrancar si la contraseña
+    ALMACENADA del admin sigue siendo la de fábrica ("admin").
+
+    Protocolo Nukitch 2026-12-03 (cierra el hueco A3-4 de la auditoría
+    2026-12-02): assert_production_secrets() solo mira variables de
+    entorno, no el hash guardado. Una BD sembrada en dev (admin/admin)
+    y luego promovida a producción pasaba el arranque. Esta
+    comprobación mira el hash real de la fila del admin.
+
+    Solo se activa cuando environment == "production" o RENDER ==
+    "true". En local y en tests no hace nada. `password_hash` es el
+    hash bcrypt guardado (o None si no hay fila admin: nada que
+    comprobar aquí; el seed de producción crea el admin desde
+    ADMIN_PASSWORD_HASH, ya exigido por assert_production_secrets).
+    Un hash con formato inválido no es el de fábrica: no se bloquea
+    por eso (el login ya lo rechazaría). No cambia ninguna contraseña
+    ni toca las credenciales demo.
+    """
+    st = s or settings
+    if st.environment != "production" and os.environ.get("RENDER") != "true":
+        return
+    if not password_hash:
+        return
+    try:
+        is_default = bcrypt.checkpw(b"admin", password_hash.encode("utf-8"))
+    except (ValueError, TypeError):
+        return
+    if is_default:
+        raise RuntimeError(
+            "Refusing to start in production: the stored admin account "
+            "still uses the default password. Change the admin password "
+            "and restart."
         )

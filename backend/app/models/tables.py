@@ -7,6 +7,7 @@ from sqlalchemy import (
     Boolean,
     Date,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -101,6 +102,28 @@ class User(Base):
     last_login_at: Mapped[dt.datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+
+
+class LoginLockoutRow(Base):
+    """Estado persistente del bloqueo de login por cuenta (Nukitch
+    2026-12-03, N2).
+
+    El bloqueo en memoria se vaciaba en cada reinicio del tier
+    gratuito (cold start), así que un atacante tenía 10 intentos
+    nuevos por arranque. Esta tabla lo sobrevive: `failures_json` es
+    la lista de instantes (epoch, segundos) de los fallos dentro de
+    la ventana y `locked_until` el instante (epoch) hasta el que la
+    cuenta está bloqueada, o NULL si no lo está. La fila se borra al
+    acertar la contraseña (record_success) y no guarda contraseñas
+    ni hashes. Llega por migración Alembic, nunca solo con
+    create_all, en BD existentes.
+    """
+
+    __tablename__ = "login_lockouts"
+
+    username: Mapped[str] = mapped_column(String(64), primary_key=True)
+    failures_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    locked_until: Mapped[float | None] = mapped_column(Float, nullable=True)
 
 
 class EmailVerification(Base):

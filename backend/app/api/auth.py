@@ -225,7 +225,7 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
         )
     # Per-account lockout (M3): checked before verifying, so a locked
     # account cannot be brute-forced even with the right password.
-    if login_lockout.locked(payload.username):
+    if login_lockout.locked(payload.username, db):
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Demasiados intentos fallidos. Espera unos minutos.",
@@ -240,7 +240,7 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
         else verify_password(payload.password, _dummy_password_hash())
     )
     if user is None or not password_ok:
-        login_lockout.record_failure(payload.username)
+        login_lockout.record_failure(payload.username, db)
         audit(
             db, user, "auth.login_failed", "auth",
             details={"username": payload.username},
@@ -305,7 +305,7 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
                 detail="Se requiere el código de verificación en dos pasos.",
             )
         if not verify_second_factor(db, user, payload.totp_code):
-            login_lockout.record_failure(payload.username)
+            login_lockout.record_failure(payload.username, db)
             audit(
                 db, user, "auth.login_failed", "auth",
                 details={"username": payload.username, "reason": "2fa_failed"},
@@ -314,7 +314,7 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Código de verificación incorrecto.",
             )
-    login_lockout.record_success(payload.username)
+    login_lockout.record_success(payload.username, db)
     # Fase 8 mejoras-v1, tarea 4: estampa el último acceso (base de
     # la reactivación por inactividad). Lo persiste el commit de
     # audit() justo debajo.

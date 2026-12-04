@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 
 from app.config import (
+    assert_production_admin_not_default,
     assert_production_secrets,
     build_git_sha,
     settings,
@@ -153,6 +154,24 @@ def seed_demo_data() -> None:
 async def lifespan(app: FastAPI):
     # Fail closed en producción antes de sembrar nada (corrida 3 agentes).
     assert_production_secrets()
+    # Nukitch 2026-12-03 (A3-4): la contraseña ALMACENADA del admin
+    # tampoco puede ser la de fábrica en producción. Se comprueba
+    # ANTES del seed (BD ya sembrada en dev y promovida) y se repite
+    # DESPUÉS del seed (BD vacía sembrada desde ADMIN_PASSWORD_HASH:
+    # si ese hash fuese el de "admin", el primer chequeo no lo vería).
+    # En dev/tests es no-op.
+    _guard_db = SessionLocal()
+    try:
+        _admin = (
+            _guard_db.query(User)
+            .filter(User.username == settings.admin_username)
+            .first()
+        )
+        assert_production_admin_not_default(
+            _admin.password_hash if _admin is not None else None
+        )
+    finally:
+        _guard_db.close()
     # Entrada de prueba rápida (2026-11-24): el warm-up se lanza LO
     # PRIMERO del lifespan, antes del seed (no toca la BD): cada
     # milisegundo que el fetch a Kraken corre durante el arranque es
@@ -167,6 +186,21 @@ async def lifespan(app: FastAPI):
     # arranque (antes no había ninguna marca temporal de este tramo).
     _lifespan_t0 = time.monotonic()
     seed_demo_data()
+    # Nukitch 2026-12-03 (A3-4, segunda pasada): ver comentario junto
+    # a assert_production_secrets() arriba — cubre la BD vacía que el
+    # seed acaba de poblar desde ADMIN_PASSWORD_HASH.
+    _guard_db = SessionLocal()
+    try:
+        _admin = (
+            _guard_db.query(User)
+            .filter(User.username == settings.admin_username)
+            .first()
+        )
+        assert_production_admin_not_default(
+            _admin.password_hash if _admin is not None else None
+        )
+    finally:
+        _guard_db.close()
     # Fase 2/3: restore persisted runtime state + reconcile crash
     # leftovers BEFORE the scanner loop starts, so the loop never runs
     # on reset (in-memory) state. Never breaks boot: a failure here is

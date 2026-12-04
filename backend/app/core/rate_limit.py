@@ -16,10 +16,13 @@ proxy header would require an allow-list of Render's egress IPs in
 front of the app (uvicorn --proxy-headers with trusted hosts), which
 is a deployment change, not a code guess.
 """
+import json
 import time
 from collections import defaultdict, deque
 
 from fastapi import HTTPException, status
+
+from app.models.tables import LoginLockoutRow
 
 
 def too_many_requests(detail: str, retry_after_s: int = 60) -> HTTPException:
@@ -123,6 +126,20 @@ class LoginLockout:
     counter. Threshold 10 (not 3-5): with 4-char minimum passwords the
     IP limiter (10/min) already throttles distributed guessing, and a
     lower threshold would lock the owner out on ordinary typos.
+
+    Nukitch 2026-12-03 (N2): el estado vive TAMBIÉN en la tabla
+    `login_lockouts` cuando el llamador pasa una sesión `db` (el
+    login la pasa). La memoria sola se evaporaba en cada reinicio
+    del tier gratuito; la BD sobrevive al cold start. La memoria
+    sigue siendo la vía rápida y el respaldo: si la tabla no existe
+    (migración pendiente) o la BD falla, el bloqueo en memoria sigue
+    vigente y nada rompe. Las marcas de la BD usan tiempo de pared
+    (epoch) porque el reloj monotónico se reinicia con el proceso;
+    la memoria sigue usando monotónico. `locked` es verdadero si
+    CUALQUIERA de las dos vías dice bloqueado. `clear()` sin sesión
+    vacía además la tabla con su propia sesión (best-effort): los
+    tests llaman a clear() sin `db` y un bloqueo persistido no debe
+    sobrevivirle.
     """
 
     MAX_FAILURES = 10
@@ -133,11 +150,8 @@ class LoginLockout:
         self._failures: dict[str, list[float]] = defaultdict(list)
         self._locked_until: dict[str, float] = {}
 
-    def clear(self) -> None:
-        self._failures.clear()
-        self._locked_until.clear()
-
-    def locked(self, username: str) -> bool:
+    # ---------------------------------------------------------- memoria --
+    def _mem_locked(self, username: str) -> bool:
         until = self._locked_until.get(username)
         if until is None:
             return False
@@ -147,17 +161,103 @@ class LoginLockout:
             return False
         return True
 
-    def record_failure(self, username: str) -> None:
-        now = time.monotonic()
-        hits = [t for t in self._failures[username] if now - t <= self.WINDOW_SECONDS]
-        hits.append(now)
+    # --------------------------------------------------------------- BD --
+    @staticmethod
+    def _db_row(db, username: str):
+        """Fila de bloqueo o None. None TAMBIÉN si la tabla no existe
+        (migración pendiente) o la BD falla: el llamador cae a memoria."""
+        try:
+            return (
+                db.query(LoginLockoutRow)
+                .filter(LoginLockoutRow.username == username)
+                .first()
+            )
+        except Exception:  # noqa: BLE001 - respaldo a memoria
+            db.rollback()
+            return None
+
+    @staticmethod
+    def _db_failures(row: LoginLockoutRow) -> list:
+        try:
+            fails = json.loads(row.failures_json or "[]")
+            return [float(t) for t in fails] if isinstance(fails, list) else []
+        except (ValueError, TypeError):
+            return []
+
+    @staticmethod
+    def _db_delete_all(db) -> None:
+        db.query(LoginLockoutRow).delete()
+        db.commit()
+
+    # ---------------------------------------------------------- interfaz --
+    def clear(self, db=None) -> None:
+        self._failures.clear()
+        self._locked_until.clear()
+        if db is None:
+            try:
+                from app.database import SessionLocal
+
+                _db = SessionLocal()
+                try:
+                    self._db_delete_all(_db)
+                finally:
+                    _db.close()
+            except Exception:  # noqa: BLE001 - sin tabla/BD: nada que borrar
+                pass
+            return
+        try:
+            self._db_delete_all(db)
+        except Exception:  # noqa: BLE001 - respaldo: la memoria ya está vacía
+            db.rollback()
+
+    def locked(self, username: str, db=None) -> bool:
+        if self._mem_locked(username):
+            return True
+        if db is None:
+            return False
+        row = self._db_row(db, username)
+        if row is None or row.locked_until is None:
+            return False
+        return time.time() < row.locked_until
+
+    def record_failure(self, username: str, db=None) -> None:
+        now_m = time.monotonic()
+        hits = [t for t in self._failures[username] if now_m - t <= self.WINDOW_SECONDS]
+        hits.append(now_m)
         self._failures[username] = hits
         if len(hits) >= self.MAX_FAILURES:
-            self._locked_until[username] = now + self.LOCKOUT_SECONDS
+            self._locked_until[username] = now_m + self.LOCKOUT_SECONDS
+        if db is None:
+            return
+        try:
+            row = self._db_row(db, username)
+            now = time.time()
+            if row is None:
+                row = LoginLockoutRow(
+                    username=username, failures_json="[]", locked_until=None
+                )
+                db.add(row)
+            fails = [t for t in self._db_failures(row) if now - t <= self.WINDOW_SECONDS]
+            fails.append(now)
+            row.failures_json = json.dumps(fails)
+            if len(fails) >= self.MAX_FAILURES:
+                row.locked_until = now + self.LOCKOUT_SECONDS
+            db.commit()
+        except Exception:  # noqa: BLE001 - la memoria ya lo tiene
+            db.rollback()
 
-    def record_success(self, username: str) -> None:
+    def record_success(self, username: str, db=None) -> None:
         self._failures.pop(username, None)
         self._locked_until.pop(username, None)
+        if db is None:
+            return
+        try:
+            row = self._db_row(db, username)
+            if row is not None:
+                db.delete(row)
+                db.commit()
+        except Exception:  # noqa: BLE001 - la memoria ya está limpia
+            db.rollback()
 
 
 login_lockout = LoginLockout()
