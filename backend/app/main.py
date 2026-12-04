@@ -137,6 +137,13 @@ def seed_demo_data() -> None:
         from app.api.privacidad import seed_privacidad_items
 
         seed_privacidad_items(db)
+        # Tienda (2026-12-03): seed the REAL offers only (Hotmart ebooks
+        # + Pack + Academia + 3 servicios), idempotent by slug; the
+        # PayPal link of the Academia is excluded (403 to automated
+        # checks Dec 2-3) — Square only. See app/api/tienda.py.
+        from app.api.tienda import seed_store_products
+
+        seed_store_products(db)
         db.commit()
     finally:
         db.close()
@@ -316,7 +323,7 @@ async def _scanner_loop() -> None:
 
 def create_app() -> FastAPI:
     from app.ai import api as ai_api
-    from app.api import academy, acceso, analitica, auditoria, ajustador, analizador, asistente, auth, auditor, backtest, bi, business, chat, clases, contacto, contenido, correos, crear, crm, dashboard, desarrollo, espacio, exchange, facturas, inicio, inventario, market, marketing, misc, portfolio, portal, privacidad, profile, public_market, recomendaciones, referrals, signals, strategy, suscripciones, system, talento_riesgos_planillas, tendencias, two_factor, users, mis_datos
+    from app.api import academy, acceso, analitica, auditoria, ajustador, analizador, asistente, auth, auditor, backtest, bi, business, chat, clases, contacto, contenido, correos, crear, crm, dashboard, desarrollo, espacio, exchange, facturas, inicio, inventario, market, marketing, misc, portfolio, portal, privacidad, profile, public_market, recomendaciones, referrals, signals, strategy, suscripciones, system, talento_riesgos_planillas, tendencias, tienda, two_factor, users, mis_datos
 
     app = FastAPI(
         title=settings.app_name,
@@ -438,6 +445,7 @@ def create_app() -> FastAPI:
     app.include_router(mis_datos.router)
     app.include_router(inicio.router)
     app.include_router(inventario.router)
+    app.include_router(tienda.router)
     app.include_router(talento_riesgos_planillas.talento_router)
     app.include_router(talento_riesgos_planillas.riesgos_router)
     app.include_router(talento_riesgos_planillas.planillas_router)

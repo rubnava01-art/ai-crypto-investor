@@ -22,6 +22,7 @@ import {
   CONTACTO_NOMBRE_MAX,
   CONTACTO_SERVICIOS,
   isHoneypotFilled,
+  parseProductoParam,
   parseServicioParam,
   validateContactoForm,
   type ContactoFormErrorCode,
@@ -49,6 +50,11 @@ export function ContactoForm() {
   const [servicio, setServicio] = useState<ContactoServicio | "">("");
   const [mensaje, setMensaje] = useState("");
   const [website, setWebsite] = useState("");
+  // Tienda (2026-12-03): ?producto=<slug> pre-rellena el mensaje como
+  // SOLICITUD de pedido (nunca como compra: no hay checkout en la
+  // plataforma). La nota avisa de que el mensaje se rellenó y se puede
+  // editar antes de enviar.
+  const [productoPrefill, setProductoPrefill] = useState(false);
   const [errors, setErrors] = useState<ContactoFormErrors>({});
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -59,6 +65,29 @@ export function ContactoForm() {
   useEffect(() => {
     const pre = parseServicioParam(window.location.search);
     if (pre) setServicio(pre);
+    // Tienda: ?producto=<slug> (CTA «Comprar»). Sin ?servicio= válido,
+    // el pedido cae en «otro» (el contrato exige un servicio). El nombre
+    // se resuelve desde el API de Tienda y SOLO se pre-rellena si el
+    // producto resuelve; si da 404 (slug inexistente o borrador), no se
+    // pre-rellena nada con el slug crudo: el usuario escribe su mensaje.
+    const slug = parseProductoParam(window.location.search);
+    if (!slug) return;
+    if (!pre) setServicio("otro");
+    let cancelled = false;
+    api
+      .getProduct(slug)
+      .then((p) => {
+        if (cancelled) return;
+        setProductoPrefill(true);
+        setMensaje(c.formProductoOrder.replace("{nombre}", p.name).replace("{slug}", slug));
+      })
+      .catch(() => {
+        // 404: sin prefill (ni nombre ni nota); el mensaje queda vacío.
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const errText = (code: ContactoFormErrorCode): string =>
@@ -199,6 +228,9 @@ export function ContactoForm() {
           )}
         </Field>
         <Field label={c.formMessageLabel}>
+          {productoPrefill && (
+            <p className="mb-2 text-sm leading-relaxed text-emerald-300">{c.formProductoPrefillNote}</p>
+          )}
           <textarea
             id="contacto-mensaje"
             value={mensaje}

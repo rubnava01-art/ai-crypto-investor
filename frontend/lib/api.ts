@@ -39,6 +39,7 @@ import { biApi } from "./api/bi";
 import { accesoApi } from "./api/acceso";
 import { guestApi } from "./api/guest";
 import { hoyApi } from "./api/hoy";
+import { tiendaApi } from "./api/tienda";
 
 export const api = {
   ...systemApi,
@@ -73,4 +74,5 @@ export const api = {
   ...accesoApi,
   ...guestApi,
   ...hoyApi,
+  ...tiendaApi,
 };

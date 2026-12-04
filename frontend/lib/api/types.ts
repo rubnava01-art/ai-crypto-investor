@@ -1423,3 +1423,59 @@ export interface HoyResponse {
   citas: HoyCita[] | null;
   recordatorios: HoyRecordatorio[] | null;
 }
+
+// ---------- Tienda (2026-12-03) ----------
+// Contrato del backend (Agente 2, implementación en paralelo):
+// - GET /api/tienda/products?category=&q= (público, sin auth): solo
+//   activos. GET /api/tienda/products/{slug} (público): un activo.
+// - GET /api/tienda/admin/products (require_admin): incluye borradores.
+// - POST / PUT / DELETE /api/tienda/admin/products[/id] (require_admin).
+// price_cents null = sin precio (servicio / pedir cotización); stock
+// null = sin control de stock (digital / ilimitado). El catálogo viene
+// del API: aquí no hay productos inventados ni de ejemplo.
+export type TiendaProductType = "producto" | "servicio";
+export type TiendaProductStatus = "activo" | "borrador";
+export type TiendaServicio = "camisetas" | "publicitario" | "marketing";
+
+export interface TiendaProduct {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  type: TiendaProductType;
+  price_cents: number | null;
+  currency: "USD";
+  sku: string;
+  stock: number | null;
+  available: boolean;
+  category: string;
+  images: string[];
+  main_image: string | null;
+  status: TiendaProductStatus;
+  seo_title: string;
+  seo_description: string;
+  external_url: string | null;
+  servicio: TiendaServicio | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TiendaProductInput {
+  slug: string;
+  name: string;
+  description: string;
+  type: TiendaProductType;
+  price_cents: number | null;
+  currency: "USD";
+  sku: string;
+  stock: number | null;
+  available: boolean;
+  category: string;
+  images: string[];
+  main_image: string | null;
+  status: TiendaProductStatus;
+  seo_title: string;
+  seo_description: string;
+  external_url: string | null;
+  servicio: TiendaServicio | null;
+}

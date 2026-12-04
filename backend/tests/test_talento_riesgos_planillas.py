@@ -313,8 +313,10 @@ def test_migration_single_head_and_new_tables(tmp_path):
     # cabezas y es la única cabeza.
     # 2026-12-02 (corrida agentes, B6): la cabeza es la migración de
     # índices "Hoy" c20261202a01, que revisa a51b00000008.
-    assert head_rev.revision == "c20261202a01"
-    assert head_rev.down_revision == "a51b00000008"
+    # 2026-12-03 (Tienda): la cabeza es la migración de store_products
+    # t20261203a01, que revisa c20261202a01.
+    assert head_rev.revision == "t20261203a01"
+    assert head_rev.down_revision == "c20261202a01"
 
     # Fresh DB: upgrade head creates the three tables with model columns.
     db_file = tmp_path / "fresh.db"

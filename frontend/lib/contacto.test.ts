@@ -13,9 +13,11 @@ import { readFileSync } from "node:fs";
 import {
   CONTACTO_MENSAJE_MAX,
   CONTACTO_NOMBRE_MAX,
+  PRODUCTO_SLUG_MAX,
   SERVICIO_CONTACTO_HREF,
   SERVICIOS_BANDA,
   isHoneypotFilled,
+  parseProductoParam,
   parseServicioParam,
   validateContactoForm,
 } from "./contacto";
@@ -48,6 +50,44 @@ test("parseServicioParam: ausente, inválido o en mayúsculas → null (placehol
 
 test("parseServicioParam: ignora otros parámetros y usa el primero si se repite", () => {
   assert.equal(parseServicioParam("?foo=1&servicio=marketing&bar=2"), "marketing");
+});
+
+// --- parseProductoParam (?producto=, Tienda 2026-12-03) ---
+
+test("parseProductoParam: slug válido → slug; ausente o inválido → null", () => {
+  assert.equal(parseProductoParam("?producto=manual-de-ia"), "manual-de-ia");
+  assert.equal(parseProductoParam("?foo=1&producto=pack-creador&bar=2"), "pack-creador");
+  assert.equal(parseProductoParam(""), null);
+  assert.equal(parseProductoParam(null), null);
+  assert.equal(parseProductoParam(undefined), null);
+  assert.equal(parseProductoParam("?producto="), null);
+  assert.equal(parseProductoParam("?producto=Manual-De-IA"), null);
+  assert.equal(parseProductoParam("?producto=manual de ia"), null);
+  assert.equal(parseProductoParam("?producto=-manual"), null);
+  assert.equal(parseProductoParam("?producto=manual-"), null);
+  assert.equal(parseProductoParam("?producto=manual--ia"), null);
+  assert.equal(parseProductoParam("?producto=manual_ia"), null);
+  assert.equal(parseProductoParam(`?producto=${"a".repeat(PRODUCTO_SLUG_MAX + 1)}`), null);
+  assert.equal(PRODUCTO_SLUG_MAX, 200);
+});
+
+test("ContactoForm: ?producto= pre-rellena el mensaje como solicitud de pedido (nunca compra)", () => {
+  const src = readFileSync(new URL("../components/ContactoForm.tsx", import.meta.url), "utf8");
+  assert.ok(src.includes("parseProductoParam"), "el formulario debe leer ?producto=");
+  assert.ok(src.includes("formProductoOrder"), "el mensaje pre-rellenado sale de i18n (contacto.formProductoOrder)");
+  assert.ok(src.includes("formProductoPrefillNote"), "la nota de pre-rellenado debe mostrarse");
+  assert.ok(src.includes('setServicio("otro")'), "un pedido sin ?servicio= cae en servicio «otro»");
+  assert.ok(src.includes("getProduct"), "el nombre del producto se resuelve desde el API de Tienda");
+  // La plantilla i18n debe decir «solicitud de pedido» y negar la compra
+  // completada, en ambos idiomas.
+  for (const lang of ["es", "en"] as const) {
+    const dict = readFileSync(new URL(`./i18n/${lang}.ts`, import.meta.url), "utf8");
+    assert.ok(dict.includes("formProductoOrder"), `falta formProductoOrder en ${lang}.ts`);
+    assert.ok(dict.includes("formProductoPrefillNote"), `falta formProductoPrefillNote en ${lang}.ts`);
+  }
+  const es = readFileSync(new URL("./i18n/es.ts", import.meta.url), "utf8");
+  assert.ok(es.includes("solicitud de pedido"), "la plantilla ES debe decir «solicitud de pedido»");
+  assert.ok(es.includes("no una compra completada"), "la plantilla ES debe negar la compra completada");
 });
 
 // --- validateContactoForm (mismos límites del contrato backend) ---

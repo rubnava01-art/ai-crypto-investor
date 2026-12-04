@@ -2073,3 +2073,64 @@ class Suscripcion(Base):
     actualizado_en: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
     )
+
+
+class StoreProduct(Base):
+    """Producto de la Tienda (2026-12-03).
+
+    Storefront publishing, NOT internal stock control: do NOT reuse
+    InventoryItem for this. InventoryItem lacks category, type
+    (producto/servicio), images, status/draft, slug, SEO fields,
+    external URL and servicio link, and it is tied to stock movements
+    + the "Hoy" low-stock index; mixing storefront publishing with
+    internal stock control would pollute both.
+
+    `type`: producto|servicio. `status`: activo|borrador — the public
+    storefront only ever lists activo. `stock` is NULL for digital
+    products and services (no stock control); `price_cents` is NULL
+    for services (price on request / propuesta). `external_url` is
+    the buy link (Hotmart / Square) for digital products; services
+    link to /contacto via `servicio` (camisetas|publicitario|
+    marketing) instead. `images` is a JSON list of http(s) URLs
+    (max 10); `main_image` is the first display image.
+    Seeded ONLY with Rubén's verified real offers (see
+    app/api/tienda.py SEED_PRODUCTS); everything else starts empty.
+    """
+
+    __tablename__ = "store_products"
+    __table_args__ = (
+        UniqueConstraint("slug", name="uq_store_products_slug"),
+        Index("ix_store_products_status", "status"),
+        Index("ix_store_products_category", "category"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    slug: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    type: Mapped[str] = mapped_column(
+        String(16), default="producto", nullable=False
+    )  # producto|servicio
+    price_cents: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    currency: Mapped[str] = mapped_column(String(3), default="USD", nullable=False)
+    sku: Mapped[str] = mapped_column(String(64), default="", nullable=False)
+    stock: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    available: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    category: Mapped[str] = mapped_column(String(100), default="", nullable=False)
+    images: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    main_image: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    status: Mapped[str] = mapped_column(
+        String(16), default="activo", nullable=False
+    )  # activo|borrador
+    seo_title: Mapped[str] = mapped_column(String(200), default="", nullable=False)
+    seo_description: Mapped[str] = mapped_column(String(300), default="", nullable=False)
+    external_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    servicio: Mapped[str | None] = mapped_column(
+        String(32), nullable=True
+    )  # camisetas|publicitario|marketing (solo type=servicio)
+    created_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+    updated_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )

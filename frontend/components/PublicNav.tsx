@@ -45,6 +45,8 @@ export function PublicNav({ variant = "dark" }: { variant?: "dark" | "onBlue" } 
   const visitorItems = [
     { href: "/", label: t.publicNav.home, key: "home" },
     { href: "/herramientas", label: t.publicNav.tools, key: "tools" },
+    // Tienda (2026-12-03): escaparate público, como Herramientas y Planes.
+    { href: "/tienda", label: t.publicNav.store, key: "store" },
     { href: "/planes", label: t.publicNav.plans, key: "plans" },
     { href: "/contacto", label: t.publicNav.contact, key: "contact" },
     { href: "/login?mode=register", label: t.publicNav.register, key: "register" },
@@ -54,6 +56,7 @@ export function PublicNav({ variant = "dark" }: { variant?: "dark" | "onBlue" } 
     ? [
         { href: "/", label: t.publicNav.home, key: "home" },
         { href: "/herramientas", label: t.publicNav.tools, key: "tools" },
+        { href: "/tienda", label: t.publicNav.store, key: "store" },
         { href: "/planes", label: t.publicNav.plans, key: "plans" },
         { href: "/contacto", label: t.publicNav.contact, key: "contact" },
         { href: "/", label: t.publicNav.enterPlatform, key: "enter" },

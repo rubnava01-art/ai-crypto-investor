@@ -205,6 +205,24 @@ export const MODULES = [
     icon: <Icon d="M20 7H4a2 2 0 0 1 0-4h16a2 2 0 0 1 0 4zM4 7v13h16V7M9 7v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M9 13h6M9 17h4" />,
   },
   {
+    // Tienda (2026-12-03): el escaparate público /tienda y su gestión
+    // en /tienda/admin (ModuleShell + TiendaPanel, patrón Inventario).
+    // La entrada del menú apunta al escaparate: desde ahí el admin ve
+    // el enlace «Gestionar tienda». La gestión vive en el grupo
+    // Negocio para el acento; el backend debe incluir "tienda" en los
+    // módulos del perfil o la entrada no se muestra (filtro por perfil).
+    href: "/tienda",
+    label: "Tienda",
+    hint: "Catálogo y ventas",
+    icon: (
+      <Icon>
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+        <path d="M3 6h18" />
+        <path d="M16 10a4 4 0 0 1-8 0" />
+      </Icon>
+    ),
+  },
+  {
     href: "/perfil",
     label: "Mi perfil",
     hint: "Foto y datos del usuario",
@@ -319,6 +337,7 @@ export const KEY_BY_HREF: Record<string, NavKey> = {
   "/auditor": "auditor",
   "/privacidad": "privacidad",
   "/inventario": "inventario",
+  "/tienda": "tienda",
   "/perfil": "perfil",
   "/usuarios": "usuarios",
   "/ajustador": "ajustador",
@@ -380,7 +399,7 @@ const GROUPS: { key: string; hrefs: string[] }[] = [
   { key: "invertir", hrefs: ["/"] },
   { key: "estudiar", hrefs: ["/estudiar", "/estudiar/manual-plataforma", "/estudiar/manual-invertir", "/estudiar/manual-negocio", "/estudiar/juego", "/estudiar/rutas", "/recomendaciones"] },
   { key: "crear", hrefs: ["/crear", "/tendencias", "/analizador"] },
-  { key: "negocio", hrefs: ["/crm", "/referidos", "/business", "/facturas", "/correos", "/inventario", "/desarrollo", "/talento", "/riesgos", "/planillas", "/analisis", "/planes", "/portal"] },
+  { key: "negocio", hrefs: ["/crm", "/referidos", "/business", "/facturas", "/correos", "/inventario", "/tienda", "/tienda/admin", "/desarrollo", "/talento", "/riesgos", "/planillas", "/analisis", "/planes", "/portal"] },
   { key: "personal", hrefs: ["/espacio", "/perfil"] },
   { key: "sistema", hrefs: ["/chat", "/asistente", "/auditor", "/privacidad", "/usuarios", "/ajustador", "/terminal", "/flujos"] },
 ];

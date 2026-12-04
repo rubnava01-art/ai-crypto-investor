@@ -28,6 +28,7 @@ export type NavKey =
   | "auditor"
   | "privacidad"
   | "inventario"
+  | "tienda"
   | "perfil"
   | "usuarios"
   | "ajustador"
@@ -97,6 +98,8 @@ export type Dictionary = {
   ambient: Record<string, string>;
   inicio: Record<string, string>;
   inventario: Record<string, string>;
+  // Tienda (2026-12-03): escaparate público + panel admin. Mismo patrón Record.
+  tienda: Record<string, string>;
   privacidad: Record<string, string>;
   // Secciones nuevas (frontend empresa/análisis): mismo patrón Record.
   talento: Record<string, string>;

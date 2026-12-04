@@ -47,6 +47,30 @@ export function parseServicioParam(search: string | null | undefined): ContactoS
   return null;
 }
 
+/** Slug de producto de ?producto= (Tienda 2026-12-03): el CTA «Comprar»
+ * de la tienda enlaza a /contacto?producto=<slug> y el formulario
+ * pre-rellena el mensaje como SOLICITUD de pedido (nunca como compra
+ * completada: no hay checkout en la plataforma). Slug válido = 1–200
+ * caracteres, solo minúsculas, dígitos y guiones, sin guion inicial ni
+ * final; ausente o inválido → null (el formulario no pre-rellena nada).
+ * Case sensitive, como ?servicio=. */
+export const PRODUCTO_SLUG_MAX = 200;
+const PRODUCTO_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function parseProductoParam(search: string | null | undefined): string | null {
+  if (!search) return null;
+  let value: string | null = null;
+  try {
+    value = new URLSearchParams(search).get("producto");
+  } catch {
+    return null;
+  }
+  if (value === null) return null;
+  if (value.length === 0 || value.length > PRODUCTO_SLUG_MAX) return null;
+  if (!PRODUCTO_SLUG_RE.test(value)) return null;
+  return value;
+}
+
 export interface ContactoFormValues {
   nombre: string;
   email: string;

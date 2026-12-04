@@ -45,6 +45,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    // Tienda (2026-12-03): escaparate público, mismo patrón que
+    // /herramientas (PublicNav + contenido sin sesión).
+    {
+      url: `${base}/tienda`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
     {
       url: `${base}/contacto`,
       lastModified: new Date(),

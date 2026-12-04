@@ -38,7 +38,7 @@ MODULOS_TODOS = frozenset(
         "referidos", "business", "espacio", "facturas", "correos",
         "chat", "recomendaciones", "desarrollo", "talento", "riesgos",
         "planillas", "analisis", "tendencias", "auditor", "privacidad",
-        "inventario", "perfil", "usuarios", "ajustador", "terminal",
+        "inventario", "tienda", "perfil", "usuarios", "ajustador", "terminal",
         "flujos", "planes",
         "asistente", "portal",
     }
