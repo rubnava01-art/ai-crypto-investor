@@ -22,7 +22,7 @@ export interface HerramientaSeo {
   faqA: string;
 }
 
-/** Las 26 entradas del pack, en el orden del catálogo. `herramientas` es
+/** Las 27 entradas del pack, en el orden del catálogo. `herramientas` es
  * la sección `herramientas` del diccionario (Record<string, string>). */
 export function getHerramientasSeo(herramientas: Record<string, string>): HerramientaSeo[] {
   return HERRAMIENTAS.map((t) => ({

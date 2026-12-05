@@ -187,7 +187,6 @@ export function MarketPanel() {
   const liveBadge = wsFresh ? (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-400">
       <span className="relative flex h-2 w-2">
-        <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-emerald-400 opacity-75" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
       </span>
       {t.market.live}

@@ -126,13 +126,13 @@ function StudentsSection({ course, isAdmin, contacts }: { course: AcademyCourse;
                 <span className="ml-auto flex gap-1.5">
                   <button
                     onClick={() => toggleDelivered(s)}
-                    className="min-h-[44px] rounded-lg border border-zinc-700 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800 active:bg-zinc-800 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                    className="min-h-[44px] rounded-lg border border-zinc-700 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800 active:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                   >
                     {s.delivered ? t.academy.markUndelivered : t.academy.markDelivered}
                   </button>
                   <button
                     onClick={() => remove(s)}
-                    className="min-h-[44px] rounded-lg border border-red-900/60 px-2.5 py-1.5 text-xs text-red-400 hover:bg-red-950/50 active:bg-red-950/70 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                    className="min-h-[44px] rounded-lg border border-red-900/60 px-2.5 py-1.5 text-xs text-red-400 hover:bg-red-950/50 active:bg-red-950/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                   >
                     {t.academy.remove}
                   </button>
@@ -162,7 +162,7 @@ function StudentsSection({ course, isAdmin, contacts }: { course: AcademyCourse;
           <button
             type="submit"
             disabled={busy || !contactId}
-            className="rounded-lg bg-emerald-700 min-h-[44px] px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 active:bg-emerald-800 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:opacity-50"
+            className="rounded-lg bg-emerald-700 min-h-[44px] px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 active:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:opacity-50"
           >
             {busy ? t.academy.registerBusy : t.academy.register}
           </button>
@@ -200,7 +200,7 @@ function DownloadButtons({ course }: { course: AcademyCourse }) {
           key={`${d.course_id}-${d.filename}`}
           onClick={() => download(d)}
           disabled={busyId === d.course_id}
-          className="min-h-[44px] rounded-lg bg-sky-700 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-800 active:bg-sky-800 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:opacity-50"
+          className="min-h-[44px] rounded-lg bg-sky-700 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-800 active:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:opacity-50"
         >
           {busyId === d.course_id
             ? t.academy.downloadBusy
@@ -315,7 +315,7 @@ export function AcademyPanel() {
                   href={safeBuyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800 active:bg-emerald-800 motion-safe:active:scale-[0.98]"
+                  className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800 active:bg-emerald-800"
                 >
                   {t.academy.buyLink}
                 </a>
@@ -323,7 +323,7 @@ export function AcademyPanel() {
               <DownloadButtons course={c} />
               <button
                 onClick={() => setOpenId(openId === c.id ? null : c.id)}
-                className="min-h-[44px] rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-300 hover:bg-zinc-800 active:bg-zinc-800 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                className="min-h-[44px] rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-300 hover:bg-zinc-800 active:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
               >
                 {openId === c.id ? t.academy.hideStudents : `${t.academy.students} (${c.students_count})`}
               </button>

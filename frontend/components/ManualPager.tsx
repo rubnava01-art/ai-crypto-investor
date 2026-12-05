@@ -15,7 +15,7 @@ interface ManualPagerProps {
 }
 
 const pagerBtn =
-  "flex min-h-[44px] items-center rounded-xl border border-zinc-700 bg-zinc-900/70 px-4 py-2.5 text-sm font-semibold text-zinc-100 transition-colors hover:border-sky-500 hover:bg-zinc-800 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60";
+  "flex min-h-[44px] items-center rounded-xl border border-zinc-700 bg-zinc-900/70 px-4 py-2.5 text-sm font-semibold text-zinc-100 transition-colors hover:border-sky-500 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60";
 
 export function ManualPager({ prevHref, nextHref }: ManualPagerProps) {
   const { t } = useLanguage();
@@ -25,14 +25,14 @@ export function ManualPager({ prevHref, nextHref }: ManualPagerProps) {
     <nav className="mt-6 flex items-center justify-between gap-2">
       {prevHref ? (
         <Link href={prevHref} className={pagerBtn}>
-          ← {g.prevManual}
+          ‹ {g.prevManual}
         </Link>
       ) : (
         <span />
       )}
       {nextHref ? (
         <Link href={nextHref} className={pagerBtn}>
-          {g.nextManual} →
+          {g.nextManual} ›
         </Link>
       ) : (
         <span />

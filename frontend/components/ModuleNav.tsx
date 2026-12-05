@@ -48,7 +48,7 @@ export const MODULES = [
   {
     href: "/crear",
     label: "Crear",
-    hint: "Forge · copies · tendencias",
+    hint: "Forge y tendencias",
     icon: <Icon d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />,
   },
   {
@@ -85,25 +85,25 @@ export const MODULES = [
   {
     href: "/business",
     label: "Business",
-    hint: "Marketing · Ventas · Legal · Admin",
+    hint: "Marketing y administración",
     icon: <Icon d="M20 7H4a2 2 0 0 1 0-4h16a2 2 0 0 1 0 4zM4 7v13h16V7M9 7v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />,
   },
   {
     href: "/espacio",
     label: "Espacio",
-    hint: "Meditación · revelaciones",
+    hint: "Espacio de calma",
     icon: <Icon d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" />,
   },
   {
     href: "/facturas",
     label: "Facturas",
-    hint: "Facturas · materiales",
+    hint: "Facturas y materiales",
     icon: <Icon d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2H4zM8 7h8M8 11h8" />,
   },
   {
     href: "/correos",
     label: "Correos",
-    hint: "Plantillas · CRM · registro",
+    hint: "Plantillas y registro",
     icon: <Icon d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6" />,
   },
   {
@@ -138,7 +138,7 @@ export const MODULES = [
   {
     href: "/talento",
     label: "Talento humano",
-    hint: "Equipo · roles · personas",
+    hint: "Tu equipo",
     icon: (
       <Icon>
         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -150,7 +150,7 @@ export const MODULES = [
   {
     href: "/riesgos",
     label: "Gestión de Riesgos",
-    hint: "Riesgos · controles · planes",
+    hint: "Riesgos y controles",
     icon: (
       <Icon>
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -172,19 +172,19 @@ export const MODULES = [
   {
     href: "/analisis",
     label: "Análisis de datos",
-    hint: "Datos · reportes · decisiones",
+    hint: "Datos para decidir",
     icon: <Icon d="M3 3v18h18M7 15v-4M12 15V7M17 15v-7" />,
   },
   {
     href: "/tendencias",
     label: "Tendencias",
-    hint: "Palabras · campañas · anuncios",
+    hint: "Tendencias y campañas",
     icon: <Icon d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3" />,
   },
   {
     href: "/auditor",
     label: "Auditor web",
-    hint: "Velocidad · SEO de una página",
+    hint: "SEO de una página",
     icon: (
       <Icon>
         <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
@@ -195,7 +195,7 @@ export const MODULES = [
   {
     href: "/privacidad",
     label: "Privacidad",
-    hint: "Políticas · datos · cumplimiento",
+    hint: "Privacidad y datos",
     icon: <Icon d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
   },
   {
@@ -236,7 +236,7 @@ export const MODULES = [
   {
     href: "/usuarios",
     label: "Control de usuarios",
-    hint: "Aprobar cuentas · roles · claves",
+    hint: "Cuentas y roles",
     adminOnly: true,
     icon: (
       <Icon>
@@ -249,7 +249,7 @@ export const MODULES = [
   {
     href: "/ajustador",
     label: "Ajustador",
-    hint: "Mejora continua · agentes",
+    hint: "Mejora continua",
     adminOnly: true,
     icon: (
       <Icon>
@@ -299,7 +299,7 @@ export const MODULES = [
     // módulos, así que no podía llegar a su portal desde el menú.
     href: "/portal",
     label: "Portal cliente",
-    hint: "Tus facturas · citas · contenido",
+    hint: "Tus facturas y citas",
     icon: (
       <Icon>
         <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -698,12 +698,12 @@ export function ModuleNav() {
           type="button"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((v) => !v)}
-          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-700/80 bg-slate-900/60 px-4 py-2.5 text-sm font-semibold text-slate-100 shadow-sm backdrop-blur transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-700/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-100 shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
         >
           <span className="flex min-w-0 items-center gap-2">
             <span aria-hidden="true" className={`inline-block h-2 w-2 shrink-0 rounded-full ${currentAccent.dot}`} />
             {t.nav.menu}
-            <span className="truncate font-normal text-slate-400">· {currentLabel}</span>
+            <span className="truncate font-normal text-slate-400">{currentLabel}</span>
           </span>
           <span aria-hidden="true" className="shrink-0 text-slate-400">{menuOpen ? "▾" : "▸"}</span>
         </button>
@@ -755,7 +755,7 @@ export function ModuleNav() {
               const catLabel = t.landing[CATEGORY_TITLE_KEY[cat.key]] ?? cat.key;
               const accent = FAMILY_ACCENT[cat.groups[0]] ?? FAMILY_ACCENT.invertir;
               return (
-                <div key={cat.key} className="overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900/50 backdrop-blur">
+                <div key={cat.key} className="overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900">
                   <button
                     type="button"
                     aria-expanded={isOpen}

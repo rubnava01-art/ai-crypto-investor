@@ -378,7 +378,7 @@ const ChatBubble = memo(function ChatBubble({
                 href={m.ruta}
                 className="mt-2 inline-flex min-h-[36px] items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               >
-                {labels.goToModule} →
+                {labels.goToModule}
               </Link>
             )}
           </div>
@@ -593,7 +593,7 @@ const ChatBubble = memo(function ChatBubble({
               href={loginUrl(typeof window !== "undefined" ? window.location.pathname : "/asistente")}
               className="inline-flex min-h-[36px] items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             >
-              {labels.loginCta} →
+              {labels.loginCta}
             </Link>
           </div>
         )}
@@ -605,7 +605,7 @@ const ChatBubble = memo(function ChatBubble({
               href="/planes"
               className="inline-flex min-h-[36px] items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             >
-              {labels.viewPlans} →
+              {labels.viewPlans}
             </Link>
           </div>
         )}
@@ -1397,7 +1397,7 @@ export function AsistenteChat() {
         aria-label={open ? t.asistente.closeAria : t.asistente.openAria}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-20 right-4 z-50 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-700 text-white shadow-2xl ring-4 ring-zinc-900/60 transition-transform hover:scale-105 hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:bottom-6 sm:right-6"
+        className="fixed bottom-20 right-4 z-50 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-700 text-white shadow-2xl ring-4 ring-zinc-900/60 transition-colors hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:bottom-6 sm:right-6"
       >
         {open ? (
           <span aria-hidden="true" className="text-2xl leading-none">×</span>

@@ -8,7 +8,8 @@ import type { ReactNode } from "react";
 
 export type HeroProps = {
   eyebrow?: string;
-  /** Badge de simulación junto al eyebrow (Fase 2, 2026-11-23). */
+  /** Etiqueta de simulación (Fase 2, 2026-11-23): texto ámbar junto al
+   * disclaimer bajo los CTAs, nunca pastilla encima del título. */
   simBadge?: string;
   /** Disclaimer de simulación bajo los CTAs (texto existente, sube de posición). */
   simNote?: string;
@@ -38,26 +39,20 @@ export function Hero({
   children,
 }: HeroProps) {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-[#030712] py-12 sm:py-16">
-      {/* Glow decorativo fintech: esmeralda + azul, solo ambiente. */}
+    <section className="relative overflow-hidden rounded-3xl bg-[#030712] py-16 sm:py-24">
+      {/* Luz de estudio (estética 2026-12-03): UNA luz cenital suave
+          centrada arriba, sin glows de color (el esmeralda + azul
+          anterior era el look genérico IA). */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-      >
-        <div className="absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
-        <div className="absolute -bottom-24 right-0 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
-      </div>
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_22rem_at_50%_-6rem,rgb(148_163_184/0.10),transparent_65%)]"
+      />
 
       <div className="relative grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
-        <div className="min-w-0">
+        <div className="order-2 min-w-0 lg:order-1">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             {eyebrow ? (
               <p className="fintech-eyebrow">{eyebrow}</p>
-            ) : null}
-            {simBadge ? (
-              <span className="rounded-full border border-amber-500/50 bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-300">
-                {simBadge}
-              </span>
             ) : null}
           </div>
           {/* Titular masivo, móvil primero: 36px a 390px, 48px en sm,
@@ -86,15 +81,17 @@ export function Hero({
                 </Link>
               ) : null)}
           </div>
-          {simNote ? (
+          {simNote || simBadge ? (
             <p className="mt-4 max-w-2xl text-sm font-medium leading-relaxed text-amber-400">
               {simNote}
+              {simNote && simBadge ? " " : null}
+              {simBadge ? <span className="font-bold">{simBadge}</span> : null}
             </p>
           ) : null}
         </div>
 
         {children ? (
-          <div className="fintech-card min-w-0 p-5 sm:p-6">{children}</div>
+          <div className="fintech-card fintech-glass order-1 min-w-0 p-5 sm:p-6 lg:order-2">{children}</div>
         ) : null}
       </div>
     </section>

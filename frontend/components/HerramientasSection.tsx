@@ -62,55 +62,6 @@ function planIndexForFeature(featureKey: string): number {
   return includedByPlan.findIndex((included) => included.has(featureKey));
 }
 
-/** Iconos stroke por categoría (currentColor, sin emoji, sin imágenes),
- * estilo ModuleNav: un acento por familia. */
-function CategoryIcon({ categoria }: { categoria: HerramientaCategoria }) {
-  const common = {
-    className: "h-5 w-5 shrink-0",
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 2,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true as const,
-  };
-  if (categoria === "invierte")
-    return (
-      <svg {...common}>
-        <path d="M3 3v18h18" />
-        <path d="M7 14l4-4 3 3 5-6" />
-      </svg>
-    );
-  if (categoria === "aprende")
-    return (
-      <svg {...common}>
-        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-      </svg>
-    );
-  if (categoria === "crea")
-    return (
-      <svg {...common}>
-        <path d="M12 20h9" />
-        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-      </svg>
-    );
-  return (
-    <svg {...common}>
-      <rect x="2" y="7" width="20" height="14" rx="2" />
-      <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-    </svg>
-  );
-}
-
-const CATEGORY_ACCENT: Record<HerramientaCategoria, string> = {
-  invierte: "text-emerald-400",
-  aprende: "text-sky-400",
-  crea: "text-violet-400",
-  gestiona: "text-amber-400",
-};
-
 export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" } = {}) {
   const { t } = useLanguage();
   const h = t.herramientas;
@@ -124,7 +75,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
   // t.logo / t.mockup para Crear, t.estudiarGestos para las secciones
   // de Estudiar y t.landing.ai6Title para los precios en vivo.
   // Memoizados (2026-11-25, servicios-calc): antes se reconstruían
-  // dos objetos de 26 entradas en CADA render (cada tecla del
+  // dos objetos de 27 entradas en CADA render (cada tecla del
   // buscador); ahora solo cambian con el diccionario.
   const titles: Record<HerramientaId, string> = useMemo(
     () => ({
@@ -203,7 +154,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
     [l],
   );
 
-  // 26 herramientas: el filtrado es trivial, sin memoizar.
+  // 27 herramientas: el filtrado es trivial, sin memoizar.
   const q = norm(query.trim());
   const filtered = useMemo(() => {
     if (!q) return category === "todas" ? HERRAMIENTAS : HERRAMIENTAS.filter((tool) => tool.categoria === category);
@@ -240,7 +191,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
   );
 
   return (
-    <section id="herramientas" aria-label={h.sectionAria} className="scroll-mt-20 border-t border-slate-800/80 py-10 sm:py-12">
+    <section id="herramientas" aria-label={h.sectionAria} className="scroll-mt-20 border-t border-slate-800/80 py-14 sm:py-20">
       <Heading className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{h.title}</Heading>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">{h.intro}</p>
 
@@ -295,7 +246,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
           {h.noResults}
         </p>
       ) : (
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((tool: HerramientaDef) => {
             // featureKey null = acceso libre sin plan asignado todavía
             // (solo Envíos, prototipo 2026-11-25): badge «Acceso libre»,
@@ -321,12 +272,13 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
               <article
                 key={tool.id}
                 aria-label={`${titles[tool.id]} — ${badge}`}
-                className="flex flex-col rounded-xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur"
+                className="fintech-card flex flex-col p-5"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <span className={CATEGORY_ACCENT[tool.categoria]}>
-                    <CategoryIcon categoria={tool.categoria} />
-                  </span>
+                  {/* Estética 2026-12-03 (S14): sin ícono de categoría —
+                      la categoría es texto (eyebrow), como la banda de
+                      Servicios. La tarjeta ya no es "ícono + título". */}
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{categoryTitle[tool.categoria]}</p>
                   {badge && (
                     <span className="shrink-0 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
                       {badge}
@@ -377,13 +329,13 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       <section aria-label={h.serviciosTitle} className="mt-8">
         <h3 className="text-xl font-bold tracking-tight text-slate-50">{h.serviciosTitle}</h3>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">{h.serviciosIntro}</p>
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {SERVICIOS_BANDA.map((servicio) => {
             const { title, desc } = serviciosText[servicio];
             return (
               <article
                 key={servicio}
-                className="flex flex-col rounded-xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur"
+                className="fintech-card flex flex-col p-5"
               >
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{h.serviciosEyebrow}</p>
                 <h3 className="mt-3 text-lg font-bold text-slate-50">{title}</h3>
@@ -403,7 +355,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       </section>
 
       {/* Cierre «una herramienta o todo el kit» (precios de t.planes). */}
-      <div className="mt-8 rounded-xl border border-blue-500/30 bg-blue-500/[0.07] px-4 py-6 backdrop-blur sm:px-6">
+      <div className="mt-8 rounded-xl border border-blue-500/30 bg-blue-500/[0.07] px-4 py-6 sm:px-6">
         <h3 className="text-xl font-bold tracking-tight text-slate-50">{h.kitTitle}</h3>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">{h.kitDesc}</p>
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -415,11 +367,6 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
             </p>
           ))}
         </div>
-        <p className="mt-4">
-          <span className="inline-block rounded-full bg-emerald-500/15 px-3.5 py-1.5 text-sm font-bold text-emerald-300">
-            {p.trialBadge}
-          </span>
-        </p>
         <div className="mt-4">
           <Link
             href="/#planes"
@@ -431,7 +378,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       </div>
 
       {/* Bloque «pregunta gratis»: Asistente flotante + /contacto. */}
-      <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur sm:p-6">
+      <div className="fintech-card mt-6 p-5 sm:p-6">
         <h3 className="text-lg font-bold text-slate-50">{h.askTitle}</h3>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">{h.askDesc}</p>
         <div className="mt-4 flex flex-wrap gap-3">

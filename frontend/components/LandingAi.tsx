@@ -37,14 +37,14 @@ export function LandingAi() {
   const classToolsAuth = [t.clases.convTitle, t.clases.chartTitle, t.clases.indTitle];
 
   return (
-    <section id="ia" aria-label={l.aiTitle} className="scroll-mt-20 border-t border-slate-800/80 py-10 sm:py-12">
+    <section id="ia" aria-label={l.aiTitle} className="scroll-mt-20 border-t border-slate-800/80 py-14 sm:py-20">
       <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.aiTitle}</h2>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
         {l.aiIntro}
       </p>
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((c, i) => (
-          <article key={c.title} className="flex flex-col rounded-xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur">
+          <article key={c.title} className="fintech-card flex flex-col p-5">
             <h3 className="text-lg font-bold text-slate-50">{c.title}</h3>
             <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-400">{c.desc}</p>
             {i === 6 && (

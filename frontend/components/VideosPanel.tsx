@@ -285,7 +285,7 @@ export function VideosPanel() {
                         type="button"
                         onClick={() => setSelectedId(v.id)}
                         aria-label={t.videos.playAria.replace("{titulo}", v.titulo)}
-                        className="block w-full text-left motion-safe:active:scale-[0.99]"
+                        className="block w-full text-left"
                       >
                         {thumb ? (
                           <Image
@@ -327,14 +327,14 @@ export function VideosPanel() {
                           <button
                             type="button"
                             onClick={() => startEdit(v)}
-                            className="min-h-[44px] flex-1 rounded-lg border border-zinc-700 px-3 py-2.5 text-xs text-slate-200 hover:bg-zinc-800 active:bg-zinc-800 motion-safe:active:scale-[0.98]"
+                            className="min-h-[44px] flex-1 rounded-lg border border-zinc-700 px-3 py-2.5 text-xs text-slate-200 hover:bg-zinc-800 active:bg-zinc-800"
                           >
                             {t.videos.edit}
                           </button>
                           <button
                             type="button"
                             onClick={() => remove(v)}
-                            className="min-h-[44px] flex-1 rounded-lg border border-red-900/60 px-3 py-2.5 text-xs text-red-400 hover:bg-red-950/50 active:bg-red-950/70 motion-safe:active:scale-[0.98]"
+                            className="min-h-[44px] flex-1 rounded-lg border border-red-900/60 px-3 py-2.5 text-xs text-red-400 hover:bg-red-950/50 active:bg-red-950/70"
                           >
                             {t.videos.delete}
                           </button>
@@ -382,7 +382,7 @@ export function VideosPanel() {
               </Field>
             </div>
             <div className="flex gap-2">
-              <button type="submit" disabled={busy} className="min-h-[44px] flex-1 rounded-lg bg-sky-700 px-3 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 active:bg-sky-800 motion-safe:active:scale-[0.98] disabled:opacity-50">
+              <button type="submit" disabled={busy} className="min-h-[44px] flex-1 rounded-lg bg-sky-700 px-3 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 active:bg-sky-800 disabled:opacity-50">
                 {busy ? t.videos.saving : editingId !== null ? t.videos.saveChanges : t.videos.create}
               </button>
               {editingId !== null && (
@@ -390,7 +390,7 @@ export function VideosPanel() {
                   type="button"
                   onClick={cancelEdit}
                   disabled={busy}
-                  className="min-h-[44px] rounded-lg border border-zinc-700 px-3 py-2.5 text-sm text-slate-200 hover:bg-zinc-800 active:bg-zinc-800 motion-safe:active:scale-[0.98] disabled:opacity-50"
+                  className="min-h-[44px] rounded-lg border border-zinc-700 px-3 py-2.5 text-sm text-slate-200 hover:bg-zinc-800 active:bg-zinc-800 disabled:opacity-50"
                 >
                   {t.videos.cancel}
                 </button>

@@ -192,10 +192,9 @@ export function CrmDashboard({
             autoComplete="off"
           />
         </div>
-        <p className="whitespace-nowrap rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm tabular-nums text-zinc-200" aria-label={`${t.crm.resumenRelojLA} ${fmtTime("America/Los_Angeles")}`}>
+        <p className="flex flex-wrap items-center gap-x-2 whitespace-nowrap rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm tabular-nums text-zinc-200" aria-label={`${t.crm.resumenRelojLA} ${fmtTime("America/Los_Angeles")}`}>
           <span className="text-zinc-400">{t.crm.resumenRelojLA} </span>
           <strong>{fmtTime("America/Los_Angeles")}</strong>
-          <span className="mx-2 text-zinc-600">·</span>
           <span className="text-zinc-400">UTC </span>
           <strong>{fmtTime("UTC")}</strong>
         </p>
@@ -247,7 +246,7 @@ export function CrmDashboard({
         </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {resumen.pasos.map((paso) => (
-            <article key={paso.clave} className="fintech-card fintech-lift p-5">
+            <article key={paso.clave} className="fintech-card p-5">
               <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
                 <span className="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-emerald-400 tabular-nums">
                   {String(paso.numero).padStart(2, "0")}

@@ -233,12 +233,12 @@ export function InvestorPanel({
             </div>
             <div className="flex items-baseline justify-between gap-3">
               <dt className="text-slate-400">{t.invertir.amount}</dt>
-              <dd className="text-right font-mono tabular-nums">${amountNum.toFixed(2)} USD</dd>
+              <dd className="text-right fintech-nums">${amountNum.toFixed(2)} USD</dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
               <dt className="text-slate-400">{t.invertir.currentPrice}</dt>
               <dd
-                className={`text-right font-mono tabular-nums ${priceStale ? "text-slate-400 opacity-70" : ""}`}
+                className={`text-right fintech-nums ${priceStale ? "text-slate-400 opacity-70" : ""}`}
                 title={priceStale ? t.reliability.stalePrice : undefined}
               >
                 ${price?.toLocaleString("en-US", { maximumFractionDigits: 2 })}
@@ -251,15 +251,15 @@ export function InvestorPanel({
             </div>
             <div className="flex items-baseline justify-between gap-3">
               <dt className="text-slate-400">{t.invertir.estQty}</dt>
-              <dd className="text-right font-mono tabular-nums">{qty.toFixed(8)} {base}</dd>
+              <dd className="text-right fintech-nums">{qty.toFixed(8)} {base}</dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
               <dt className="text-slate-400">{t.invertir.pctCapital}</dt>
-              <dd className="text-right font-mono tabular-nums">{pctCapital != null ? `${pctCapital.toFixed(1)}%` : "—"}</dd>
+              <dd className="text-right fintech-nums">{pctCapital != null ? `${pctCapital.toFixed(1)}%` : "—"}</dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
               <dt className="text-slate-400">{t.invertir.mode}</dt>
-              <dd className="text-right font-mono">
+              <dd className="text-right fintech-nums">
                 {isReal ? t.invertir.modeReal : orderMode === "paper" ? t.invertir.paperBadge : t.invertir.simBadge} {t.invertir.riskGuardNote}
               </dd>
             </div>
@@ -366,7 +366,7 @@ export function InvestorPanel({
               </span>
               {price ? (
                 <span
-                  className={`font-mono text-2xl font-extrabold tabular-nums ${priceStale ? "text-slate-400 opacity-70" : "text-slate-100"}`}
+                  className={`fintech-nums text-2xl font-extrabold ${priceStale ? "text-slate-400 opacity-70" : "text-slate-100"}`}
                   title={priceStale ? t.reliability.stalePrice : undefined}
                 >
                   ${price.toLocaleString("en-US", { maximumFractionDigits: 2 })}
@@ -394,7 +394,7 @@ export function InvestorPanel({
               )}
               <span>
                 {t.invertir.capital}{" "}
-                <span className="font-mono tabular-nums text-slate-200">
+                <span className="fintech-nums text-slate-200">
                   {equityUsd != null ? `$${equityUsd.toFixed(2)}` : "—"}
                 </span>
               </span>
@@ -403,11 +403,11 @@ export function InvestorPanel({
           {validAmount && price !== null && (
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
               {t.invertir.estQty}:{" "}
-              <span className="font-mono font-semibold tabular-nums text-slate-100">{qty.toFixed(8)} {base}</span>
+              <span className="fintech-nums font-semibold text-slate-100">{qty.toFixed(8)} {base}</span>
               {pctCapital != null && (
                 <>
                   {" "}· {t.invertir.pctCapital}:{" "}
-                  <span className="font-mono font-semibold tabular-nums text-slate-100">{pctCapital.toFixed(1)}%</span>
+                  <span className="fintech-nums font-semibold text-slate-100">{pctCapital.toFixed(1)}%</span>
                 </>
               )}
             </p>

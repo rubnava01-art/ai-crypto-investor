@@ -282,7 +282,7 @@ export function AjustadorPanel() {
                 </div>
                 <p className="mt-1 text-xs text-zinc-400">{agentLabel(AGENT_BY_SECTION[key])}</p>
                 {last.length === 0 ? (
-                  <p className="mt-1 text-xs italic text-zinc-400">{t.ajustador.noImprovement}</p>
+                  <p className="mt-1 text-xs text-zinc-400">{t.ajustador.noImprovement}</p>
                 ) : (
                   <ul className="mt-1 space-y-1">
                     {last.map((n) => (
@@ -316,7 +316,7 @@ export function AjustadorPanel() {
                     <td className="py-3 pr-3 text-zinc-300">{agentLabel(AGENT_BY_SECTION[key])}</td>
                     <td className="py-3">
                       {last.length === 0 ? (
-                        <span className="text-xs italic text-zinc-400">{t.ajustador.noImprovement}</span>
+                        <span className="text-xs text-zinc-400">{t.ajustador.noImprovement}</span>
                       ) : (
                         <ul className="space-y-1">
                           {last.map((n) => (

@@ -123,7 +123,7 @@ export function BrandBriefForm({
                 {answer ? (
                   <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-zinc-300">{answer}</p>
                 ) : (
-                  <p className="mt-1 text-sm italic text-zinc-400">—</p>
+                  <p className="mt-1 text-sm text-zinc-400">—</p>
                 )}
               </div>
             );

@@ -29,9 +29,13 @@ export function PlanesCompare() {
           (.fintech-scroll-x desvanece el borde derecho) y región
           enfocable por teclado (tabIndex 0 + role region): en móvil
           la tabla (min-w 560 px) no cabe y se desplaza; el resto de
-          tablas de la plataforma colapsa a tarjetas en móvil. */}
+          tablas de la plataforma colapsa a tarjetas en móvil.
+          `relative` (estética 2026-12-03): el blur retirado hacía de
+          containing block de los `sr-only` absolutos de la tabla; sin
+          él, un span a x≈505 ensanchaba el documento a 505 px en
+          móvil. `relative` restaura el recorte sin devolver el blur. */}
       <div
-        className="fintech-scroll-x mt-4 overflow-x-auto rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur"
+        className="fintech-scroll-x relative mt-4 overflow-x-auto rounded-xl border border-white/10 bg-white/[0.03]"
         tabIndex={0}
         role="region"
         aria-label={l.compareTitle}

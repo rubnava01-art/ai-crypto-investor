@@ -254,7 +254,7 @@ function ClassSection({ kind, isAdmin, progress, onToggleComplete }: {
                         href={c.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-xs font-semibold text-white motion-safe:active:scale-[0.98] ${isLive ? "bg-red-600 hover:bg-red-700 active:bg-red-700" : "bg-sky-700 hover:bg-sky-800 active:bg-sky-800"}`}
+                        className={`inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-xs font-semibold text-white ${isLive ? "bg-red-600 hover:bg-red-700 active:bg-red-700" : "bg-sky-700 hover:bg-sky-800 active:bg-sky-800"}`}
                       >
                         {isLive ? t.clases.joinLive : t.clases.watchRecorded}
                       </a>
@@ -265,7 +265,7 @@ function ClassSection({ kind, isAdmin, progress, onToggleComplete }: {
                         onClick={() => remove(c)}
                         disabled={deletingId === c.id}
                         aria-label={t.clases.deleteAria.replace("{titulo}", c.title)}
-                        className="min-h-[44px] rounded-lg border border-red-900/60 px-2.5 py-1.5 text-xs text-red-400 hover:bg-red-950/50 active:bg-red-950/70 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:opacity-50"
+                        className="min-h-[44px] rounded-lg border border-red-900/60 px-2.5 py-1.5 text-xs text-red-400 hover:bg-red-950/50 active:bg-red-950/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:opacity-50"
                       >
                         {deletingId === c.id ? t.clases.deleteBusy : t.clases.deleteBtn}
                       </button>
@@ -324,7 +324,7 @@ function ClassSection({ kind, isAdmin, progress, onToggleComplete }: {
           <button
             type="submit"
             disabled={busy || !title.trim()}
-            className="w-full rounded-lg bg-sky-700 min-h-[44px] px-3 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 active:bg-sky-800 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:opacity-50"
+            className="w-full rounded-lg bg-sky-700 min-h-[44px] px-3 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 active:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:opacity-50"
           >
             {busy ? t.clases.saveBusy : isLive ? t.clases.saveLive : t.clases.saveRecorded}
           </button>

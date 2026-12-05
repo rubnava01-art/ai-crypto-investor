@@ -6,7 +6,7 @@ La reconciliación ya ocurrió en la rama `mejoras-todas`: los archivos
 publicados en remoto (db459314) **sí están en este árbol** (venían de
 la base, contenido remoto sync #72):
 
-- `frontend/lib/herramientas.ts` — catálogo de 26 herramientas
+- `frontend/lib/herramientas.ts` — catálogo de 27 herramientas
 - `frontend/components/HerramientasSection.tsx`
 - `frontend/app/herramientas/page.tsx`
 - la versión publicada de `frontend/app/sitemap.ts` (con /herramientas)
@@ -31,7 +31,7 @@ Cableado — SIN crear rutas nuevas y SIN romper el 404 de `[slug]`:
   `generateMetadata`). Es el único consumo en runtime por ahora.
 - `frontend/lib/herramientas.test.ts`: test que falla si algún título
   supera 60 caracteres, alguna descripción 160, o falta alguna FAQ
-  (ES y EN), más FAQPage con 26 entradas y sin promesas/precios.
+  (ES y EN), más FAQPage con 27 entradas y sin promesas/precios.
 
 Pendiente (sin cambio): `SeoTitle`/`SeoDesc` quedan reservados para las
 futuras páginas por herramienta. Cuando el catálogo gane páginas `[slug]`

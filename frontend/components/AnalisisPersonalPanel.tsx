@@ -73,7 +73,7 @@ export function AnalisisPersonalPanel() {
   const textoEnfoque = { baja: tx.estres.enfoqueBajo, media: tx.estres.enfoqueMedio, alta: tx.estres.enfoqueAlto };
 
   return (
-    <Panel title={tx.titulo} badge={<span className="rounded-full bg-teal-900 px-3 py-1 text-xs font-semibold text-teal-200">Personal</span>}>
+    <Panel title={tx.titulo} badge={<span className="text-xs font-semibold text-teal-200">Personal</span>}>
       <p className="text-sm leading-relaxed text-zinc-400">{tx.intro}</p>
       <p className="mt-2 text-xs text-zinc-400">{tx.notaPrivacidad}</p>
 

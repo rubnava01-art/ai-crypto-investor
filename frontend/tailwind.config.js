@@ -5,12 +5,11 @@ module.exports = {
   theme: {
     extend: {
       // F-1/F-6 (2026-11-14, Agente 2): font-sans = misma pila que
-      // --font-sans en globals.css (Inter autoalojada + Jakarta),
+      // --font-sans en globals.css (Inter autoalojada),
       // para que `font-sans` y `body` no diverjan.
       fontFamily: {
         sans: [
           "var(--font-inter)",
-          "var(--font-jakarta)",
           "ui-sans-serif",
           "system-ui",
           "-apple-system",

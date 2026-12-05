@@ -194,7 +194,7 @@ export function InicioPanel() {
           para que la métrica 3 no se estire a la altura de la línea de
           tiempo en sm. El feed de posts y el formulario admin quedan
           fuera de la rejilla, como estaban. */}
-      <div className="mb-5 grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mb-8 grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <MetricCard label={t.inicio.metricPosts} value={String(items.length)} loading={metricsLoading} loadingAriaLabel={t.misc.loadingAria} />
         <MetricCard label={t.inicio.metricProgress} value={String(avances.length)} />
         <MetricCard label={t.inicio.metricComments} value={String(totalComments)} loading={metricsLoading} loadingAriaLabel={t.misc.loadingAria} />
@@ -214,10 +214,10 @@ export function InicioPanel() {
               </span>
             </div>
             <p className="mt-1 text-sm leading-relaxed text-slate-400">{t.inicio.progressIntro}</p>
-            <ol className="mt-3 space-y-3 border-l-2 border-emerald-900/60 pl-4">
+            <ol className="mt-3 space-y-4">
               {avances.map((n) => (
                 <li key={`avance-${n.date}-${n.title}`}>
-                  <p className="text-xs text-slate-400">{fmtDate(n.date)}</p>
+                  <p className="text-xs font-semibold text-slate-300">{fmtDate(n.date)}</p>
                   <p className="mt-0.5 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-100">
                     {n.title}
                     <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-300">

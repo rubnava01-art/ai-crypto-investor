@@ -22,7 +22,7 @@ import { formatDate, formatMoney } from "../lib/format";
 // ---------- Button / Input ----------
 
 const btnBase =
-  "inline-flex min-h-[44px] items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 disabled:opacity-50";
+  "inline-flex min-h-[44px] items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 disabled:opacity-50";
 
 export function Button({
   variant = "secondary",
@@ -38,7 +38,7 @@ export function Button({
         ? "bg-red-700 text-white shadow-sm hover:bg-red-800"
         : // Secundario glass slate (2026-11-22, Agente UX): antes zinc
           // plano; ahora el mismo vidrio del sistema fintech.
-          "border border-slate-700/80 bg-slate-900/60 text-slate-200 backdrop-blur hover:border-slate-600 hover:bg-slate-800";
+          "border border-slate-700/80 bg-slate-900 text-slate-200 hover:border-slate-600 hover:bg-slate-800";
   return <button type="button" className={`${btnBase} ${tone} ${className}`} {...props} />;
 }
 
@@ -415,7 +415,7 @@ export function LoadMore({
       <button
         type="button"
         onClick={onLoadMore}
-        className="min-h-[44px] rounded-lg border border-slate-700/80 bg-slate-900/60 px-4 py-2.5 text-sm font-semibold text-slate-200 backdrop-blur transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+        className="min-h-[44px] rounded-lg border border-slate-700/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
       >
         {t.reliability.loadMore}
       </button>

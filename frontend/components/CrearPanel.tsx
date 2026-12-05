@@ -43,7 +43,6 @@ export function CrearPanel() {
                 <Link href={s.href} className="fintech-card flex items-center gap-3 px-3.5 py-3 transition-colors hover:border-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
                   <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-xs font-bold text-white">{s.n}</span>
                   <span className="text-sm font-semibold text-zinc-100">{s.label}</span>
-                  <span aria-hidden="true" className="ml-auto text-zinc-400">→</span>
                 </Link>
               ) : (
                 <a href={s.href} className="fintech-card flex items-center gap-3 px-3.5 py-3 transition-colors hover:border-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">

@@ -91,7 +91,6 @@ function LiveBadge({ live, liveLabel, staleLabel }: { live: boolean; liveLabel: 
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${live ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400"}`}
     >
       <span className={`relative flex h-2 w-2`}>
-        {live && <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-emerald-400 opacity-75" />}
         <span className={`relative inline-flex h-2 w-2 rounded-full ${live ? "bg-emerald-400" : "bg-amber-400"}`} />
       </span>
       {live ? liveLabel : staleLabel}

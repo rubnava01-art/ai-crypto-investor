@@ -63,7 +63,7 @@ export const novedadesSistema: NovedadSistema[] = [
   {
     date: "2026-11-30",
     title: "Herramientas con preguntas frecuentes para buscadores",
-    body: "Publicado el 30 de noviembre: la página pública de Herramientas ahora incluye las preguntas frecuentes de las 26 herramientas en formato para buscadores (FAQPage), así cada herramienta explica qué hace y qué cubre. Los títulos y descripciones por herramienta quedan guardados para las futuras páginas de cada herramienta; hoy no hay páginas por herramienta y sus enlaces siguen sin existir a propósito. Solo SEO y contenido, sin tocar usuarios, trading real ni pagos. Trading real sigue apagado y las etiquetas de simulación intactas.",
+    body: "Publicado el 30 de noviembre: la página pública de Herramientas ahora incluye las preguntas frecuentes de las 27 herramientas en formato para buscadores (FAQPage), así cada herramienta explica qué hace y qué cubre. Los títulos y descripciones por herramienta quedan guardados para las futuras páginas de cada herramienta; hoy no hay páginas por herramienta y sus enlaces siguen sin existir a propósito. Solo SEO y contenido, sin tocar usuarios, trading real ni pagos. Trading real sigue apagado y las etiquetas de simulación intactas.",
   },
   {
     date: "2026-11-26",

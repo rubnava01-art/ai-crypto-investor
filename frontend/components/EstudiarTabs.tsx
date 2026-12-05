@@ -65,7 +65,7 @@ export function EstudiarTabs({ sections, activeId, onSelect, onPrev, onNext }: E
   }, [activeId, sections, g.sectionAnnounce]);
 
   return (
-    <nav aria-label={g.navAria} className="sticky top-0 z-10 -mx-4 border-b border-zinc-800 bg-zinc-950/95 px-4 backdrop-blur sm:-mx-6 sm:px-6">
+    <nav aria-label={g.navAria} className="sticky top-0 z-10 -mx-4 border-b border-zinc-800 bg-zinc-950 px-4 sm:-mx-6 sm:px-6">
       <div className="flex items-center gap-1 py-2">
         <button type="button" aria-label={g.prevSection} onClick={onPrev} disabled={activeIndex === 0} className={arrowBtn}>
           ‹

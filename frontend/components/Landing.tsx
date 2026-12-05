@@ -21,7 +21,7 @@ import { Skeleton } from "./Skeleton";
 // Rediseño fintech 2026-11-14 (Agente 2): el héroe lo compone <Hero />
 // (Agente UX/UI) con la calculadora existente como children; la franja
 // de confianza la compone <TrustStrip /> con SOLO números reales
-// derivados del código (25 módulos, 4 pilares, 3 planes, 14 días
+// derivados del código (26 módulos, 4 pilares, 3 planes, 14 días
 // gratis, 2 idiomas). Fallbacks de carga con <Skeleton />.
 const sectionLoading = () => <SectionLoadingSkeleton />;
 function SectionLoadingSkeleton() {
@@ -94,7 +94,7 @@ const HerramientasSection = dynamic(
  * van marcados con "(solo admin)". */
 
 const CTA_CLASS =
-  "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition-all duration-200 hover:bg-blue-700 hover:shadow-blue-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 motion-safe:active:scale-[0.98] sm:w-auto";
+  "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition-colors duration-200 hover:bg-blue-700 hover:shadow-blue-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:w-auto";
 
 function StartFreeCta({ label }: { label: string }) {
   return (
@@ -132,7 +132,7 @@ export function Landing() {
   // Resto de módulos reales (ModuleNav / t.nav), fuera de los 4 pilares
   // (Invertir, Estudiar, Crear ya son tarjetas) y de Inicio (la propia
   // portada). Se deriva de MODULES (M8): si el menú cambia, la lista y
-  // el "25 módulos" cambian solos. Solo nombres: la lista completa vive
+  // el "26 módulos" cambian solos. Solo nombres: la lista completa vive
   // en el menú al entrar.
   const moreModules = landingModuleKeys();
   // Módulos extra agrupados por categoría (Fase 4): las 4 categorías +
@@ -310,10 +310,10 @@ export function Landing() {
             en la sección de planes, justo después de los módulos.
             C5 (2026-11-14): precios mucho más grandes (el precio manda)
             y píldora de prueba gratis más prominente. */}
-        <section aria-label={p.title} className="mt-6 rounded-xl border border-blue-500/30 bg-blue-500/[0.07] px-4 py-6 backdrop-blur sm:px-6 sm:py-7">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-6">
+        <section aria-label={p.title} className="mt-6 rounded-xl border border-blue-500/30 bg-blue-500/[0.07] px-4 py-6 sm:px-6 sm:py-7">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-white/10">
             {stripPlans.map((plan) => (
-              <div key={plan.name} className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 sm:flex-col sm:items-start sm:gap-y-2">
+              <div key={plan.name} className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 sm:flex-col sm:items-start sm:gap-y-2 sm:px-6 sm:first:pl-0 sm:last:pr-0">
                 <span className="text-sm font-semibold text-slate-200">{plan.name}</span>
                 <span className="flex items-baseline gap-1.5">
                   <span className="text-4xl font-extrabold tabular-nums tracking-tight text-slate-50 sm:text-5xl">{plan.price}</span>
@@ -336,17 +336,17 @@ export function Landing() {
         </section>
 
         {/* Módulos: 4 bloques verticales (uno por pilar) con mini-panel
-            honesto y CTA propio; después, la lista de 25 módulos. Los
+            honesto y CTA propio; después, la lista de 26 módulos. Los
             mini-paneles son estáticos (sin fetch, sin token, sin datos
             falsos); el contenido de ejemplo va etiquetado "Ejemplo". */}
-        <section aria-label={l.modulesTitle} className="border-t border-slate-800/80 py-10 sm:py-12">
+        <section aria-label={l.modulesTitle} className="border-t border-slate-800/80 py-14 sm:py-20">
           <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.modulesTitle}</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
             {l.modulesIntro}
           </p>
-          <div className="mt-6 space-y-6">
+          <div className="mt-8 space-y-8">
             {pillars.map((pillar, i) => (
-              <article key={pillar.id} id={pillar.id} aria-label={pillar.title} className="scroll-mt-20 rounded-xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur transition-colors duration-200 hover:border-emerald-500/30 sm:p-6">
+              <article key={pillar.id} id={pillar.id} aria-label={pillar.title} className="fintech-card scroll-mt-20 p-5 transition-colors duration-200 hover:border-emerald-500/30 sm:p-6">
                 <h3 className="text-lg font-bold text-slate-50">{pillar.title}</h3>
                 <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">{pillar.desc}</p>
                 {/* Mini-panel Invertir: evaluador de estrategia (estático). */}
@@ -452,14 +452,14 @@ export function Landing() {
         <HerramientasSection />
 
         {/* Seguridad y Transparencia: solo hechos reales (Fase 2). */}
-        <section aria-label={l.securityTitle} className="border-t border-slate-800/80 py-10 sm:py-12">
+        <section aria-label={l.securityTitle} className="border-t border-slate-800/80 py-14 sm:py-20">
           <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.securityTitle}</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
             {l.securityIntro}
           </p>
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
             {securityItems.map((item) => (
-              <article key={item.title} className="rounded-xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur">
+              <article key={item.title} className="fintech-card p-5">
                 <h3 className="text-base font-bold text-slate-50">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-400">{item.body}</p>
               </article>
@@ -471,14 +471,14 @@ export function Landing() {
         <LandingAi />
 
         {/* Para cada etapa: Empieza / Crece / Escala → su plan. */}
-        <section id="etapas" aria-label={l.stageTitle} className="scroll-mt-20 border-t border-slate-800/80 py-10 sm:py-12">
+        <section id="etapas" aria-label={l.stageTitle} className="scroll-mt-20 border-t border-slate-800/80 py-14 sm:py-20">
           <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.stageTitle}</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
             {l.stageIntro}
           </p>
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
             {stages.map((s) => (
-              <article key={s.stage} className="flex flex-col rounded-xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur transition-colors duration-200 hover:border-emerald-500/30">
+              <article key={s.stage} className="fintech-card flex flex-col p-5 transition-colors duration-200 hover:border-emerald-500/30">
                 <h3 className="text-lg font-bold text-slate-50">{s.stage}</h3>
                 <p className="mt-2 text-base font-semibold text-slate-100">{s.name}</p>
                 <p className="mt-1 flex-1 text-sm leading-relaxed text-slate-400">{s.tag}</p>
@@ -497,13 +497,8 @@ export function Landing() {
             C5 (2026-11-14): sección más grande y jerárquica — título
             mayor, más aire, y la prueba gratis como píldora prominente
             junto al título (todo de t.planes, sin cifras nuevas). */}
-        <section id="planes" aria-label={l.plansTitle} className="scroll-mt-20 border-t border-slate-800/80 py-12 sm:py-16">
+        <section id="planes" aria-label={l.plansTitle} className="scroll-mt-20 border-t border-slate-800/80 py-14 sm:py-20">
           <h2 className="text-3xl font-bold tracking-tight text-slate-50 sm:text-4xl">{l.plansTitle}</h2>
-          <p className="mt-3">
-            <span className="inline-block rounded-full bg-emerald-500/15 px-3.5 py-1.5 text-sm font-bold text-emerald-300">
-              {p.trialBadge}
-            </span>
-          </p>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
             {l.plansIntro}
           </p>
@@ -518,11 +513,11 @@ export function Landing() {
         </section>
 
         {/* Cómo empezar */}
-        <section aria-label={l.howTitle} className="border-t border-slate-800/80 py-10 sm:py-12">
+        <section aria-label={l.howTitle} className="border-t border-slate-800/80 py-14 sm:py-20">
           <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.howTitle}</h2>
-          <ol className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <ol className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
             {steps.map((s) => (
-              <li key={s.n} className="rounded-xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur transition-colors duration-200 hover:border-emerald-500/30">
+              <li key={s.n} className="fintech-card p-5 transition-colors duration-200 hover:border-emerald-500/30">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-base font-extrabold tabular-nums text-white shadow-lg shadow-blue-600/25">
                   {s.n}
                 </span>
@@ -534,14 +529,14 @@ export function Landing() {
         </section>
 
         {/* Preguntas frecuentes: respuestas directas (Fase 4). */}
-        <section aria-label={l.faqTitle} className="border-t border-slate-800/80 py-10 sm:py-12">
+        <section aria-label={l.faqTitle} className="border-t border-slate-800/80 py-14 sm:py-20">
           <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.faqTitle}</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
             {l.faqIntro}
           </p>
-          <dl className="mt-6 space-y-4">
+          <dl className="mt-8 space-y-4">
             {faqItems.map((item) => (
-              <div key={item.q} className="rounded-xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur">
+              <div key={item.q} className="fintech-card p-5">
                 <dt className="text-base font-bold text-slate-50">{item.q}</dt>
                 <dd className="mt-1.5 text-sm leading-relaxed text-slate-400">{item.a}</dd>
               </div>
@@ -550,7 +545,7 @@ export function Landing() {
         </section>
 
         {/* Cierre final: CTA + microcopy de activación por admin. */}
-        <section aria-label={l.finalTitle} className="border-t border-slate-800/80 py-10 text-center sm:py-12">
+        <section aria-label={l.finalTitle} className="border-t border-slate-800/80 py-14 text-center sm:py-20">
           <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.finalTitle}</h2>
           <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
             {l.finalDesc}
@@ -566,10 +561,10 @@ export function Landing() {
           pb-20 en móvil para que esta barra fija no tape el cierre ni
           el footer al llegar al final (la barra mide ~64 px). */}
       {showStickyCta && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800/80 bg-[#0B0F19]/95 backdrop-blur sm:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800/80 bg-[#0B0F19] sm:hidden">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
             <p className="min-w-0 text-xs leading-snug text-slate-400">
-              {p.trialBadge} · {p.nameEsencial} {p.priceEsencial}
+              {p.trialBadge}, {p.nameEsencial} {p.priceEsencial}
               {p.perMonth}
             </p>
             <Link href="/login?mode=register" className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">

@@ -108,7 +108,7 @@ export function AiAssistant() {
             {lessons.calibration.length > 0 && (
               <ul className="mt-3 space-y-2 text-xs">
                 {lessons.calibration.map((c) => (
-                  <li key={c.bucket} className="flex flex-wrap items-center gap-2 font-mono">
+                  <li key={c.bucket} className="flex flex-wrap items-center gap-2 fintech-nums">
                     <span className="text-zinc-400">{c.bucket}</span>
                     <span className="text-zinc-400">
                       {t.ai.calibration.replace("{claimed}", String(c.claimed_avg_pct)).replace("{actual}", String(c.actual_win_pct)).replace("{n}", String(c.n))}

@@ -74,7 +74,6 @@ const ICONS = {
       <path d="M19 8v6M22 11h-6" />
     </>
   ),
-  sparkle: <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />,
   check: <path d="M20 6L9 17l-5-5" />,
   home: <path d="M3 12l9-9 9 9M5 10v10h14V10M9 20v-6h6v6" />,
   users: (
@@ -145,7 +144,7 @@ function ProfileBottomNav() {
     <>
       <nav
         aria-label={t.perfil.moreTitle}
-        className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-lg items-end justify-between rounded-full border border-zinc-700/80 bg-zinc-900/95 px-2 py-2 shadow-2xl backdrop-blur"
+        className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-lg items-end justify-between rounded-full border border-zinc-700/80 bg-zinc-900 px-2 py-2 shadow-2xl"
       >
         <Link href="/inicio" className={itemCls(pathname === "/inicio")}>
           <Icon size={22}>{ICONS.home}</Icon>
@@ -160,10 +159,9 @@ function ProfileBottomNav() {
           aria-label={t.perfil.navAi}
           className="flex flex-col items-center gap-0.5"
         >
-          <span className="-mt-8 flex h-14 w-14 items-center justify-center rounded-full bg-amber-400 text-zinc-950 shadow-lg ring-4 ring-zinc-900 transition-transform hover:scale-105">
-            <Icon size={26}>{ICONS.sparkle}</Icon>
+          <span className="-mt-8 flex h-14 w-14 items-center justify-center rounded-full bg-amber-400 text-zinc-950 shadow-lg ring-4 ring-zinc-900 transition-colors">
+            <span className="text-lg font-extrabold leading-none">{t.perfil.navAi}</span>
           </span>
-          <span className="-mt-0.5 text-[11px] font-semibold text-amber-300">{t.perfil.navAi}</span>
         </Link>
         <Link href="/business" className={itemCls(pathname === "/business")}>
           <Icon size={22}>{ICONS.briefcase}</Icon>
@@ -588,7 +586,7 @@ export function PerfilPanel() {
 
   const shareCard = async () => {
     if (!profileUrl) return;
-    const text = `${displayName} (@${profile?.username}) · Grow Business Platform`;
+    const text = `${displayName} (@${profile?.username}), Grow Business Platform`;
     if (typeof navigator !== "undefined" && "share" in navigator) {
       try {
         await navigator.share({ title: t.perfil.title, text, url: profileUrl });
@@ -803,7 +801,7 @@ export function PerfilPanel() {
                 onClick={() => fileRef.current?.click()}
                 disabled={photoBusy}
                 aria-label={t.perfil.editPhotoAria}
-                className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full bg-zinc-100 text-zinc-900 shadow-md ring-2 ring-zinc-900 transition-transform hover:scale-105 disabled:opacity-60"
+                className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full bg-zinc-100 text-zinc-900 shadow-md ring-2 ring-zinc-900 transition-colors disabled:opacity-60"
               >
                 <Icon size={16}>{ICONS.camera}</Icon>
               </button>
@@ -932,7 +930,6 @@ export function PerfilPanel() {
                   href="/crear"
                   className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-violet-500"
                 >
-                  <Icon size={18}>{ICONS.sparkle}</Icon>
                   {t.perfil.createCta}
                   <span className="font-normal text-violet-200">{t.perfil.createHint}</span>
                 </Link>

@@ -70,7 +70,7 @@ export function JuegoQuiz() {
         <button
           type="button"
           onClick={restart}
-          className="mt-4 flex min-h-[44px] items-center rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-800 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60"
+          className="mt-4 flex min-h-[44px] items-center rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60"
         >
           {j.quizRestart}
         </button>
@@ -119,7 +119,7 @@ export function JuegoQuiz() {
               onClick={() => pick(i)}
               disabled={answered}
               aria-pressed={isPicked}
-              className={`flex min-h-[44px] w-full items-center rounded-xl border px-4 py-3 text-left text-sm font-semibold text-zinc-100 transition-colors motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${cls}`}
+              className={`flex min-h-[44px] w-full items-center rounded-xl border px-4 py-3 text-left text-sm font-semibold text-zinc-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${cls}`}
             >
               {opt}
             </button>
@@ -135,7 +135,7 @@ export function JuegoQuiz() {
           <button
             type="button"
             onClick={next}
-            className="flex min-h-[44px] items-center rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-800 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60"
+            className="flex min-h-[44px] items-center rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60"
           >
             {index + 1 >= total ? j.quizFinish : j.quizNext}
           </button>

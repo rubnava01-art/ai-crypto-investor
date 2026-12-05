@@ -302,7 +302,7 @@ export default function DashboardPage() {
   return (
     <main className="relative mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <SkipLink label={t.shell.skipLink} />
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-4 sm:mb-8">
+      <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
             <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
@@ -310,7 +310,7 @@ export default function DashboardPage() {
           </p>
           <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t.dashboard.title}</h1>
           <p className="text-sm text-slate-400">
-            Grow Business Platform — {system ? <>{t.dashboard.modeLabel} <span className="font-mono">{system.mode}</span></> : t.dashboard.loading}
+            Grow Business Platform — {system ? <>{t.dashboard.modeLabel} <span>{system.mode}</span></> : t.dashboard.loading}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -337,7 +337,7 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <div className="mb-6 sm:mb-8">
+      <div className="mb-10">
         <ModuleNav />
       </div>
 
@@ -345,7 +345,7 @@ export default function DashboardPage() {
           aún no la completó (estado en localStorage por usuario; el
           componente no renderiza nada si ya está hecha). */}
       {me && (
-        <div className="mb-6 sm:mb-8">
+        <div className="mb-10">
           <OnboardingWizard username={me.username} isAdmin={!!me.is_admin} />
         </div>
       )}
@@ -353,7 +353,7 @@ export default function DashboardPage() {
       {/* Fase 4 mejoras-v1, tarea 7: lo urgente del día con datos
           reales (o ejemplos etiquetados si no hay nada urgente). */}
       {me && (
-        <div className="mb-6 sm:mb-8">
+        <div className="mb-10">
           <HoyPanel username={me.username} />
         </div>
       )}
@@ -384,24 +384,24 @@ export default function DashboardPage() {
         </p>
       )}
 
-      <section id="contenido" tabIndex={-1} aria-label={t.dashboard.heroHeading} className="mb-6 outline-none sm:mb-8">
+      <section id="contenido" tabIndex={-1} aria-label={t.dashboard.heroHeading} className="mb-10 outline-none">
         <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-100">
           <span aria-hidden="true" className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
           {t.dashboard.heroHeading}
         </h2>
-      <div className="mb-5">
+      <div className="mb-8">
         <MarketPanel />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
         {/* Equity & balance */}
-        <Panel title={t.dashboard.capitalTitle} badge={<DemoBadge quiet />}>
+        <Panel roomy title={t.dashboard.capitalTitle} badge={<DemoBadge quiet />}>
           {balances ? (
             <div>
               <p className="text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">{money(balances.equity_usd)}</p>
               <p className="mt-1 text-sm text-slate-400">
                 {t.dashboard.available} <span className="text-slate-200">{money(balances.available_usd)}</span>{" "}
-                <span className="font-mono text-xs">{balances.currency}</span>
+                <span className="text-xs">{balances.currency}</span>
               </p>
               <p className="mt-3 text-xs text-slate-400">{t.dashboard.asOf} {time(balances.as_of_utc)}</p>
             </div>
@@ -426,7 +426,7 @@ export default function DashboardPage() {
             onExecuted={load}
           />
         ) : me ? (
-          <Panel title={t.dashboard.investInfoTitle}>
+          <Panel roomy title={t.dashboard.investInfoTitle}>
             {/* Fase 2 mejoras-v1, tarea 2: la tarjeta informativa de
                 Invertir para cuentas Prueba también lleva el aviso. */}
             <SimulacionAviso />
@@ -453,19 +453,19 @@ export default function DashboardPage() {
         </h2>
       <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
         {/* System status */}
-        <Panel title={t.dashboard.systemTitle} badge={<DemoBadge quiet />}>
+        <Panel roomy title={t.dashboard.systemTitle} badge={<DemoBadge quiet />}>
           {system ? (
             <dl className="space-y-2.5 text-sm">
               {[
                 [t.dashboard.exchangeConnected, <StatusDot key="e" on={system.exchange_connected} srText={system.exchange_connected ? t.reliability.statusConnected : t.reliability.statusDisconnected} />],
                 [t.dashboard.scanner, <StatusDot key="s" on={system.scanner_running} srText={system.scanner_running ? t.dashboard.running : t.dashboard.stopped} />],
-                [t.dashboard.simulationMode, <span key="m" className="font-mono">{system.simulation_mode}</span>],
+                [t.dashboard.simulationMode, <span key="m">{system.simulation_mode}</span>],
                 [t.dashboard.killSwitch, <span key="k" className={system.kill_switch ? "font-semibold text-red-400" : ""}>{system.kill_switch ? t.dashboard.killOn : t.dashboard.killOff}</span>],
-                [t.dashboard.dataSource, <span key="d" className="font-mono">{system.data_source}</span>],
+                [t.dashboard.dataSource, <span key="d">{system.data_source}</span>],
                 [t.dashboard.database, dbStatus == null
-                  ? <span key="db" className="font-mono text-xs">—</span>
+                  ? <span key="db" className="text-xs">—</span>
                   : <StatusDot key="db" on={dbStatus === "ok"} />],
-                [t.dashboard.lastUpdate, <span key="u" className="font-mono text-xs">{time(system.last_update_utc)}</span>],
+                [t.dashboard.lastUpdate, <span key="u" className="fintech-nums text-xs">{time(system.last_update_utc)}</span>],
               ].map(([label, value]) => (
                 <div key={label as string} className="flex items-center justify-between gap-2">
                   <dt className="text-slate-400">{label}</dt>
@@ -481,7 +481,7 @@ export default function DashboardPage() {
         </Panel>
 
         {/* Strategies */}
-        <Panel title={t.dashboard.strategiesTitle}>
+        <Panel roomy title={t.dashboard.strategiesTitle}>
           {strategies ? (
             strategies.length === 0 ? (
               <EmptyState text={t.dashboard.noStrategies} />
@@ -506,7 +506,7 @@ export default function DashboardPage() {
         </Panel>
 
         {/* Logs feed */}
-        <Panel title={t.dashboard.logsTitle}>
+        <Panel roomy title={t.dashboard.logsTitle}>
           {logs ? (
             logs.length === 0 ? (
               <EmptyState text={t.dashboard.noLogs} />
@@ -547,7 +547,7 @@ export default function DashboardPage() {
         </h2>
       <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
         {/* Scanner controls */}
-        <Panel title={t.dashboard.scannerControlsTitle}>
+        <Panel roomy title={t.dashboard.scannerControlsTitle}>
           <div className="flex items-center gap-3">
             <StatusDot on={scanning} srText={scanning ? t.dashboard.running : t.dashboard.stopped} />
             <span className="text-sm text-slate-300">{scanning ? t.dashboard.running : t.dashboard.stopped}</span>
@@ -575,7 +575,7 @@ export default function DashboardPage() {
         </Panel>
 
         {/* Simulation mode */}
-        <Panel title={t.dashboard.simulationMode}>
+        <Panel roomy title={t.dashboard.simulationMode}>
           {sim ? (
             <div>
               <select aria-label={t.dashboard.simModeAria}
@@ -601,7 +601,7 @@ export default function DashboardPage() {
         </Panel>
 
         {/* Risk limits + kill switch */}
-        <Panel title={t.dashboard.riskTitle} badge={<DemoBadge quiet />} accent>
+        <Panel roomy title={t.dashboard.riskTitle} badge={<DemoBadge quiet />} accent>
           {risk ? (
             <div>
               <dl className="space-y-2 text-sm">
@@ -614,7 +614,7 @@ export default function DashboardPage() {
                 ].map(([label, value]) => (
                   <div key={label} className="flex items-center justify-between">
                     <dt className="text-slate-400">{label}</dt>
-                    <dd className="font-mono">{value}</dd>
+                    <dd className="fintech-nums">{value}</dd>
                   </div>
                 ))}
               </dl>
@@ -661,7 +661,7 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
         {/* P&L + drawdown */}
-        <Panel title={t.dashboard.pnlTitle} badge={<DemoBadge quiet />}>
+        <Panel roomy title={t.dashboard.pnlTitle} badge={<DemoBadge quiet />}>
           {performance ? (
             <dl className="space-y-2 text-sm">
               {[
@@ -672,7 +672,7 @@ export default function DashboardPage() {
               ].map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between">
                   <dt className="text-slate-400">{label}</dt>
-                  <dd className="font-mono">{value}</dd>
+                  <dd className="fintech-nums">{value}</dd>
                 </div>
               ))}
               <p className="pt-2 text-xs text-slate-400">{t.dashboard.asOf} {time(performance.as_of_utc)}</p>
@@ -688,7 +688,7 @@ export default function DashboardPage() {
         <SignalsPanel signals={signals} offline={offline} time={timeLA} />
 
         {/* Operations */}
-        <Panel title={t.dashboard.operationsTitle}>
+        <Panel roomy title={t.dashboard.operationsTitle}>
           {operations ? (
             operations.orders.length === 0 && operations.trades.length === 0 ? (
               <EmptyState text={t.dashboard.noOrdersOrTrades} />

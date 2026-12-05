@@ -667,7 +667,7 @@ function LogsPanel({ isAdmin, refreshKey }: { isAdmin: boolean; refreshKey: numb
         <>
         <ul className="space-y-3">
           {rows.map((r) => (
-            <li key={r.id} className={`rounded-xl border border-zinc-800 border-l-4 bg-zinc-950/60 p-3.5 ${r.status === "enviado" ? "border-l-emerald-500" : "border-l-amber-400"}`}>
+            <li key={r.id} className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3.5">
               <div className="flex flex-wrap items-baseline gap-2">
                 <span className="text-sm font-semibold text-zinc-100">{r.subject || t.correos.noSubject}</span>
                 <span className="text-sm text-zinc-400">→ {r.contact_name}</span>
@@ -775,8 +775,6 @@ function MensajesContactoPanel({ isAdmin }: { isAdmin: boolean }) {
 
   const statusLabel = (estado: ContactoMensajeEstado) =>
     estado === "nuevo" ? c.inboxStatusNuevo : estado === "leído" ? c.inboxStatusLeido : c.inboxStatusRespondido;
-  const statusBorderCls = (estado: ContactoMensajeEstado) =>
-    estado === "nuevo" ? "border-l-amber-400" : estado === "leído" ? "border-l-sky-400" : "border-l-emerald-500";
   const statusBadgeCls = (estado: ContactoMensajeEstado) =>
     estado === "nuevo"
       ? "bg-amber-500/15 text-amber-300"
@@ -822,7 +820,7 @@ function MensajesContactoPanel({ isAdmin }: { isAdmin: boolean }) {
           <>
             <ul className="space-y-3">
               {rows.map((r) => (
-                <li key={r.id} className={`rounded-xl border border-zinc-800 border-l-4 bg-zinc-950/60 p-3.5 ${statusBorderCls(r.estado)}`}>
+                <li key={r.id} className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3.5">
                   <div className="flex flex-wrap items-baseline gap-2">
                     <span className="text-sm font-semibold text-zinc-100">{r.nombre}</span>
                     <span className="text-sm text-zinc-400">{r.email}</span>

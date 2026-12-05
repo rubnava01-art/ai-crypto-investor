@@ -24,7 +24,7 @@ export function RutasPanel() {
             <Link
               key={roadmap.slug}
               href={`/estudiar/rutas/${roadmap.slug}`}
-              className="flex min-h-[44px] flex-col justify-center gap-0.5 rounded-xl border border-zinc-700 bg-zinc-900/70 px-4 py-3 transition-colors hover:border-sky-500 hover:bg-zinc-800 active:bg-zinc-700 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60"
+              className="flex min-h-[44px] flex-col justify-center gap-0.5 rounded-xl border border-zinc-700 bg-zinc-900/70 px-4 py-3 transition-colors hover:border-sky-500 hover:bg-zinc-800 active:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60"
             >
               <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-zinc-100">
                 {r[roadmap.titleKey]}
@@ -53,7 +53,7 @@ export function RutasPanel() {
           href="/estudiar/rutas"
           className="inline-flex min-h-[44px] items-center rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
-          {r.panelCta} →
+          {r.panelCta}
         </Link>
       </div>
     </section>

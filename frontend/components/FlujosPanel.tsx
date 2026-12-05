@@ -893,7 +893,7 @@ export function FlujosPanel() {
               >
                 −
               </button>
-              <span className="min-w-[3.5rem] text-center font-mono text-xs tabular-nums text-zinc-300" aria-live="off">
+              <span className="min-w-[3.5rem] text-center fintech-nums text-xs text-zinc-300" aria-live="off">
                 {/* B-3: escala EFECTIVA (ajuste × zoom manual), no solo el zoom
                     manual: en móvil el ajuste es ~0,3 y "100 %" mentía. */}
                 {Math.round(canvasScale * 100)}%

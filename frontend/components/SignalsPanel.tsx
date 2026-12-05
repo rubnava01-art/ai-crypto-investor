@@ -66,7 +66,7 @@ export function SignalsPanel({ signals, offline, time }: SignalsPanelProps) {
                   <span className="font-mono font-semibold">{sig.symbol}</span>
                   <span className={`shrink-0 font-bold uppercase ${sideColor[sig.side]}`}>{sideLabel[sig.side]}</span>
                 </div>
-                <div className="mt-2 grid grid-cols-1 gap-1 font-mono text-xs text-slate-400 sm:grid-cols-3">
+                <div className="mt-2 grid grid-cols-1 gap-1 fintech-nums text-xs text-slate-400 sm:grid-cols-3">
                   <span>{t.dashboard.entry} {money(sig.entry_price)}</span>
                   <span>{t.dashboard.target} {money(sig.target_price)}</span>
                   <span>{t.dashboard.invalidation} {money(sig.invalidation_price)}</span>
