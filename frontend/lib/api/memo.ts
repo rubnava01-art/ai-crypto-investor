@@ -77,6 +77,14 @@
 // autenticados (el GET no filtra por usuario), solo el admin escribe;
 // cada mutación invalida el prefijo /api/privacidad/items. El backend
 // SÍ los marca Cache-Control private max-age=60 (cache_control.py).
+// Excepción desde 2026-12-07: el diario de revelaciones y las
+// emociones de Espacio en lib/api/espacio.ts — mismas filas para
+// todos los lectores admin (prueba ve listas vacías por la Decisión 6
+// del 2026-11-02: son datos personales del dueño), solo el admin
+// escribe; cada mutación invalida su prefijo (/api/espacio/revelations
+// o /api/espacio/emotions). El backend SÍ las marca Cache-Control
+// private max-age=60 (cache_control.py), así que cada lista solo vive
+// en el navegador del dueño, nunca en una caché compartida.
 // Talento y
 // Planillas devuelven [] para prueba y la lista completa para admin,
 // pero el memo vive en el navegador de una sola sesión y se vacía al

@@ -80,13 +80,16 @@ export function RiesgosPanel() {
   // Filtro memorizado (2026-11-24): antes se recalculaba en cada
   // render; con la lista en memo ya no se re-pide, y el filtrado no
   // se rehace si no cambian filas o filtros.
+  // Búsqueda ampliada (2026-12-07): antes solo coincidía con riesgo,
+  // descripción y responsable; ahora también busca en la mitigación,
+  // mismo patrón que Planillas (2026-12-06). Solo filtra en cliente.
   const visible = useMemo(() => (rows ?? []).filter((r) => {
     const q = query.trim().toLowerCase();
     if (estadoFilter && r.estado !== estadoFilter) return false;
     if (probFilter && r.probabilidad !== probFilter) return false;
     if (impFilter && r.impacto !== impFilter) return false;
     if (!q) return true;
-    return [r.riesgo, r.descripcion, r.responsable].join(" ").toLowerCase().includes(q);
+    return [r.riesgo, r.descripcion, r.mitigacion, r.responsable].join(" ").toLowerCase().includes(q);
   }), [rows, query, estadoFilter, probFilter, impFilter]);
   // Conteo filtrado (2026-11-24): con búsqueda o filtros activos el
   // badge muestra "visibles / total", mismo patrón que Talento,

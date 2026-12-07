@@ -281,6 +281,12 @@ def test_cache_control_on_static_gets(client, admin_headers):
         r = client.get(path, headers=admin_headers)
         assert r.status_code == 200, (path, r.text)
         assert r.headers.get("cache-control") == "private, max-age=60", path
+    # Espacio (2026-12-07): revelaciones y emociones, mismo patrón que
+    # las demás listas gestionadas por el admin (prueba ve []).
+    for path in ("/api/espacio/revelations", "/api/espacio/emotions"):
+        r = client.get(path, headers=admin_headers)
+        assert r.status_code == 200, (path, r.text)
+        assert r.headers.get("cache-control") == "private, max-age=60", path
     # Limpieza: el proyecto de prueba no queda como dato real.
     deleted = client.delete(
         f"/api/desarrollo/projects/{created.json()['id']}",

@@ -61,11 +61,14 @@ export function TalentoPanel() {
   // (2026-11-24) y Planillas — antes se recalculaba en cada render;
   // con la lista en memo ya no se re-pide, y el filtrado no se rehace
   // si no cambian filas o filtros.
+  // Búsqueda ampliada (2026-12-07): antes solo coincidía con nombre,
+  // puesto y contacto; ahora también busca en las notas del empleado,
+  // mismo patrón que Planillas (2026-12-06). Solo filtra en cliente.
   const visible = useMemo(() => (rows ?? []).filter((r) => {
     if (estadoFilter !== "todos" && r.estado !== estadoFilter) return false;
     const q = query.trim().toLowerCase();
     if (!q) return true;
-    return [r.nombre, r.puesto, r.contacto].join(" ").toLowerCase().includes(q);
+    return [r.nombre, r.puesto, r.contacto, r.notas].join(" ").toLowerCase().includes(q);
   }), [rows, query, estadoFilter]);
   // Conteo filtrado (2026-11-21): con búsqueda o filtro activo el badge
   // muestra "visibles / total", mismo patrón que Facturas; sin filtro,

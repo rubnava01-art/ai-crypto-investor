@@ -91,6 +91,13 @@ invoices list carries client names/contact details, so `private`
   trade-off: same rows for every authenticated reader — the GET does
   not filter per user — only the admin writes, every in-app mutation
   invalidates the client memo in lib/api/privacidad.ts.)
+- /api/espacio/revelations, /api/espacio/emotions — journal and
+  emotion check-ins (2026-12-07; same trade-off: same rows for every
+  admin reader — prueba gets [] by Decisión 6, 2026-11-02, since
+  these are the owner's personal data — only the admin writes, every
+  in-app mutation invalidates the client memo in lib/api/espacio.ts
+  and the panel reloads after each save. `private` keeps each list in
+  the owner's own browser only, never in a shared cache.)
 
 Deliberately NOT cached: /api/dashboard (per-user aggregate),
 /api/market/prices and /api/market/ticker (live data with their own
@@ -126,6 +133,8 @@ _CACHEABLE_GET_PATHS = frozenset(
         "/api/dashboard/hoy",
         "/api/business/marketing/citas",
         "/api/privacidad/items",
+        "/api/espacio/revelations",
+        "/api/espacio/emotions",
     }
 )
 
