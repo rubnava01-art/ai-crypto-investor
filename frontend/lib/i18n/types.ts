@@ -141,6 +141,9 @@ export type Dictionary = {
   // Herramientas vendibles (TBT-Herramientas, FASE 2, 2026-11-24): sección
   // pública #herramientas y página /herramientas. Mismo patrón Record.
   herramientas: Record<string, string>;
+  // Recursos (2026-12-06): página pública /recursos — problemas, camino
+  // guiado, catálogo y calculadora de publicidad. Mismo patrón Record.
+  recursos: Record<string, string>;
   // Envíos internacionales (prototipo 2026-11-25, Fase 2 Nivel 1):
   // calculadora comparativa + guía USDC→Bitso→SPEI + seguimiento
   // simulado. Todo el texto en español; la simulación no mueve dinero.

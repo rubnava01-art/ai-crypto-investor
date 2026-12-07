@@ -39,6 +39,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    // Recursos (2026-12-06): página pública, mismo patrón que
+    // /herramientas (PublicNav + contenido sin sesión).
+    {
+      url: `${base}/recursos`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
     {
       url: `${base}/herramientas/envios`,
       lastModified: new Date(),

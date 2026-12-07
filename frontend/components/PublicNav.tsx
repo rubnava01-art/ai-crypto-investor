@@ -7,9 +7,10 @@ import { LanguageToggle, useLanguage } from "../lib/i18n";
 import { getToken } from "../lib/api";
 
 /** Menú público (2026-11-12): lo que ve un visitante sin sesión.
- * Seis ítems — Inicio, Herramientas, Planes, Contacto, Registrarse,
- * Login — y nada más (TBT-Herramientas, FASE 2, A-3, 2026-11-24: se
- * añaden Herramientas y Planes; antes eran cuatro). Inicio va a la
+ * Ocho ítems — Inicio, Herramientas, Recursos, Tienda, Planes,
+ * Contacto, Registrarse, Login — y nada más (TBT-Herramientas, FASE 2,
+ * A-3, 2026-11-24: se añaden Herramientas y Planes; antes eran cuatro;
+ * Tienda 2026-12-03, Recursos 2026-12-06). Inicio va a la
  * landing (/), Herramientas a /herramientas, Planes a /planes (pública
  * desde Fase 4 mejoras-v1, tarea 2), Contacto a /contacto, Registrarse
  * a /login?mode=register (la página de login preselecciona el modo
@@ -45,6 +46,8 @@ export function PublicNav({ variant = "dark" }: { variant?: "dark" | "onBlue" } 
   const visitorItems = [
     { href: "/", label: t.publicNav.home, key: "home" },
     { href: "/herramientas", label: t.publicNav.tools, key: "tools" },
+    // Recursos (2026-12-06): página pública, tras Herramientas.
+    { href: "/recursos", label: t.publicNav.resources, key: "resources" },
     // Tienda (2026-12-03): escaparate público, como Herramientas y Planes.
     { href: "/tienda", label: t.publicNav.store, key: "store" },
     { href: "/planes", label: t.publicNav.plans, key: "plans" },
@@ -56,6 +59,7 @@ export function PublicNav({ variant = "dark" }: { variant?: "dark" | "onBlue" } 
     ? [
         { href: "/", label: t.publicNav.home, key: "home" },
         { href: "/herramientas", label: t.publicNav.tools, key: "tools" },
+        { href: "/recursos", label: t.publicNav.resources, key: "resources" },
         { href: "/tienda", label: t.publicNav.store, key: "store" },
         { href: "/planes", label: t.publicNav.plans, key: "plans" },
         { href: "/contacto", label: t.publicNav.contact, key: "contact" },
@@ -87,6 +91,7 @@ export function PublicNav({ variant = "dark" }: { variant?: "dark" | "onBlue" } 
             const active =
               (item.key === "home" && pathname === "/" && !registerMode) ||
               (item.key === "tools" && pathname === "/herramientas") ||
+              (item.key === "resources" && pathname === "/recursos") ||
               (item.key === "plans" && pathname === "/planes") ||
               (item.key === "contact" && pathname === "/contacto") ||
               (item.key === "register" && pathname === "/login" && registerMode) ||
