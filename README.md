@@ -1,116 +1,130 @@
-# AI CRYPTO INVESTOR
+# Grow Business Platform
 
-Quantitative crypto trading platform (BTC/USD, ETH/USD) — $20 initial capital.
-Phase 1: repository structure, configuration, and basic dashboard.
+Sistema multifunción para operar un negocio desde un solo lugar: estudiar, invertir, crear, vender y gestionar clientes, facturas, inventario y equipo.
 
-> **Risk warning:** trading crypto can lose the entire capital. Stop-loss orders
-> do not guarantee execution price. Demo mode uses simulated data and money —
-> nothing here represents real funds. See `docs/risk-disclaimer.md`.
+Antes se llamó AI Crypto Investor y empezó como una plataforma de trading de cripto. Hoy el trading es solo uno de sus módulos — y sigue en simulación.
 
-## Status
+🌐 En vivo: https://crypto-investor-web.onrender.com
+🔌 API: https://crypto-investor-api.onrender.com
 
-Phases 1–7 complete. The app starts, serves a dashboard with clearly-labeled
-DEMO data, ingests live Kraken/Coinbase market data, evaluates the
-trend+momentum strategy with server-side risk enforcement, backtests and paper
-trades, connects read-only to Kraken (keys via env), executes
-simulation/paper/sandbox test orders, and ships security hardening + HTTPS
-deploy config (see Phase 8 gate in `docs/IMPLEMENTED-vs-PENDING.md`).
-Real trading is hard-disabled.
+> **Aviso:** la inversión real está apagada. Todo lo de Invertir corre en simulación con datos DEMO claramente etiquetados. Nada aquí representa fondos reales. Ver `docs/risk-disclaimer.md`.
 
-Live exchange connection needs the user's read-only Kraken keys (Phase 5 live
-check pending).
+## Qué hace
 
-## Quick start (development)
+| Módulo | Para qué sirve |
+|---|---|
+| **Estudiar** | Academia, clases, videos, manuales y recomendaciones de aprendizaje |
+| **Invertir** | Señales, simulación y paper trading de BTC/ETH (simulación; trading real apagado) |
+| **Crear** | Generación de copias y contenido con IA |
+| **Gestor de Clientes (CRM)** | Contactos, origen, etiquetas, estado, notas e historial real |
+| **Facturas** | Facturación y seguimiento de cobros |
+| **Inventario** | Control de productos y existencias |
+| **Talento humano** | Gestión del equipo y planillas |
+| **Gestión de Riesgos** | Riesgos y mitigaciones del negocio |
+| **Planillas** | Nómina y registros del personal |
+| **Análisis de datos** | Reportes BI con agregación en SQL |
+| **Espacio** | Revelaciones, emociones y notas del operador |
+| **Correos** | Bandeja y registro de envíos |
+| **Tienda** | Catálogo de productos y servicios reales (guías, academia, servicios) |
+| **Recursos** | 27 herramientas, calculadora de publicidad y rutas de aprendizaje |
+| **Referidos** | Campañas y seguimiento de referidos |
+| **Desarrollo digital** | Proyectos y etapas de desarrollo |
+| **Acceso** | Registro público y roles (prueba / admin / super admin) |
+| **Asistente** | Asistente con contexto real de la plataforma |
+| **Envíos** | Calculadora comparativa de envíos EE. UU. → México (simulación, no transmite fondos) |
 
-Requirements: Python 3.12+, Node 20+, Docker (optional).
+**Planes:** Esencial $19/mes · Crecimiento $49/mes · Negocio Total $99/mes, con 14 días de prueba gratis. Sin pasarela de pago en línea todavía: el admin activa pruebas y suscripciones.
+
+**Seguridad (protocolo Nukitch):** cifrado y endurecimiento (sesiones/JWT, cabeceras, secretos, rate limiting), auditoría diaria de vulnerabilidades y preparación post-cuántica (crypto-agility).
+
+## Estado
+
+- Plataforma unificada en vivo: FastAPI + Next.js, Postgres (Neon), desplegada en Render.
+- 861 pruebas de backend en verde (una preexistente del PDF de Academia sigue en rojo).
+- Trading real apagado por diseño: tope de $20, llave sin permiso de retiro, kill switch y solo órdenes manuales — y aun así desactivado hasta que el operador lo habilite.
+- La Tienda arranca solo con productos reales del operador; el checkout es una solicitud de pedido por contacto, no un pago en línea.
+
+## Inicio rápido (desarrollo)
+
+Requisitos: Python 3.12+, Node 20+, Docker (opcional).
 
 ```bash
-# 1. Configure
+# 1. Configurar
 cp .env.example .env
-# Edit .env: set JWT_SECRET_KEY (min 32 random chars). For a real admin
-# password, generate a bcrypt hash and set ADMIN_PASSWORD_HASH.
+# Editar .env: JWT_SECRET_KEY (mínimo 32 caracteres aleatorios).
+# Para una contraseña real de admin, generar un hash bcrypt y poner ADMIN_PASSWORD_HASH.
 
 # 2. Backend
 cd backend
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-alembic upgrade head            # create tables (or auto-created on startup)
+alembic upgrade head            # crea las tablas (o se crean solas al arrancar)
 .venv/bin/uvicorn app.main:app --reload --port 8000
-# API docs: http://localhost:8000/docs
+# Docs de la API: http://localhost:8000/docs
 
-# 3. Frontend (new terminal)
+# 3. Frontend (otra terminal)
 cd frontend
 npm install
 NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev
-# Dashboard: http://localhost:3000  (login: admin / admin in dev)
+# Web: http://localhost:3000
 
-# 4. Tests
+# 4. Pruebas
 cd backend && .venv/bin/python -m pytest tests/ -q
 ```
 
 ## Docker
 
 ```bash
-cp .env.example .env   # then edit secrets
+cp .env.example .env   # luego editar los secretos
 docker compose up --build
 # API: http://localhost:8000 · Web: http://localhost:3000
 ```
 
-## Configuration
+## Configuración
 
-All secrets via environment (`.env`, never committed). See `.env.example`
-for the full list. Key rules:
+Todos los secretos por variables de entorno (`.env`, nunca en el repo). Ver `.env.example`. Reglas clave:
 
-- `JWT_SECRET_KEY` must be long and random in any shared environment.
-- Exchange API keys are **not used before Phase 5**. When used: read-only,
-  no-withdrawal permission, IP whitelist at the exchange, stored in a secrets
-  manager (env is the minimum acceptable).
-- `REAL_TRADING_ENABLED` stays `false` until Phase 8 criteria are met
-  (30d paper trading net-positive, acceptable drawdown, all tests green,
-  operator's written confirmation).
+- `JWT_SECRET_KEY` debe ser largo y aleatorio en cualquier entorno compartido.
+- Las llaves de exchange, cuando se usen: solo lectura, sin permiso de retiro, con whitelist de IP en el exchange, guardadas en un gestor de secretos.
+- `REAL_TRADING_ENABLED` se queda en `false` hasta cumplir los criterios de la Fase 8 (paper trading neto positivo por 30 días, drawdown aceptable, todas las pruebas en verde y confirmación escrita del operador).
 
-## API overview (Phase 1)
+## API (resumen)
 
-Public: `GET /api/health`. Everything else needs `Authorization: Bearer <JWT>`
-from `POST /api/auth/login`.
+Pública: `GET /api/health`. Todo lo demás requiere `Authorization: Bearer <JWT>` de `POST /api/auth/login`.
 
-| Endpoint | Purpose |
+| Endpoint | Propósito |
 |---|---|
-| `GET /api/system/status` | mode, exchange/scanner/sim state, kill switch |
-| `GET /api/portfolio/balances` | equity/available (DEMO) |
-| `GET /api/portfolio/performance` | P&L, drawdown, fees (DEMO) |
-| `GET /api/signals` | signal list (DEMO) |
-| `GET /api/strategies` | strategy versions |
-| `POST /api/scanner/start|stop` | scanner flag |
-| `GET/POST /api/simulation/modes|mode` | sim/paper (`real` → 403) |
-| `GET /api/operations` | orders + trades (empty) |
-| `POST /api/orders` | executes simulation/paper/sandbox; `mode=real` → **403**; requires `Idempotency-Key` |
-| `GET /api/risk/limits` | risk limits |
-| `POST /api/risk/kill-switch` | emergency stop (idempotent) |
-| `GET /api/logs` | system events |
-| `GET /api/ai/status` | AI model provider + demo flag (no keys) |
-| `POST /api/ai/ask` | technical assistant Q&A (read-only, rate-limited, audited) |
-| `GET /api/ai/lessons` | learned lessons + calibration summary (Spanish) |
+| `GET /api/system/status` | modo, exchange/escáner/sim, kill switch |
+| `GET /api/portfolio/balances` | equity/disponible (DEMO) |
+| `GET /api/portfolio/performance` | P&L, drawdown, comisiones (DEMO) |
+| `GET /api/signals` | lista de señales (DEMO) |
+| `GET /api/strategies` | versiones de estrategia |
+| `POST /api/scanner/start\|stop` | bandera del escáner |
+| `GET/POST /api/simulation/modes\|mode` | sim/paper (`real` → 403) |
+| `GET /api/operations` | órdenes y operaciones |
+| `POST /api/orders` | ejecuta simulación/paper/sandbox; `mode=real` → **403**; requiere `Idempotency-Key` |
+| `GET /api/risk/limits` | límites de riesgo |
+| `POST /api/risk/kill-switch` | paro de emergencia (idempotente) |
+| `GET /api/logs` | eventos del sistema |
+| `GET /api/ai/status` | proveedor del modelo de IA y bandera demo (sin llaves) |
+| `POST /api/ai/ask` | preguntas al asistente técnico (solo lectura, con límite, auditado) |
+| `GET /api/ai/lessons` | lecciones aprendidas y resumen de calibración (español) |
 
-State-changing endpoints accept an `Idempotency-Key` header: retries with the
-same key replay the original response instead of re-executing.
+Los endpoints que cambian estado aceptan `Idempotency-Key`: reintentos con la misma clave repiten la respuesta original en vez de re-ejecutar.
 
-## Database
+## Base de datos
 
-SQLAlchemy models in `backend/app/models/tables.py` (15 tables: the 12 spec
-tables + `idempotency_keys` + `ai_explanations` + `ai_lessons`). Migrations via Alembic (`backend/alembic/`).
-SQLite in dev; Postgres in production (`DATABASE_URL`).
+Modelos SQLAlchemy en `backend/app/models/tables.py`. Migraciones con Alembic (`backend/alembic/`). SQLite en desarrollo; Postgres en producción (`DATABASE_URL`).
 
 ## Docs
 
-- `docs/decisions/engine-choice.md` — Freqtrade vs custom engine (custom chosen)
-- `docs/licenses.md` — all dependencies are MIT/Apache-2.0/BSD
-- `docs/IMPLEMENTED-vs-PENDING.md` — what exists vs what each phase adds
+- `docs/decisions/engine-choice.md` — Freqtrade vs motor propio (se eligió propio)
+- `docs/licenses.md` — todas las dependencias son MIT/Apache-2.0/BSD
+- `docs/IMPLEMENTED-vs-PENDING.md` — qué existe vs qué agrega cada fase
 - `docs/risk-disclaimer.md`
 
-## Assumptions (declared)
+## Supuestos declarados
 
-1. Single operator, single worker in Phase 1 (runtime flags are in-memory).
-2. $20 USD starting capital; spot only; no leverage (enforced from Phase 3).
-3. Demo data is clearly labeled and never presented as real.
-4. No exchange credentials exist yet; Phases 5–6 need them (read-only first).
-5. A good backtest does not imply profitability — stated in docs and UI.
+1. Un solo operador en esta fase.
+2. Capital inicial de $20 USD; solo spot; sin apalancamiento (forzado desde la Fase 3).
+3. Los datos demo están claramente etiquetados y nunca se presentan como reales.
+4. Un buen backtest no implica rentabilidad — declarado en la documentación y en la interfaz.
