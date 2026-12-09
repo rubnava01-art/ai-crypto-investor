@@ -61,6 +61,16 @@ def dashboard(user: User = Depends(get_current_user), db: Session = Depends(get_
     modulos = modulos_para(user, db)
     tiene_invertir = "invertir" in modulos
     es_admin = bool(user.is_admin)
+    # Estadísticas del portafolio en papel, una sola vez para balances y
+    # performance (2026-12-09; antes cada sección las calculaba por
+    # separado). Si falla, ambas secciones degradan a null, igual que
+    # antes fallaba cada una por su lado dentro de _safe.
+    _stats = None
+    if tiene_invertir:
+        try:
+            _stats = portfolio._paper_stats(db)
+        except Exception:
+            logger.exception("dashboard paper stats failed, degrading to null")
     return {
         # Fase 5 (2026-11-23): system_status necesita la sesión para
         # la última ingesta real — el dashboard ya la tiene y la pasa
@@ -68,8 +78,23 @@ def dashboard(user: User = Depends(get_current_user), db: Session = Depends(get_
         "system": _safe("system", lambda: _dump(system.system_status(user, db))),
         # Portfolio now computes from paper rows, so it needs the session
         # (Fase 3, M17) — the dashboard already holds one, pass it through.
-        "balances": _safe("balances", lambda: _dump(portfolio.balances(user, db))) if tiene_invertir else None,
-        "performance": _safe("performance", lambda: _dump(portfolio.performance(user, db))) if tiene_invertir else None,
+        # Optimización 2026-12-09: balances + performance compartían el
+        # mismo _paper_stats y el dashboard lo calculaba dos veces (con
+        # N+1 dentro, eran 4N consultas); ahora se calcula una sola vez
+        # y ambas respuestas se construyen desde el mismo dict.
+        "balances": (
+            _safe("balances", lambda: _dump(portfolio._balances_from_stats(_stats)))
+            if tiene_invertir and _stats is not None
+            else None
+        ),
+        "performance": (
+            _safe(
+                "performance",
+                lambda: _dump(portfolio._performance_from_stats(_stats)),
+            )
+            if tiene_invertir and _stats is not None
+            else None
+        ),
         "signals": _safe("signals", lambda: _dump(signals.list_signals(user, db))),
         "strategies": _safe("strategies", lambda: [_dump(s) for s in misc.list_strategies(user, db)]) if tiene_invertir else None,
         "modes": _safe("modes", lambda: _dump(misc.get_modes(user))) if tiene_invertir else None,

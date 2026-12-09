@@ -56,24 +56,38 @@ def _paper_stats(db: Session) -> dict:
         .all()
     )
     # Cost basis + unrealized per open trade, from stored candles.
+    # Optimización 2026-12-09: antes esto era N+1 — una consulta de
+    # fills y otra de vela por cada operación abierta (2N consultas; el
+    # dashboard llamaba a _paper_stats dos veces, así que eran 4N).
+    # Ahora son dos consultas por lotes: todos los fills de las órdenes
+    # abiertas en una sola (IN) y la última vela de cada símbolo en
+    # otra; la semántica es idéntica (misma vela más reciente por
+    # símbolo, sin filtro de timeframe, como antes).
     open_cost = Decimal("0")
     unrealized = Decimal("0")
+    open_ids = [t.order_id for t in open_trades if t.order_id is not None]
+    fills_by_order: dict[int, list[Fill]] = {}
+    if open_ids:
+        for f in db.query(Fill).filter(Fill.order_id.in_(open_ids)).all():
+            fills_by_order.setdefault(f.order_id, []).append(f)
+    symbols = {t.symbol for t in open_trades}
+    mark_by_symbol: dict[str, Decimal] = {}
+    if symbols:
+        for candle in (
+            db.query(MarketCandle)
+            .filter(MarketCandle.symbol.in_(symbols))
+            .order_by(MarketCandle.symbol, MarketCandle.open_time_utc.desc())
+            .all()
+        ):
+            # Primera fila por símbolo = la más reciente (orden DESC).
+            if candle.symbol not in mark_by_symbol:
+                mark_by_symbol[candle.symbol] = Decimal(str(candle.close))
     for trade in open_trades:
-        fills = (
-            db.query(Fill).filter(Fill.order_id == trade.order_id).all()
-        )
+        fills = fills_by_order.get(trade.order_id, []) if trade.order_id is not None else []
         qty = sum((f.quantity for f in fills), Decimal("0"))
         entry = trade.entry_price or Decimal("0")
         open_cost += entry * qty
-        last_candle = (
-            db.query(MarketCandle)
-            .filter(MarketCandle.symbol == trade.symbol)
-            .order_by(MarketCandle.open_time_utc.desc())
-            .first()
-        )
-        mark = (
-            Decimal(str(last_candle.close)) if last_candle is not None else entry
-        )
+        mark = mark_by_symbol.get(trade.symbol, entry)
         unrealized += (mark - entry) * qty
     # Drawdown from the closed-trade equity curve, in close order.
     closed = (
@@ -105,7 +119,14 @@ def _paper_stats(db: Session) -> dict:
 
 @router.get("/balances", response_model=BalancesResponse)
 def balances(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    stats = _paper_stats(db)
+    return _balances_from_stats(_paper_stats(db))
+
+
+def _balances_from_stats(stats: dict) -> BalancesResponse:
+    """Balances a partir de unas estadísticas ya calculadas (2026-12-09):
+    el dashboard compone balances + performance y antes calculaba
+    _paper_stats dos veces; ahora lo calcula una sola vez y construye
+    ambas respuestas desde el mismo dict. La respuesta es idéntica."""
     return BalancesResponse(
         equity_usd=str(stats["equity"]),
         available_usd=str(stats["available"]),
@@ -116,7 +137,11 @@ def balances(user: User = Depends(get_current_user), db: Session = Depends(get_d
 
 @router.get("/performance", response_model=PerformanceResponse)
 def performance(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    stats = _paper_stats(db)
+    return _performance_from_stats(_paper_stats(db))
+
+
+def _performance_from_stats(stats: dict) -> PerformanceResponse:
+    """Performance a partir de unas estadísticas ya calculadas (ídem)."""
     return PerformanceResponse(
         realized_pnl_usd=str(stats["realized"]),
         unrealized_pnl_usd=str(stats["unrealized"]),
