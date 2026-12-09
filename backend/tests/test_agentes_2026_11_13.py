@@ -277,6 +277,8 @@ def test_cache_control_on_static_gets(client, admin_headers):
         referrals_path,
         "/api/business/marketing/citas",
         "/api/privacidad/items",
+        "/api/ajustes",
+        "/api/crear/copies",
     ):
         r = client.get(path, headers=admin_headers)
         assert r.status_code == 200, (path, r.text)
@@ -287,6 +289,15 @@ def test_cache_control_on_static_gets(client, admin_headers):
         r = client.get(path, headers=admin_headers)
         assert r.status_code == 200, (path, r.text)
         assert r.headers.get("cache-control") == "private, max-age=60", path
+    # Alumnos por curso (2026-12-09): la ruta también lleva id variable;
+    # se toma el primer curso del catálogo (sembrado en la BD de tests).
+    courses = client.get("/api/academy/courses", headers=admin_headers)
+    assert courses.status_code == 200, courses.text
+    assert courses.json(), "sin cursos sembrados para probar /students"
+    students_path = f"/api/academy/courses/{courses.json()[0]['id']}/students"
+    r = client.get(students_path, headers=admin_headers)
+    assert r.status_code == 200, (students_path, r.text)
+    assert r.headers.get("cache-control") == "private, max-age=60", students_path
     # Limpieza: el proyecto de prueba no queda como dato real.
     deleted = client.delete(
         f"/api/desarrollo/projects/{created.json()['id']}",

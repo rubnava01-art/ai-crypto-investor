@@ -67,10 +67,14 @@ export function PlanillasPanel() {
       .catch(() => { if (!isCancelled()) setEmpleados([]); });
   }, [load, isCancelled]);
 
+  // Búsqueda ampliada (2026-12-06): antes el filtro solo coincidía
+  // con el periodo; ahora también busca por empleado y notas, sin
+  // distinguir mayúsculas — mismo patrón que Talento y Riesgos. Solo
+  // filtra en cliente: sin cambios de endpoints ni de datos.
   const visible = useMemo(() => {
-    const q = periodoFilter.trim();
+    const q = periodoFilter.trim().toLowerCase();
     return (rows ?? []).filter((r) => {
-      if (q && !r.periodo.includes(q)) return false;
+      if (q && ![r.periodo, r.empleado_nombre, r.notas].join(" ").toLowerCase().includes(q)) return false;
       if (estadoFilter && r.estado !== estadoFilter) return false;
       return true;
     });

@@ -91,6 +91,18 @@ invoices list carries client names/contact details, so `private`
   trade-off: same rows for every authenticated reader — the GET does
   not filter per user — only the admin writes, every in-app mutation
   invalidates the client memo in lib/api/privacidad.ts.)
+- /api/ajustes — Ajustador board (2026-12-05; same trade-off: same
+  rows for every authenticated reader — proposals are not sensitive,
+  the GET does not filter per user — only the admin writes, every
+  in-app mutation invalidates the client memo in lib/api/ajustador.ts
+  and the panel reloads after each save. The 2026-11-18 decision not
+  to memoize the board ("it changes with every proposal") is now
+  covered by that invalidation, like every other admin-managed list.)
+- /api/crear/copies — copy drafts (2026-12-05; same trade-off:
+  linked readers get 403, same rows for every other authenticated
+  reader, only the admin generates (POST /copies/generate) or
+  deletes; both mutations invalidate the client memo in
+  lib/api/crear.ts.)
 - /api/espacio/revelations, /api/espacio/emotions — journal and
   emotion check-ins (2026-12-07; same trade-off: same rows for every
   admin reader — prueba gets [] by Decisión 6, 2026-11-02, since
@@ -98,6 +110,12 @@ invoices list carries client names/contact details, so `private`
   in-app mutation invalidates the client memo in lib/api/espacio.ts
   and the panel reloads after each save. `private` keeps each list in
   the owner's own browser only, never in a shared cache.)
+- /api/academy/courses/{course_id}/students — enrolments of one course
+  (2026-12-09; same trade-off: require_admin, same rows for every
+  admin reader, only the admin enrols/edits/removes, every in-app
+  enrolment mutation invalidates the client memo prefix in
+  lib/api/academy.ts, so the list after saving never shows stale
+  rows. Query strings (limit/offset) are part of the cache key.)
 
 Deliberately NOT cached: /api/dashboard (per-user aggregate),
 /api/market/prices and /api/market/ticker (live data with their own
@@ -133,6 +151,8 @@ _CACHEABLE_GET_PATHS = frozenset(
         "/api/dashboard/hoy",
         "/api/business/marketing/citas",
         "/api/privacidad/items",
+        "/api/ajustes",
+        "/api/crear/copies",
         "/api/espacio/revelations",
         "/api/espacio/emotions",
     }
@@ -144,6 +164,7 @@ _CACHEABLE_GET_PATHS = frozenset(
 _CACHEABLE_GET_PREFIXES = (
     ("/api/referrals/campaigns/", "/referrals"),
     ("/api/desarrollo/projects/", "/tasks"),
+    ("/api/academy/courses/", "/students"),
 )
 
 
@@ -170,3 +191,4 @@ class CacheControlMiddleware(BaseHTTPMiddleware):
         ):
             response.headers["Cache-Control"] = CACHE_CONTROL_VALUE
         return response
+

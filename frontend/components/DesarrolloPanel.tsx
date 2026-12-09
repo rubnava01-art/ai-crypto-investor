@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   api,
   ApiError,
@@ -148,6 +148,26 @@ export function DesarrolloPanel() {
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Búsqueda por texto + filtro por etapa (2026-12-09): título, empresa
+  // o notas; se combina con la etapa, mismo patrón que Referidos/
+  // Riesgos/Planillas (useMemo + badge "visibles / total" + vacío
+  // filtrado diferenciado). La lista ya viene del memo 60 s del
+  // cliente, así que filtrar no pega a la red.
+  const [search, setSearch] = useState("");
+  const [stageFilter, setStageFilter] = useState<DigitalStage | "">("");
+  const visibleProjects = useMemo(
+    () => {
+      const q = search.trim().toLowerCase();
+      return (projects ?? []).filter((p) => {
+        if (stageFilter && p.stage !== stageFilter) return false;
+        if (!q) return true;
+        return [p.title, p.contact_name ?? "", p.notes ?? ""].join(" ").toLowerCase().includes(q);
+      });
+    },
+    [projects, search, stageFilter],
+  );
+  const filtering = search.trim() !== "" || stageFilter !== "";
+
   const isAdmin = !!me?.is_admin;
 
   const load = useCallback(async () => {
@@ -219,7 +239,11 @@ export function DesarrolloPanel() {
       title={t.desarrollo.panelTitle}
       badge={
         <span className="rounded-full bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-300">
-          {projects === null ? t.desarrollo.badgeLoading : `${projects.length} ${t.desarrollo.projectsWord}`}
+          {projects === null
+            ? t.desarrollo.badgeLoading
+            : filtering
+              ? t.desarrollo.projectsCountFiltered.replace("{v}", String(visibleProjects.length)).replace("{n}", String(projects.length))
+              : `${projects.length} ${t.desarrollo.projectsWord}`}
         </span>
       }
     >
@@ -266,12 +290,28 @@ export function DesarrolloPanel() {
       )}
 
       <div className="mt-4 space-y-3 border-t border-zinc-800 pt-3">
+        {projects !== null && projects.length > 0 && (
+          <div className="flex flex-wrap items-end gap-3">
+            <Field label={t.desarrollo.searchAria} className="min-w-[220px] flex-1"><input aria-label={t.desarrollo.searchAria} className={inputCls} placeholder={t.desarrollo.searchPlaceholder} value={search} onChange={(e) => setSearch(e.target.value)} /></Field>
+            <label className="flex items-center gap-2 text-sm text-zinc-400">
+              {t.desarrollo.stageLabel}
+              <select className={inputCls} style={{ width: "auto" }} value={stageFilter} onChange={(e) => setStageFilter(e.target.value as DigitalStage | "")} aria-label={t.desarrollo.filterStageAria}>
+                <option value="">{t.desarrollo.allStages}</option>
+                {stages.map((s) => (
+                  <option key={s.value} value={s.value}>{s.label}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
         {projects === null ? (
           <p className="py-2 text-sm text-zinc-400">{t.desarrollo.loadingProjects}</p>
         ) : projects.length === 0 ? (
           <p className="py-2 text-sm text-zinc-400">{t.desarrollo.emptyProjects}</p>
+        ) : visibleProjects.length === 0 ? (
+          <p className="py-2 text-sm text-zinc-400">{t.desarrollo.emptyProjectsFiltered}</p>
         ) : (
-          projects.map((p) => (
+          visibleProjects.map((p) => (
             <article key={p.id} className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-semibold text-zinc-100">{p.title}</span>

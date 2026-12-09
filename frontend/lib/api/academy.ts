@@ -20,14 +20,33 @@ export const academyApi = {
       catalogMemo.invalidate("/api/academy/courses");
       return res;
     }),
+  // Alumnos por curso (2026-12-09): GET exige require_admin, así que
+  // la lista es la misma para todos los lectores admin y solo el admin
+  // escribe (inscribir/editar/borrar matrícula); el backend la marca
+  // Cache-Control private max-age=60 (cache_control.py, regla de
+  // prefijo como las tareas de Desarrollo). Memo 60 s en cliente con
+  // la ruta del curso como clave; cada mutación de matrícula invalida
+  // el prefijo /api/academy/courses/ (con barra final: no toca el
+  // catálogo de cursos, cuya clave no lleva esa barra).
   listStudents: (courseId: number) =>
-    request<AcademyEnrollment[]>(`/api/academy/courses/${courseId}/students`, { auth: true }),
+    catalogMemo.get<AcademyEnrollment[]>(`/api/academy/courses/${courseId}/students`, () =>
+      request<AcademyEnrollment[]>(`/api/academy/courses/${courseId}/students`, { auth: true }),
+    ),
   createEnrollment: (body: { contact_id: number; course_id: number; purchased?: boolean; delivered?: boolean; notes?: string }) =>
-    request<AcademyEnrollment>("/api/academy/enrollments", { method: "POST", auth: true, body }),
+    request<AcademyEnrollment>("/api/academy/enrollments", { method: "POST", auth: true, body }).then((res) => {
+      catalogMemo.invalidate("/api/academy/courses/");
+      return res;
+    }),
   updateEnrollment: (id: number, body: { purchased?: boolean; delivered?: boolean; notes?: string }) =>
-    request<AcademyEnrollment>(`/api/academy/enrollments/${id}`, { method: "PATCH", auth: true, body }),
+    request<AcademyEnrollment>(`/api/academy/enrollments/${id}`, { method: "PATCH", auth: true, body }).then((res) => {
+      catalogMemo.invalidate("/api/academy/courses/");
+      return res;
+    }),
   deleteEnrollment: (id: number) =>
-    request<void>(`/api/academy/enrollments/${id}`, { method: "DELETE", auth: true }),
+    request<void>(`/api/academy/enrollments/${id}`, { method: "DELETE", auth: true }).then((res) => {
+      catalogMemo.invalidate("/api/academy/courses/");
+      return res;
+    }),
 
   // Descarga de un PDF real de la Academia: fetch con el token guardado ->
   // blob -> descarga del navegador (el endpoint exige autenticación).,

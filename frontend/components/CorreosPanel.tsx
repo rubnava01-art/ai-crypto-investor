@@ -609,6 +609,21 @@ function LogsPanel({ isAdmin, refreshKey }: { isAdmin: boolean; refreshKey: numb
   }, [logsLoad.data, page]);
   const loadingFirst = logsLoad.loading && rows.length === 0;
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+
+  // Búsqueda (2026-12-08): antes el registro no tenía forma de localizar
+  // un correo entre los cargados; ahora filtra en cliente por asunto,
+  // destinatario (nombre o correo) o plantilla, mismo patrón que
+  // Facturas/Talento/Riesgos. Solo filtra las filas ya cargadas: con
+  // paginación, "Cargar más" sigue trayendo más filas del servidor.
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter((r) =>
+      [r.subject, r.contact_name, r.contact_email, r.template_name].join(" ").toLowerCase().includes(q),
+    );
+  }, [rows, query]);
+  const searching = query.trim() !== "";
 
   const load = logsLoad.reload;
   // Tras cambiar estado o borrar, volver a la primera página para no
@@ -644,13 +659,19 @@ function LogsPanel({ isAdmin, refreshKey }: { isAdmin: boolean; refreshKey: numb
       title={t.correos.logsTitle}
       badge={
         <span className="shrink-0 whitespace-nowrap rounded-full bg-cyan-500/15 px-2.5 py-1 text-xs font-semibold text-cyan-300">
-          {loadingFirst ? t.correos.badgeLoading : logsError && rows.length === 0 ? "—" : t.correos.logsCount.replace("{n}", String(rows.length))}
+          {loadingFirst ? t.correos.badgeLoading : logsError && rows.length === 0 ? "—" : searching ? `${visible.length} / ${rows.length}` : t.correos.logsCount.replace("{n}", String(rows.length))}
         </span>
       }
     >
       <p className="mb-4 text-sm leading-relaxed text-zinc-400">
         {t.correos.logsIntro}
       </p>
+      {rows.length > 0 && (
+        <Field label={t.correos.logsSearchAria}>
+          <input className={inputCls} placeholder={t.correos.logsSearchPlaceholder} value={query}
+            onChange={(e) => setQuery(e.target.value)} aria-label={t.correos.logsSearchAria} />
+        </Field>
+      )}
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
       {logsForbidden ? (
         <EmptyState text={t.reliability.adminOnlySection} />
@@ -663,10 +684,14 @@ function LogsPanel({ isAdmin, refreshKey }: { isAdmin: boolean; refreshKey: numb
         logsForbidden ? null : (
         <EmptyState text={t.correos.emptyLogs} />
         )
+      ) : visible.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-zinc-700 px-4 py-6 text-center">
+          <p className="text-sm text-zinc-400">{t.correos.emptyFilteredLogs}</p>
+        </div>
       ) : (
         <>
         <ul className="space-y-3">
-          {rows.map((r) => (
+          {visible.map((r) => (
             <li key={r.id} className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3.5">
               <div className="flex flex-wrap items-baseline gap-2">
                 <span className="text-sm font-semibold text-zinc-100">{r.subject || t.correos.noSubject}</span>

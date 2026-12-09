@@ -61,9 +61,9 @@ def test_crm_admin_crud(client, admin_headers):
 
 def test_crm_search_and_status_filter(client, admin_headers):
     h = admin_headers
-    a = client.post("/api/crm/contacts", json=_payload(name="Buscable Uno", email="uno@busca.test", status="nuevo"), headers=h)
+    a = client.post("/api/crm/contacts", json=_payload(name="Buscable Uno", email="uno@busca.test", phone="555-1111", status="nuevo"), headers=h)
     assert a.status_code == 201, a.text
-    b = client.post("/api/crm/contacts", json=_payload(name="Buscable Dos", email="dos@busca.test", status="cliente"), headers=h)
+    b = client.post("/api/crm/contacts", json=_payload(name="Buscable Dos", email="dos@busca.test", phone="555-2222", status="cliente"), headers=h)
     assert b.status_code == 201, b.text
 
     r = client.get("/api/crm/contacts", params={"q": "busca.test"}, headers=h)
@@ -72,6 +72,11 @@ def test_crm_search_and_status_filter(client, admin_headers):
 
     r = client.get("/api/crm/contacts", params={"q": "uno@busca"}, headers=h)
     assert [x["name"] for x in r.json()] == ["Buscable Uno"]
+
+    # Búsqueda por teléfono (2026-12-06): el número solo coincide
+    # con el contacto que lo tiene registrado.
+    r = client.get("/api/crm/contacts", params={"q": "555-2222"}, headers=h)
+    assert [x["name"] for x in r.json()] == ["Buscable Dos"]
 
     r = client.get("/api/crm/contacts", params={"status": "cliente", "q": "Buscable"}, headers=h)
     assert [x["name"] for x in r.json()] == ["Buscable Dos"]

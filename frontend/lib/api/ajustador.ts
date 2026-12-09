@@ -110,21 +110,38 @@ async function list<T>(path: string): Promise<T[]> {
 }
 
 export const ajustadorApi = {
-  listAjustes: () => list<Ajuste>("/api/ajustes"),
+  // Tablero del Ajustador casi estático (2026-12-05): mismas filas
+  // para todos los lectores autenticados, solo el admin escribe; memo
+  // 60 s en cliente como Academia/Clases/Videos, y el backend lo
+  // marca Cache-Control private max-age=60. Crear/editar/borrar
+  // invalida el prefijo, así que tras guardar nunca se muestra la
+  // lista vieja (el panel además recarga tras cada mutación). La
+  // decisión del 2026-11-18 de no memoizarlo queda cubierta por esa
+  // invalidación, como en las demás listas gestionadas por el admin.
+  listAjustes: () =>
+    catalogMemo.get<Ajuste[]>("/api/ajustes", () => list<Ajuste>("/api/ajustes")),
   createAjuste: (body: AjusteInput) =>
-    request<Ajuste>("/api/ajustes", { method: "POST", auth: true, body }),
+    request<Ajuste>("/api/ajustes", { method: "POST", auth: true, body }).then((res) => {
+      catalogMemo.invalidate("/api/ajustes");
+      return res;
+    }),
   updateAjuste: (id: number, body: Partial<AjusteInput>) =>
-    request<Ajuste>(`/api/ajustes/${id}`, { method: "PUT", auth: true, body }),
+    request<Ajuste>(`/api/ajustes/${id}`, { method: "PUT", auth: true, body }).then((res) => {
+      catalogMemo.invalidate("/api/ajustes");
+      return res;
+    }),
   deleteAjuste: (id: number) =>
-    request<void>(`/api/ajustes/${id}`, { method: "DELETE", auth: true }),
+    request<void>(`/api/ajustes/${id}`, { method: "DELETE", auth: true }).then((res) => {
+      catalogMemo.invalidate("/api/ajustes");
+      return res;
+    }),
 
   // Videos educativos: catálogo casi estático (2026-11-18), mismo
   // patrón que Academia/Clases/Inicio: memo 60 s en cliente; el
   // cliente envía no-store, así que este memo es lo que evita el
   // viaje al navegar de vuelta a /estudiar. Las mutaciones invalidan
   // el prefijo, así que la lista tras guardar nunca muestra datos
-  // viejos. Los ajustes NO se memoizan: el tablero cambia con cada
-  // propuesta del admin durante una sesión de ajuste.
+  // viejos.
   listVideos: () =>
     catalogMemo.get<VideoEducativo[]>("/api/videos", () => list<VideoEducativo>("/api/videos")),
   createVideo: (body: VideoInput) =>

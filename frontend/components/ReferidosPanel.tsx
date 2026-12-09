@@ -104,11 +104,22 @@ export function ReferidosPanel() {
   // campañas mismas; mismo patrón que Facturas/Riesgos (useMemo +
   // badge "visibles / total" + vacío filtrado diferenciado).
   const [campaignStatusFilter, setCampaignStatusFilter] = useState<ReferralCampaignStatus | "">("");
+  // Búsqueda por texto en campañas (2026-12-09): nombre, código para
+  // compartir, nota de la recompensa o negocio; se combina con el
+  // filtro por estado, mismo patrón que Facturas/Riesgos/CRM.
+  const [campaignSearch, setCampaignSearch] = useState("");
   const visibleCampaigns = useMemo(
-    () => (campaigns ?? []).filter((c) => !campaignStatusFilter || c.status === campaignStatusFilter),
-    [campaigns, campaignStatusFilter],
+    () => {
+      const q = campaignSearch.trim().toLowerCase();
+      return (campaigns ?? []).filter((c) => {
+        if (campaignStatusFilter && c.status !== campaignStatusFilter) return false;
+        if (!q) return true;
+        return [c.name, c.share_code, c.reward_note, c.business_name ?? ""].join(" ").toLowerCase().includes(q);
+      });
+    },
+    [campaigns, campaignStatusFilter, campaignSearch],
   );
-  const filteringCampaigns = campaignStatusFilter !== "";
+  const filteringCampaigns = campaignStatusFilter !== "" || campaignSearch.trim() !== "";
   const [referralsError, setReferralsError] = useState<unknown>(null);
   const referralsForbidden = isAdminOnlyForbidden(referralsError, isAdmin);
   const isCancelled = useCancelled();
@@ -150,10 +161,28 @@ export function ReferidosPanel() {
       // No mapear el error a []: se conservan los referidos anteriores.
       setReferralsError(e);
     }
-  }, [selectedId, statusFilter, isCancelled]);
+}, [selectedId, statusFilter, isCancelled]);
+
+  // Búsqueda por texto en referidos (2026-12-09): nombres, contactos,
+  // código o notas; se combina con el filtro por estado. Al cambiar de
+  // campaña la búsqueda se limpia: los referidos son de otra lista.
+  const [referralSearch, setReferralSearch] = useState("");
+  const visibleReferrals = useMemo(
+    () => {
+      const q = referralSearch.trim().toLowerCase();
+      return (referrals ?? []).filter((r) => {
+        if (statusFilter && r.status !== statusFilter) return false;
+        if (!q) return true;
+        return [r.referrer_name, r.referrer_contact, r.referred_name, r.referred_contact, r.code, r.notes ?? ""].join(" ").toLowerCase().includes(q);
+      });
+    },
+    [referrals, statusFilter, referralSearch],
+  );
+  const filteringReferrals = statusFilter !== "" || referralSearch.trim() !== "";
 
   useEffect(() => {
     loadReferrals();
+    setReferralSearch("");
   }, [loadReferrals]);
 
   const setC = (k: keyof CampaignForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -376,15 +405,18 @@ export function ReferidosPanel() {
           <p className="text-sm text-zinc-400">{t.referidos.emptyCampaigns}</p>
         )}
         {campaigns !== null && campaigns.length > 0 && (
-          <label className="mb-4 flex items-center gap-2 text-sm text-zinc-400">
-            {t.referidos.statusLabel}
-            <select className={inputCls} style={{ width: "auto" }} value={campaignStatusFilter} onChange={(e) => setCampaignStatusFilter(e.target.value as ReferralCampaignStatus | "")} aria-label={t.referidos.campaignFilterAria}>
-              <option value="">{t.referidos.allFilter}</option>
-              {campaignStatuses.map((s) => (
-                <option key={s.value} value={s.value}>{s.label}</option>
-              ))}
-            </select>
-          </label>
+          <div className="mb-4 flex flex-wrap items-end gap-3">
+            <Field label={t.referidos.searchCampaignsAria} className="min-w-[220px] flex-1"><input aria-label={t.referidos.searchCampaignsAria} className={inputCls} placeholder={t.referidos.searchCampaignsPlaceholder} value={campaignSearch} onChange={(e) => setCampaignSearch(e.target.value)} /></Field>
+            <label className="flex items-center gap-2 text-sm text-zinc-400">
+              {t.referidos.statusLabel}
+              <select className={inputCls} style={{ width: "auto" }} value={campaignStatusFilter} onChange={(e) => setCampaignStatusFilter(e.target.value as ReferralCampaignStatus | "")} aria-label={t.referidos.campaignFilterAria}>
+                <option value="">{t.referidos.allFilter}</option>
+                {campaignStatuses.map((s) => (
+                  <option key={s.value} value={s.value}>{s.label}</option>
+                ))}
+              </select>
+            </label>
+          </div>
         )}
         {campaigns !== null && campaigns.length > 0 && visibleCampaigns.length === 0 && (
           <p className="text-sm text-zinc-400">{t.referidos.emptyCampaignsFiltered}</p>
@@ -440,7 +472,8 @@ export function ReferidosPanel() {
             <button onClick={copyShareCode} className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
               {copied ? t.referidos.copied : t.referidos.copyCode}
             </button>
-            <label className="ml-auto flex items-center gap-2 text-sm text-zinc-400">
+            <Field label={t.referidos.searchReferralsAria} className="min-w-[220px] flex-1"><input aria-label={t.referidos.searchReferralsAria} className={inputCls} placeholder={t.referidos.searchReferralsPlaceholder} value={referralSearch} onChange={(e) => setReferralSearch(e.target.value)} /></Field>
+            <label className="flex items-center gap-2 text-sm text-zinc-400">
               {t.referidos.statusLabel}
               <select className={inputCls} style={{ width: "auto" }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                 <option value="">{t.referidos.allFilter}</option>
@@ -482,11 +515,11 @@ export function ReferidosPanel() {
             <ApiErrorBanner error={referralsError} t={t} onRetry={loadReferrals} />
           ) : null}
           {referrals === null && !referralsError && <p className="text-sm text-zinc-400">{t.referidos.loadingReferrals}</p>}
-          {referrals !== null && referrals.length === 0 && (
-            <p className="text-sm text-zinc-400">{t.referidos.emptyReferrals}</p>
+          {referrals !== null && visibleReferrals.length === 0 && (
+            <p className="text-sm text-zinc-400">{referrals.length > 0 ? t.referidos.emptyFiltered : t.referidos.emptyReferrals}</p>
           )}
           <ul className="space-y-3">
-            {referrals?.map((r) => (
+            {visibleReferrals.map((r) => (
               <li key={r.id} className="rounded-lg border border-zinc-800 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>

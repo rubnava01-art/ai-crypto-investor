@@ -77,6 +77,19 @@
 // autenticados (el GET no filtra por usuario), solo el admin escribe;
 // cada mutación invalida el prefijo /api/privacidad/items. El backend
 // SÍ los marca Cache-Control private max-age=60 (cache_control.py).
+// Excepción desde 2026-12-05: el tablero del Ajustador en
+// lib/api/ajustador.ts — mismas filas para todos los lectores
+// autenticados (las propuestas no son sensibles, el GET no filtra por
+// usuario), solo el admin escribe; cada mutación invalida el prefijo
+// /api/ajustes y el panel recarga tras guardar. La decisión del
+// 2026-11-18 de no memoizarlo queda cubierta por esa invalidación,
+// como en las demás listas gestionadas por el admin. El backend SÍ
+// lo marca Cache-Control private max-age=60 (cache_control.py).
+// Excepción desde 2026-12-05: los borradores de copy en
+// lib/api/crear.ts — mismos para todos los lectores no vinculados
+// (el vinculado recibe 403), solo el admin genera o borra; ambas
+// mutaciones invalidan el prefijo /api/crear/copies. El backend SÍ
+// los marca Cache-Control private max-age=60 (cache_control.py).
 // Excepción desde 2026-12-07: el diario de revelaciones y las
 // emociones de Espacio en lib/api/espacio.ts — mismas filas para
 // todos los lectores admin (prueba ve listas vacías por la Decisión 6
@@ -85,6 +98,13 @@
 // o /api/espacio/emotions). El backend SÍ las marca Cache-Control
 // private max-age=60 (cache_control.py), así que cada lista solo vive
 // en el navegador del dueño, nunca en una caché compartida.
+// Excepción desde 2026-12-09: los alumnos de un curso en
+// lib/api/academy.ts — GET exige require_admin, misma lista para todos
+// los lectores admin, solo el admin inscribe/edita/borra; cada
+// mutación de matrícula invalida el prefijo /api/academy/courses/
+// (con barra final, así que no toca el catálogo de cursos). El backend
+// SÍ los marca Cache-Control private max-age=60 (cache_control.py,
+// regla de prefijo como las tareas de Desarrollo).
 // Talento y
 // Planillas devuelven [] para prueba y la lista completa para admin,
 // pero el memo vive en el navegador de una sola sesión y se vacía al

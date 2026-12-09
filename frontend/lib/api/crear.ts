@@ -10,10 +10,24 @@ export const crearApi = {
       auth: true,
       body,
       timeoutMs: AI_TIMEOUT_MS,
+    }).then((res) => {
+      catalogMemo.invalidate("/api/crear/copies");
+      return res;
     }),
-  listCopies: () => request<CopyDraft[]>("/api/crear/copies", { auth: true }),
+  // Borradores de copy casi estáticos (2026-12-05): mismos para todos
+  // los lectores no vinculados (el vinculado recibe 403); memo 60 s
+  // en cliente como Tendencias, y el backend los marca Cache-Control
+  // private max-age=60. Generar o borrar invalida el prefijo, así que
+  // tras guardar nunca se muestra la lista vieja.
+  listCopies: () =>
+    catalogMemo.get<CopyDraft[]>("/api/crear/copies", () =>
+      request<CopyDraft[]>("/api/crear/copies", { auth: true }),
+    ),
   deleteCopy: (id: number) =>
-    request<void>(`/api/crear/copies/${id}`, { method: "DELETE", auth: true }),
+    request<void>(`/api/crear/copies/${id}`, { method: "DELETE", auth: true }).then((res) => {
+      catalogMemo.invalidate("/api/crear/copies");
+      return res;
+    }),
   // Tendencias casi estáticas (2026-11-21): notas curadas por el admin;
   // memo 60 s en cliente como Academia/Clases/Videos, y el backend las
   // marca Cache-Control private max-age=60. Crear/borrar invalida el

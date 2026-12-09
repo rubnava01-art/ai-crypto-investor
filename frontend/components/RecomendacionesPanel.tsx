@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { api, type MeResponse, type Recommendation, type RecommendationCategory } from "../lib/api";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { api, ApiError, type MeResponse, type Recommendation, type RecommendationCategory } from "../lib/api";
 import { Panel } from "./Panel";
 import { useConfirm, Field } from "./ui";
 import { useLanguage } from "../lib/i18n";
@@ -28,6 +28,29 @@ export function RecomendacionesPanel() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Búsqueda + filtro por categoría (2026-12-05): la lista solo se
+  // podía recorrer entera; con varias recomendaciones no se encontraba
+  // una en concreto. Mismo patrón que la búsqueda de Espacio
+  // (2026-12-04): filtra en cliente dentro de un useMemo, por título
+  // o descripción, más categoría (curso / herramienta); sin cambios
+  // de endpoints ni de datos.
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<"all" | RecommendationCategory>("all");
+  const visible = useMemo(() => {
+    if (rows === null) return null;
+    const q = search.trim().toLowerCase();
+    return rows.filter(
+      (r) =>
+        (categoryFilter === "all" || r.category === categoryFilter) &&
+        (!q ||
+          r.title.toLowerCase().includes(q) ||
+          (r.description ?? "").toLowerCase().includes(q)),
+    );
+  }, [rows, search, categoryFilter]);
+  // Con búsqueda o filtro activo el badge muestra "visibles / total",
+  // mismo patrón que Talento, Planillas, Clases, Facturas, Control de
+  // usuarios y Espacio; sin filtro, solo el total como antes.
+  const filtering = search.trim() !== "" || categoryFilter !== "all";
 
   const isAdmin = !!me?.is_admin;
 
@@ -102,7 +125,11 @@ export function RecomendacionesPanel() {
       title={t.recomendaciones.panelTitle}
       badge={
         <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-300">
-          {rows === null ? t.recomendaciones.badgeLoading : `${rows.length} ${t.recomendaciones.recsWord}`}
+          {rows === null
+            ? t.recomendaciones.badgeLoading
+            : filtering
+              ? t.recomendaciones.recsCountFiltered.replace("{v}", String(visible?.length ?? 0)).replace("{n}", String(rows.length))
+              : `${rows.length} ${t.recomendaciones.recsWord}`}
         </span>
       }
     >
@@ -143,15 +170,43 @@ export function RecomendacionesPanel() {
       )}
 
       <div className="mt-4 border-t border-zinc-800 pt-3">
-        {rows === null ? (
+        {rows !== null && rows.length > 0 && (
+          <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
+            <Field label={t.recomendaciones.searchAria}>
+              <input
+                className={inputCls}
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t.recomendaciones.searchPlaceholder}
+                aria-label={t.recomendaciones.searchAria}
+                autoComplete="off"
+              />
+            </Field>
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-zinc-400">{t.recomendaciones.filterCategoryAria}</span>
+              <select
+                className={inputCls}
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value as "all" | RecommendationCategory)}
+                aria-label={t.recomendaciones.filterCategoryAria}
+              >
+                <option value="all">{t.recomendaciones.filterAllCategories}</option>
+                <option value="curso">{t.recomendaciones.catCourse}</option>
+                <option value="herramienta">{t.recomendaciones.catTool}</option>
+              </select>
+            </label>
+          </div>
+        )}
+        {visible === null ? (
           <p className="py-2 text-sm text-zinc-400">{t.recomendaciones.loadingRecs}</p>
-        ) : rows.length === 0 ? (
+        ) : visible.length === 0 ? (
           <p className="py-2 text-sm text-zinc-400">
-            {t.recomendaciones.emptyRecs}
+            {filtering ? t.recomendaciones.emptyFilteredSearch : t.recomendaciones.emptyRecs}
           </p>
         ) : (
           <ul className="space-y-3">
-            {rows.map((r) => {
+            {visible.map((r) => {
               // F4 (2026-11-23, B3): solo http/https llega a href; un
               // esquema no admitido (p. ej. javascript:) guardado por
               // otra vía no se enlaza. El texto visible sigue siendo la

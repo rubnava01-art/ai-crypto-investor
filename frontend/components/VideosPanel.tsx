@@ -48,7 +48,7 @@ function byNewest(a: VideoEducativo, b: VideoEducativo): number {
  * (youtube-nocookie) y el id se extrae con la misma regla que valida
  * el servidor (youtube.com/watch o youtu.be). La organización es
  * solo del lado del cliente, con los campos que ya expone la API
- * (id, url, titulo, added_at): búsqueda por título y orden
+ * (id, url, titulo, added_at): búsqueda por título o URL y orden
  * (más recientes / A–Z). La API no expone categoría ni etiqueta, así
  * que no hay agrupación por categoría. */
 export function VideosPanel() {
@@ -101,8 +101,11 @@ export function VideosPanel() {
   const visible = useMemo(() => {
     if (!rows) return [];
     const q = search.trim().toLowerCase();
+    // Búsqueda por título o URL (2026-12-06): pegar el enlace de
+    // YouTube también encuentra el video — mismo patrón que Clases
+    // (título o descripción). Solo filtra en cliente.
     const filtered = q
-      ? rows.filter((v) => v.titulo.toLowerCase().includes(q))
+      ? rows.filter((v) => [v.titulo, v.url].join(" ").toLowerCase().includes(q))
       : [...rows];
     if (sort === "az") {
       filtered.sort((a, b) => a.titulo.localeCompare(b.titulo, lang === "en" ? "en" : "es"));

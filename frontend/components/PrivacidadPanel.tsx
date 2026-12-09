@@ -38,6 +38,7 @@ export function PrivacidadPanel() {
   const [me, setMe] = useState<MeResponse | null>(null);
   const [rows, setRows] = useState<ComplianceItem[] | null>(null);
   const [filter, setFilter] = useState<"todas" | ComplianceCategory>("todas");
+  const [query, setQuery] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [notes, setNotes] = useState("");
@@ -86,12 +87,20 @@ export function PrivacidadPanel() {
   const visible = useMemo(() => {
     if (!rows) return null;
     const list = filter === "todas" ? rows : rows.filter((r) => r.category === filter);
-    return [...list].sort((a, b) => {
+    // Búsqueda (2026-12-08): antes solo se podía filtrar por grupo; ahora
+    // también busca por título, descripción o notas, mismo patrón que
+    // Talento/Riesgos/Planillas. Solo filtra en cliente.
+    const q = query.trim().toLowerCase();
+    const searched = q
+      ? list.filter((r) => [r.title, r.description, r.notes].join(" ").toLowerCase().includes(q))
+      : list;
+    return [...searched].sort((a, b) => {
       const ca = CATEGORY_ORDER.indexOf(a.category);
       const cb = CATEGORY_ORDER.indexOf(b.category);
       return ca - cb || a.id - b.id;
     });
-  }, [rows, filter]);
+  }, [rows, filter, query]);
+  const filtering = query.trim() !== "" || filter !== "todas";
 
   const resetForm = () => {
     setTitle("");
@@ -160,8 +169,15 @@ export function PrivacidadPanel() {
     <Panel
       title={t.privacidad.title}
       badge={
-        <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
-          {rows === null ? t.privacidad.loading : t.privacidad.doneCount.replace("{nombre}", String(done)).replace("{total}", String(total))}
+        <span className="flex shrink-0 items-center gap-2">
+          {rows !== null && filtering && (
+            <span className="whitespace-nowrap rounded-full bg-zinc-800 px-2.5 py-1 text-xs font-semibold text-zinc-300">
+              {`${visible?.length ?? 0} / ${total}`}
+            </span>
+          )}
+          <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+            {rows === null ? t.privacidad.loading : t.privacidad.doneCount.replace("{nombre}", String(done)).replace("{total}", String(total))}
+          </span>
         </span>
       }
     >
@@ -220,6 +236,14 @@ export function PrivacidadPanel() {
         </form>
       )}
 
+      {rows !== null && rows.length > 0 && (
+        <div className="mt-4">
+          <Field label={t.privacidad.searchAria}>
+            <input aria-label={t.privacidad.searchAria} className={inputCls} placeholder={t.privacidad.searchPlaceholder} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
+          </Field>
+        </div>
+      )}
+
       <div className="mt-4 flex flex-wrap gap-1.5">
         <button
           onClick={() => setFilter("todas")}
@@ -242,7 +266,7 @@ export function PrivacidadPanel() {
         {visible === null ? (
           <p className="py-2 text-sm text-zinc-400">{t.privacidad.loadingTasks}</p>
         ) : visible.length === 0 ? (
-          <p className="py-2 text-sm text-zinc-400">{t.privacidad.emptyGroup}</p>
+          <p className="py-2 text-sm text-zinc-400">{filtering ? t.privacidad.emptyFiltered : t.privacidad.emptyGroup}</p>
         ) : (
           <ul className="space-y-3">
             {visible.map((item) => (

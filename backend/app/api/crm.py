@@ -395,7 +395,7 @@ def crm_resumen(
 
 @router.get("", response_model=list[ContactOut])
 def list_contacts(
-    q: str | None = Query(default=None, description="Search by name or email"),
+    q: str | None = Query(default=None, description="Search by name, email or phone"),
     status_filter: str | None = Query(default=None, alias="status"),
     stage_filter: str | None = Query(default=None, alias="stage"),
     user: User = Depends(get_current_user),
@@ -412,10 +412,13 @@ def list_contacts(
         # SQLAlchemy's escape parameter (not string surgery).
         raw = q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         term = f"%{raw}%"
+        # Búsqueda por teléfono (2026-12-06): el admin suele buscar
+        # un cliente por su número; mismo escape M10 que nombre/correo.
         query = query.filter(
             or_(
                 Contact.name.ilike(term, escape="\\"),
                 Contact.email.ilike(term, escape="\\"),
+                Contact.phone.ilike(term, escape="\\"),
             )
         )
     if status_filter:
