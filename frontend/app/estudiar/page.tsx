@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { ManualesPanel } from "../../components/ManualesPanel";
+import { PortafolioPanel } from "../../components/PortafolioPanel";
 import { EstudiarTabs, type EstudiarSection } from "../../components/EstudiarTabs";
 import { ModuleShell } from "../../components/ModuleShell";
 import { PanelLoading } from "../../components/ui";
@@ -136,6 +137,9 @@ export default function EstudiarPage() {
   return (
     <ModuleShell moduleTitle={t.academy.pageTitle} subtitle={t.academy.pageSubtitle}>
       <div data-estudiar {...swipeHandlers} className="space-y-4">
+        {/* Portafolio (2026-12-09): escaparate del trabajo publicado,
+          arriba del todo — es lo primero que se ve en Estudiar. */}
+        <PortafolioPanel />
         <EstudiarTabs
           sections={sections}
           activeId={activeId}

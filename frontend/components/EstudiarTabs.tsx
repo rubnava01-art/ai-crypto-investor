@@ -27,8 +27,8 @@ interface EstudiarTabsProps {
 
 const tabBtn = (active: boolean) =>
   active
-    ? "min-h-[44px] min-w-[44px] shrink-0 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-    : "min-h-[44px] min-w-[44px] shrink-0 rounded-lg bg-zinc-800 px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
+    ? "min-h-[44px] min-w-[44px] shrink-0 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-bold whitespace-nowrap text-white shadow-lg shadow-sky-950/50 ring-1 ring-sky-400/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+    : "min-h-[44px] min-w-[44px] shrink-0 rounded-lg bg-zinc-800 px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-zinc-300 hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
 
 const arrowBtn =
   "flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 text-lg font-bold text-slate-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-50";

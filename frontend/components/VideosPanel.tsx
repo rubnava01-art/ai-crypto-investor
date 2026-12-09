@@ -6,6 +6,7 @@ import { api, ApiError, type MeResponse } from "../lib/api";
 import { ajustadorApi, youtubeVideoId, type VideoEducativo } from "../lib/api/ajustador";
 import { Panel } from "./Panel";
 import { Skeleton } from "./Skeleton";
+import { ShareButtons } from "./ShareButtons";
 import { useLanguage, type Lang } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { ApiErrorBanner, useConfirm, Field } from "./ui";
@@ -237,6 +238,11 @@ export function VideosPanel() {
                     </p>
                   )}
                 </div>
+                {/* Compartir el video en reproducción (2026-12-09): la URL
+                  real de YouTube del video seleccionado. */}
+                <div className="mt-3">
+                  <ShareButtons url={selected.url} title={selected.titulo} />
+                </div>
               </div>
             ) : selected ? (
               <p className="mb-5 text-sm text-red-400">{t.videos.errUrl}</p>
@@ -280,8 +286,8 @@ export function VideosPanel() {
                   return (
                     <li
                       key={v.id}
-                      className={`overflow-hidden rounded-xl border bg-zinc-900/60 ${
-                        isPlaying ? "border-sky-500/70 ring-1 ring-sky-500/50" : "border-zinc-800"
+                      className={`overflow-hidden rounded-xl border bg-zinc-900/60 transition-shadow hover:shadow-lg hover:shadow-sky-950/40 ${
+                        isPlaying ? "border-sky-500/70 shadow-lg shadow-sky-950/50 ring-1 ring-sky-500/50" : "border-zinc-800 hover:border-sky-500/40"
                       }`}
                     >
                       <button
@@ -325,24 +331,31 @@ export function VideosPanel() {
                           )}
                         </span>
                       </button>
-                      {isAdmin && (
-                        <span className="flex gap-2 border-t border-zinc-800 px-3 py-2">
-                          <button
-                            type="button"
-                            onClick={() => startEdit(v)}
-                            className="min-h-[44px] flex-1 rounded-lg border border-zinc-700 px-3 py-2.5 text-xs text-slate-200 hover:bg-zinc-800 active:bg-zinc-800"
-                          >
-                            {t.videos.edit}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => remove(v)}
-                            className="min-h-[44px] flex-1 rounded-lg border border-red-900/60 px-3 py-2.5 text-xs text-red-400 hover:bg-red-950/50 active:bg-red-950/70"
-                          >
-                            {t.videos.delete}
-                          </button>
-                        </span>
-                      )}
+                      {/* Pie de tarjeta (2026-12-09): compartir con la URL
+                        real de YouTube + acciones del admin (antes solo
+                        el admin tenía pie). Fuera del <button> de la
+                        tarjeta: no se anidan botones. */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800 px-3 py-2">
+                        <ShareButtons url={v.url} title={v.titulo} compact />
+                        {isAdmin && (
+                          <span className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => startEdit(v)}
+                              className="min-h-[44px] rounded-lg border border-zinc-700 px-3 py-2.5 text-xs text-zinc-200 hover:bg-zinc-800 active:bg-zinc-800 motion-safe:active:scale-[0.98]"
+                            >
+                              {t.videos.edit}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => remove(v)}
+                              className="min-h-[44px] rounded-lg border border-red-900/60 px-3 py-2.5 text-xs text-red-400 hover:bg-red-950/50 active:bg-red-950/70 motion-safe:active:scale-[0.98]"
+                            >
+                              {t.videos.delete}
+                            </button>
+                          </span>
+                        )}
+                      </div>
                     </li>
                   );
                 })}

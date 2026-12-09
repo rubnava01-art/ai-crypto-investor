@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, ApiError, type MeResponse, type Recommendation, type RecommendationCategory } from "../lib/api";
 import { Panel } from "./Panel";
+import { ShareButtons } from "./ShareButtons";
 import { useConfirm, Field } from "./ui";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
@@ -235,6 +236,12 @@ export function RecomendacionesPanel() {
                   <a href={safeUrl} target="_blank" rel="noopener noreferrer" className="mt-1.5 block truncate text-sm font-medium text-emerald-400 hover:underline">
                     {r.url} ↗
                   </a>
+                )}
+                {/* Compartir la recomendación con su URL real (2026-12-09). */}
+                {safeUrl && (
+                  <div className="mt-2">
+                    <ShareButtons url={safeUrl} title={r.title} compact />
+                  </div>
                 )}
               </li>
               );

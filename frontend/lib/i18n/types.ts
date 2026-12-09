@@ -114,6 +114,9 @@ export type Dictionary = {
   // Ajustador (tablero de mejora) y videos educativos: mismo patrón.
   ajustador: Record<string, string>;
   videos: Record<string, string>;
+  // Compartir contenido real de Estudiar (2026-12-09) y Portafolio.
+  compartir: Record<string, string>;
+  portafolio: Record<string, string>;
   // Flujos (constructor visual de automatizaciones, solo localStorage).
   flujos: Record<string, string>;
   // Planes (precios de suscripción, aprobados por Rubén 2026-11-06).

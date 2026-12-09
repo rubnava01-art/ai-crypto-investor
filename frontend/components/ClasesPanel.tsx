@@ -10,6 +10,7 @@ import { Panel } from "./Panel";
 import { Skeleton } from "./Skeleton";
 import { ClasesHerramientas } from "./ClasesHerramientas";
 import { ClassQuiz } from "./ClassQuiz";
+import { ShareButtons } from "./ShareButtons";
 import { useConfirm, Field, ApiErrorBanner, apiErrorText } from "./ui";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
@@ -245,10 +246,10 @@ function ClassSection({ kind, isAdmin, progress, onToggleComplete }: {
             {visible.map((c) => (
               <li key={c.id} className="py-3">
                 <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="text-sm font-semibold text-slate-100">{c.title}</span>
-                  {c.scheduled_at && <span className="text-xs text-slate-400">{fmtDateTime(c.scheduled_at, locale)}</span>}
-                  {c.duration_min && <span className="text-xs text-slate-400">{c.duration_min} min</span>}
-                  <span className="ml-auto flex items-center gap-2">
+                  <span className="text-sm font-semibold text-zinc-100">{c.title}</span>
+                  {c.scheduled_at && <span className="text-xs text-zinc-400">{fmtDateTime(c.scheduled_at, locale)}</span>}
+                  {c.duration_min && <span className="text-xs text-zinc-400">{c.duration_min} min</span>}
+                  <span className="ml-auto flex flex-wrap items-center gap-2">
                     {c.url && (
                       <a
                         href={c.url}
@@ -259,6 +260,8 @@ function ClassSection({ kind, isAdmin, progress, onToggleComplete }: {
                         {isLive ? t.clases.joinLive : t.clases.watchRecorded}
                       </a>
                     )}
+                    {/* Compartir la clase con su URL real (2026-12-09). */}
+                    {c.url && <ShareButtons url={c.url} title={c.title} compact />}
                     {isAdmin && (
                       <button
                         data-no-swipe

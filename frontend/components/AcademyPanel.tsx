@@ -6,6 +6,7 @@ import {
   type AcademyCourse, type AcademyEnrollment, type CrmContact, type MeResponse,
 } from "../lib/api";
 import { Panel } from "./Panel";
+import { ShareButtons } from "./ShareButtons";
 import { Field, useConfirm } from "./ui";
 import { useLanguage } from "../lib/i18n";
 import { isFreePrice } from "../lib/format";
@@ -286,9 +287,16 @@ export function AcademyPanel() {
           // no admitido (p. ej. javascript:) guardado por otra vía no se
           // enlaza. El `rel` ya llevaba noopener noreferrer.
           const safeBuyUrl = safeHttpHref(c.buy_url);
+          // Compartir (2026-12-09): el enlace de compra real; sin él, la
+          // URL de esta página (real y existente).
+          const pageUrl = typeof window !== "undefined" ? window.location.href : "";
+          const shareUrl = safeBuyUrl ?? pageUrl;
+          // La Academia ($400) es el producto insignia: anillo emerald
+          // más fuerte para que destaque en el catálogo (2026-12-09).
+          const isFlagship = c.kind === "academia";
           return (
+          <div key={c.id} className={isFlagship ? "rounded-2xl ring-2 ring-emerald-500/50 shadow-lg shadow-emerald-950/40" : undefined}>
           <Panel
-            key={c.id}
             title={c.title}
             badge={
               <span className="flex items-center gap-2">
@@ -321,6 +329,7 @@ export function AcademyPanel() {
                 </a>
               )}
               <DownloadButtons course={c} />
+              {shareUrl && <ShareButtons url={shareUrl} title={c.title} compact />}
               <button
                 onClick={() => setOpenId(openId === c.id ? null : c.id)}
                 className="min-h-[44px] rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-300 hover:bg-zinc-800 active:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
@@ -332,6 +341,7 @@ export function AcademyPanel() {
               <StudentsSection course={c} isAdmin={isAdmin} contacts={contacts} />
             )}
           </Panel>
+          </div>
           );
         })
       )}
