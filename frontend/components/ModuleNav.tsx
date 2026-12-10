@@ -308,6 +308,21 @@ export const MODULES = [
       </Icon>
     ),
   },
+  {
+    // Asesoría de Imagen (2026-12-10): colorimetría personal estilo
+    // coreano, guía por reglas con las 12 estaciones. Herramienta
+    // gratuita, sin análisis por IA ni probador virtual.
+    href: "/asesoria-imagen",
+    label: "Asesoría de Imagen",
+    hint: "Colorimetría personal · estilo coreano",
+    icon: (
+      <Icon>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 3a9 9 0 0 1 0 18" />
+        <circle cx="12" cy="12" r="3" />
+      </Icon>
+    ),
+  },
 ];
 
 // Clave del diccionario ES/EN por ruta (lib/i18n): la etiqueta y la
@@ -345,6 +360,7 @@ export const KEY_BY_HREF: Record<string, NavKey> = {
   "/flujos": "flujos",
   "/planes": "planes",
   "/portal": "portal",
+  "/asesoria-imagen": "asesoriaImagen",
 };
 
 /** Conjunto mínimo de prueba (fail-closed, 2026-11-23): si el perfil
@@ -400,7 +416,7 @@ const GROUPS: { key: string; hrefs: string[] }[] = [
   { key: "estudiar", hrefs: ["/estudiar", "/estudiar/manual-plataforma", "/estudiar/manual-invertir", "/estudiar/manual-negocio", "/estudiar/juego", "/estudiar/rutas", "/recomendaciones"] },
   { key: "crear", hrefs: ["/crear", "/tendencias", "/analizador"] },
   { key: "negocio", hrefs: ["/crm", "/referidos", "/business", "/facturas", "/correos", "/inventario", "/tienda", "/tienda/admin", "/desarrollo", "/talento", "/riesgos", "/planillas", "/analisis", "/planes", "/portal"] },
-  { key: "personal", hrefs: ["/espacio", "/perfil"] },
+  { key: "personal", hrefs: ["/espacio", "/perfil", "/asesoria-imagen"] },
   { key: "sistema", hrefs: ["/chat", "/asistente", "/auditor", "/privacidad", "/usuarios", "/ajustador", "/terminal", "/flujos"] },
 ];
 

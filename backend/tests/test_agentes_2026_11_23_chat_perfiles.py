@@ -106,8 +106,8 @@ def test_perfil_prueba_solo_demo(client, viewer_headers):
     assert body["es_cliente_vinculado"] is False
     assert body["contacto_id"] is None
     assert body["modulos"] == [
-        "asistente", "crear", "estudiar", "inicio", "perfil", "planes",
-    ]
+        "asesoriaImagen", "asistente", "crear", "estudiar", "inicio", "perfil", "planes",
+    ]  # + "asesoriaImagen" (herramienta gratuita, 2026-12-10).
 
 
 def test_perfil_cliente_vinculado_solo_lo_suyo(client, admin_headers):

@@ -36,7 +36,8 @@ export type NavKey =
   | "flujos"
   | "planes"
   | "portal"
-  | "asistente";
+  | "asistente"
+  | "asesoriaImagen";
 
 export type Dictionary = {
   header: {
@@ -117,6 +118,9 @@ export type Dictionary = {
   // Compartir contenido real de Estudiar (2026-12-09) y Portafolio.
   compartir: Record<string, string>;
   portafolio: Record<string, string>;
+  // Asesoría de Imagen (colorimetría personal, 2026-12-10): guía por
+  // reglas con las 12 estaciones, sin análisis por IA ni try-on.
+  asesoriaImagen: Record<string, string>;
   // Flujos (constructor visual de automatizaciones, solo localStorage).
   flujos: Record<string, string>;
   // Planes (precios de suscripción, aprobados por Rubén 2026-11-06).

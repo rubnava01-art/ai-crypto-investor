@@ -39,7 +39,7 @@ MODULOS_TODOS = frozenset(
         "chat", "recomendaciones", "desarrollo", "talento", "riesgos",
         "planillas", "analisis", "tendencias", "auditor", "privacidad",
         "inventario", "tienda", "perfil", "usuarios", "ajustador", "terminal",
-        "flujos", "planes",
+        "flujos", "planes", "asesoriaImagen",
         "asistente", "portal",
     }
 )
@@ -47,7 +47,7 @@ MODULOS_TODOS = frozenset(
 # Demo de prueba: sin datos reales (sin invertir, crm, facturas,
 # correos, negocio ni sistema).
 MODULOS_PRUEBA = frozenset(
-    {"inicio", "estudiar", "crear", "asistente", "perfil", "planes"}
+    {"inicio", "estudiar", "crear", "asistente", "perfil", "planes", "asesoriaImagen"}
 )
 
 # Cliente vinculado: solo lo suyo (portal + inicio + perfil).
