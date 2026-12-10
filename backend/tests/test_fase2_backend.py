@@ -635,6 +635,75 @@ def test_portfolio_reflects_real_paper_trades(client, app, admin_headers):
         _close(gen)
 
 
+def test_portfolio_open_trade_marks_at_latest_candle(client, app, admin_headers):
+    """2026-12-10: la operación abierta se marca con la ÚLTIMA vela del
+    símbolo aunque haya decenas de velas viejas (la consulta acotada
+    GROUP BY + IN sustituye a cargar todo el historial)."""
+    from app.models.tables import Fill as _Fill
+    from app.models.tables import MarketCandle as _Candle
+
+    now = datetime.now(timezone.utc)
+    db, gen = _db(app)
+    try:
+        order = Order(
+            client_order_id=f"paper-{uuid.uuid4().hex}",
+            symbol="BTC/USD", side="buy", quantity=Decimal("0.001"),
+            order_type="market", status="executed", mode="paper",
+        )
+        db.add(order)
+        db.flush()
+        trade = Trade(
+            order_id=order.id, symbol="BTC/USD", side="buy",
+            entry_price=Decimal("50000"), exit_price=None,
+            pnl_net=Decimal("0"), closed_at=None,
+        )
+        db.add(trade)
+        db.add(_Fill(order_id=order.id, price=Decimal("50000"),
+                     quantity=Decimal("0.001"), fee=Decimal("0")))
+        candle_ids = []
+        for i in range(50):
+            c = _Candle(
+                symbol="BTC/USD", timeframe="1h",
+                open_time_utc=now - timedelta(days=50 - i),
+                open=Decimal("40000"), high=Decimal("40000"),
+                low=Decimal("40000"), close=Decimal("40000"),
+                volume=Decimal("1"), source="test",
+            )
+            db.add(c)
+            db.flush()
+            candle_ids.append(c.id)
+        latest = _Candle(
+            symbol="BTC/USD", timeframe="1h",
+            open_time_utc=now + timedelta(days=30),
+            open=Decimal("60000"), high=Decimal("60000"),
+            low=Decimal("60000"), close=Decimal("60000"),
+            volume=Decimal("1"), source="test",
+        )
+        db.add(latest)
+        db.commit()
+        trade_id, order_id = trade.id, order.id
+        latest_id = latest.id
+    finally:
+        _close(gen)
+    try:
+        r = client.get("/api/portfolio/performance", headers=admin_headers)
+        assert r.status_code == 200, r.text
+        # (60000 - 50000) * 0.001 = 10 de no realizado.
+        assert Decimal(r.json()["unrealized_pnl_usd"]) == Decimal("10")
+    finally:
+        db, gen = _db(app)
+        try:
+            db.delete(db.get(Trade, trade_id))
+            db.query(_Fill).filter(_Fill.order_id == order_id).delete(synchronize_session=False)
+            db.delete(db.get(Order, order_id))
+            for cid in candle_ids:
+                db.delete(db.get(_Candle, cid))
+            db.delete(db.get(_Candle, latest_id))
+            db.commit()
+        finally:
+            _close(gen)
+
+
 def test_health_carries_git_sha(client):
     r = client.get("/api/health")
     assert r.status_code == 200

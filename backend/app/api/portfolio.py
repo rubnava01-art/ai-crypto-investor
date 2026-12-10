@@ -73,15 +73,43 @@ def _paper_stats(db: Session) -> dict:
     symbols = {t.symbol for t in open_trades}
     mark_by_symbol: dict[str, Decimal] = {}
     if symbols:
-        for candle in (
-            db.query(MarketCandle)
+        # Última vela por símbolo con dos consultas acotadas
+        # (2026-12-10): antes se cargaban TODAS las velas de los
+        # símbolos abiertos (miles de filas con el historial
+        # acumulado) para quedarse con la más reciente de cada uno;
+        # ahora primero se pide el open_time máximo por símbolo
+        # (GROUP BY) y luego solo las velas en esos instantes — como
+        # mucho una por símbolo y timeframe. Misma semántica (última
+        # vela por símbolo, sin filtro de timeframe); el desempate
+        # entre timeframes con el mismo open_time es determinista
+        # (timeframe, id) en vez de arbitrario como antes.
+        latest_times = {
+            row[0]: row[1]
+            for row in db.query(
+                MarketCandle.symbol, func.max(MarketCandle.open_time_utc)
+            )
             .filter(MarketCandle.symbol.in_(symbols))
-            .order_by(MarketCandle.symbol, MarketCandle.open_time_utc.desc())
+            .group_by(MarketCandle.symbol)
             .all()
-        ):
-            # Primera fila por símbolo = la más reciente (orden DESC).
-            if candle.symbol not in mark_by_symbol:
-                mark_by_symbol[candle.symbol] = Decimal(str(candle.close))
+        }
+        if latest_times:
+            for candle in (
+                db.query(MarketCandle)
+                .filter(
+                    MarketCandle.symbol.in_(symbols),
+                    MarketCandle.open_time_utc.in_(set(latest_times.values())),
+                )
+                .order_by(
+                    MarketCandle.symbol,
+                    MarketCandle.open_time_utc.desc(),
+                    MarketCandle.timeframe,
+                    MarketCandle.id,
+                )
+                .all()
+            ):
+                # Primera fila por símbolo = la más reciente (orden DESC).
+                if candle.symbol not in mark_by_symbol:
+                    mark_by_symbol[candle.symbol] = Decimal(str(candle.close))
     for trade in open_trades:
         fills = fills_by_order.get(trade.order_id, []) if trade.order_id is not None else []
         qty = sum((f.quantity for f in fills), Decimal("0"))

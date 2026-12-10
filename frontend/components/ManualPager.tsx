@@ -22,7 +22,7 @@ export function ManualPager({ prevHref, nextHref }: ManualPagerProps) {
   const g = t.estudiarGestos;
   if (!prevHref && !nextHref) return null;
   return (
-    <nav className="mt-6 flex items-center justify-between gap-2">
+    <nav className="mt-6 flex flex-wrap items-center justify-between gap-2">
       {prevHref ? (
         <Link href={prevHref} className={pagerBtn}>
           ‹ {g.prevManual}
@@ -30,6 +30,13 @@ export function ManualPager({ prevHref, nextHref }: ManualPagerProps) {
       ) : (
         <span />
       )}
+      {/* Volver a Estudiar (2026-12-10): al final de una lectura larga
+          (sobre todo en el último manual, sin "siguiente") no había
+          forma directa de regresar al índice de Estudiar salvo el menú;
+          el enlace central lo devuelve en un toque. */}
+      <Link href="/estudiar" className={pagerBtn}>
+        {g.backToEstudiar}
+      </Link>
       {nextHref ? (
         <Link href={nextHref} className={pagerBtn}>
           {g.nextManual} ›

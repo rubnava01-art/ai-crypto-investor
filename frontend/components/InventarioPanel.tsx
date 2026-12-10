@@ -88,6 +88,12 @@ export function InventarioPanel() {
     });
   }, [items, filter, onlyLowStock]);
 
+  // Conteo filtrado (2026-12-10): con búsqueda o "solo stock bajo"
+  // activos se muestra "visibles / total", mismo patrón que Talento,
+  // Riesgos, Planillas, Facturas y Control de usuarios; sin filtro,
+  // el badge del panel ya muestra el resumen completo.
+  const filtering = filter.trim() !== "" || onlyLowStock;
+
   const totals = useMemo(() => {
     const rows = items ?? [];
     return {
@@ -300,6 +306,11 @@ export function InventarioPanel() {
           />
           {t.inventario.onlyLowStock}
         </label>
+        {items !== null && filtering && (
+          <p className="mt-2 text-xs font-semibold text-zinc-400" aria-live="polite">
+            {t.inventario.countFiltered.replace("{v}", String(visible.length)).replace("{n}", String(items.length))}
+          </p>
+        )}
         {loadError ? <ApiErrorBanner error={loadError} t={t} onRetry={load} /> : null}
         {items === null ? (
           loadError ? null : (
