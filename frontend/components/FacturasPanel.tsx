@@ -223,9 +223,11 @@ function InvoiceGenerator({ isAdmin }: { isAdmin: boolean }) {
       return saved.filter(
         (inv) =>
           (!statusFilter || inv.status === statusFilter) &&
+          // Búsqueda ampliada (2026-12-11): también email, teléfono,
+          // notas y conceptos, no solo cliente/número.
           (!q ||
-            inv.client_name.toLowerCase().includes(q) ||
-            inv.number.toLowerCase().includes(q)),
+            [inv.client_name, inv.number, inv.client_email, inv.client_phone, inv.notes,
+             ...inv.items.map((it) => it.description)].join(" ").toLowerCase().includes(q)),
       );
     },
     [saved, statusFilter, search],

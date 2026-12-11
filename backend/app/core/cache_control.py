@@ -110,6 +110,12 @@ invoices list carries client names/contact details, so `private`
   in-app mutation invalidates the client memo in lib/api/espacio.ts
   and the panel reloads after each save. `private` keeps each list in
   the owner's own browser only, never in a shared cache.)
+- /api/correos/logs — email send log (2026-12-11; same trade-off:
+  same rows for every non-linked reader, only the admin creates,
+  changes status or deletes, and every in-app mutation invalidates
+  the client memo prefix in lib/api/correos.ts, so the log after
+  saving never shows stale rows. Query strings (limit/offset) are
+  part of the cache key.)
 - /api/academy/courses/{course_id}/students — enrolments of one course
   (2026-12-09; same trade-off: require_admin, same rows for every
   admin reader, only the admin enrols/edits/removes, every in-app
@@ -135,6 +141,7 @@ _CACHEABLE_GET_PATHS = frozenset(
         "/api/recomendaciones",
         "/api/videos",
         "/api/correos/templates",
+        "/api/correos/logs",
         "/api/business/marketing/contenido/plantillas",
         "/api/crear/trends",
         "/api/facturas/invoices",

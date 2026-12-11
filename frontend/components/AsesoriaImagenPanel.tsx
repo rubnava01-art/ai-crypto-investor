@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import {
   DRAPING_PAIRS,
+  OUTFIT_PHOTOS,
   OUTFIT_STYLES,
   POOL,
   SUBTYPES,
@@ -458,6 +459,49 @@ export function AsesoriaImagenPanel() {
                     </p>
                   </div>
                 )}
+              </div>
+
+              <div>
+                <h3 className="text-base font-bold text-slate-100">{d.outfitsRecTitle}</h3>
+                <p className="mb-3 text-sm text-slate-400">{d.outfitsRecDesc}</p>
+                <p className="mb-3 rounded-lg border border-amber-700/60 bg-amber-500/10 px-3 py-2 text-sm leading-relaxed text-amber-100/90">
+                  {d.outfitsRecNote}
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {OUTFIT_STYLES.map((s) => {
+                    const o = buildOutfit(subtype, s);
+                    const styleKey = `style${s[0].toUpperCase()}${s.slice(1)}` as keyof typeof d;
+                    const pieces = [
+                      { label: d.outfitTop, key: o.top },
+                      { label: d.outfitBottom, key: o.bottom },
+                      { label: d.outfitShoes, key: o.shoes },
+                      { label: d.outfitAccessory, key: o.accessory },
+                    ];
+                    return (
+                      <article key={s} className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/50">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={OUTFIT_PHOTOS[s]}
+                          alt={`${d.photoAlt}: ${d[styleKey] as string}`}
+                          loading="lazy"
+                          className="h-56 w-full object-cover"
+                        />
+                        <div className="space-y-3 p-4">
+                          <h4 className="text-sm font-bold text-slate-100">{d[styleKey] as string}</h4>
+                          <div className="grid grid-cols-2 gap-2">
+                            {pieces.map((p) => (
+                              <div key={p.label}>
+                                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{p.label}</p>
+                                <Swatch poolKey={p.key} lang={lang} />
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+                <p className="mt-2 text-xs text-slate-500">{d.photosCredit}</p>
               </div>
 
               <div className="flex flex-wrap gap-2 print:hidden">

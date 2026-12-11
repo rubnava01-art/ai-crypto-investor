@@ -303,6 +303,23 @@ export const OUTFIT_STYLES = [
 ] as const;
 export type OutfitStyle = (typeof OUTFIT_STYLES)[number];
 
+/**
+ * Fotos generales de referencia por estilo (Unsplash, licencia libre).
+ * Son fotos de stock para inspirarse: NO son el usuario ni su foto.
+ * URLs directas estables de images.unsplash.com, verificadas con
+ * HTTP 200 y revisadas a ojo el 2026-12-10 (cada foto muestra un
+ * outfit de su estilo). Sin descargas en el repo: solo URLs remotas.
+ */
+export const OUTFIT_PHOTOS: Record<OutfitStyle, string> = {
+  casual: "https://images.unsplash.com/photo-1488161628813-04466f872be2?auto=format&fit=crop&w=900&q=80",
+  business: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=900&q=80",
+  formal: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80",
+  street: "https://images.unsplash.com/photo-1520975954732-35dd22299614?auto=format&fit=crop&w=900&q=80",
+  deportivo: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=900&q=80",
+  minimal: "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=900&q=80",
+  elegante: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=80",
+};
+
 /** Neutros para completar outfits: se busca el primero que exista en la paleta. */
 const NEUTRALS = ["white", "ivory", "cream", "beige", "grey", "silver", "navy", "charcoal", "black", "camel", "taupe"];
 const DARK_NEUTRALS = ["navy", "charcoal", "black", "taupe", "grey", "beige", "camel", "ivory", "white"];

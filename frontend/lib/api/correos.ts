@@ -43,9 +43,9 @@ export const correosApi = {
   // como clave para que cada página tenga su propia entrada.
   // Crear/cambiar estado/borrar invalida el prefijo, así que tras
   // guardar nunca se muestra la lista vieja (los paneles además
-  // recargan tras cada mutación). El backend NO marca esta ruta con
-  // Cache-Control (cache_control.py la excluye a propósito): solo
-  // aplica el memo del cliente.
+  // recargan tras cada mutación). Desde 2026-12-11 el backend también
+  // la marca Cache-Control private max-age=60 (cache_control.py),
+  // como las plantillas de arriba.
   // La señal del llamador (useAsyncLoad al desmontar) NO se pasa al
   // fetch memoizado: la petición en vuelo es compartida y abortarla
   // un consumidor dejaría a los demás sin datos; el hook ya evita
