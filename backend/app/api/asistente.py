@@ -47,6 +47,7 @@ Seguridad (dura):
   órdenes reales ni toca REAL_TRADING_ENABLED. Las etiquetas de
   simulación se mantienen.
 """
+import copy
 import datetime as dt
 import json
 import os
@@ -401,6 +402,42 @@ COMANDOS = [
         "id": "resumen_modulo",
         "ejemplo": "Resume el módulo Estudiar",
         "descripcion": "Resumen de un módulo desde su registro real (nombre, ruta, qué contiene).",
+        "requiere_admin": False,
+    },
+    {
+        "id": "planes",
+        "ejemplo": "¿Qué planes hay?",
+        "descripcion": "Planes reales con precio y prueba gratis de 14 días.",
+        "requiere_admin": False,
+    },
+    {
+        "id": "productos",
+        "ejemplo": "¿Qué productos venden?",
+        "descripcion": "Catálogo real (manuales, pack, academia) con precios.",
+        "requiere_admin": False,
+    },
+    {
+        "id": "servicios",
+        "ejemplo": "¿Qué servicios ofrecen?",
+        "descripcion": "Servicios (camisetas, material publicitario, marketing digital) y cotización.",
+        "requiere_admin": False,
+    },
+    {
+        "id": "lead",
+        "ejemplo": "Quiero que me contacten",
+        "descripcion": "Deja tu nombre y email/teléfono y quedas registrado para que te contacten.",
+        "requiere_admin": False,
+    },
+    {
+        "id": "solicitar_cita",
+        "ejemplo": "Quiero una cita",
+        "descripcion": "Solicita una cita con tu nombre y contacto; queda pendiente de confirmación.",
+        "requiere_admin": False,
+    },
+    {
+        "id": "humano",
+        "ejemplo": "Quiero hablar con una persona",
+        "descripcion": "Pasa a contacto humano (WhatsApp si está configurado, o /contacto).",
         "requiere_admin": False,
     },
     {
@@ -2404,7 +2441,8 @@ def _h_sin_respuesta(motivo: str | None = None) -> dict:
         "borradores y citas; o busca el tema en Estudiar (/estudiar) "
         "o pregúntame «¿Qué puedes hacer?» para ver todo lo que sé "
         "hacer. Tu pregunta quedó registrada para que el "
-        "administrador le enseñe una respuesta al asistente.",
+        "administrador le enseñe una respuesta al asistente. "
+        + _handoff_texto(),
         sin_respuesta=True,
         motivo=motivo,
         sugerencias=_SUGERENCIAS_LECTURA,
@@ -2743,6 +2781,367 @@ def _h_biblioteca(resultados: list[tuple[int, dict]]) -> dict:
                        sugerencias=["¿Qué clases hay?", "¿Qué hay nuevo?", "¿Cuánto vale el bitcoin?"])
 
 
+
+# --------------------------------------- autonomía visitante (2026-12-11) --
+# Orden de Rubén: el chat atiende solo a visitantes. Acciones NUEVAS
+# abiertas a invitado/prueba (las mutaciones internas siguen solo-admin):
+# capturar lead al CRM, solicitar cita (pendiente de confirmación),
+# recomendar planes/productos con datos reales y pasar a humano.
+# Sin proveedor IA (stub): todo por reglas; las mismas acciones quedan
+# disponibles para el modelo cuando Rubén ponga su llave en Render.
+# Nunca se inventa precio/disponibilidad: planes = precios publicados
+# en /planes; productos = tabla Course (catálogo real); la cita del
+# visitante es SOLICITUD pendiente, no confirmación ni hueco garantizado.
+
+# WhatsApp de contacto: SOLO si Rubén lo configura en el entorno
+# (WHATSAPP_CONTACTO, dígitos con código de país). Sin configurar, el
+# chat ofrece /contacto y NO publica ningún número personal.
+def _whatsapp_contacto() -> str:
+    digitos = re.sub(r"\D", "", os.environ.get("WHATSAPP_CONTACTO", ""))
+    return digitos if 10 <= len(digitos) <= 15 else ""
+
+
+def _handoff_texto() -> str:
+    wa = _whatsapp_contacto()
+    if wa:
+        return (f"Puedes hablar con una persona por WhatsApp: https://wa.me/{wa} "
+                "o desde /contacto.")
+    return "Puedes hablar con una persona desde /contacto."
+
+
+# Caché de respuestas frecuentes (agilizar el chat, 2026-12-11):
+# servicios/contacto son estáticos; productos lee Course y se
+# refresca cada 60 s. Se devuelve copia: _completar muta la respuesta.
+_CACHE_FRECUENTES: dict[str, tuple[float, dict]] = {}
+
+
+def _cache_get(clave: str, ttl: float) -> dict | None:
+    hit = _CACHE_FRECUENTES.get(clave)
+    if hit and time.monotonic() - hit[0] < ttl:
+        return copy.deepcopy(hit[1])
+    return None
+
+
+def _cache_put(clave: str, resp: dict) -> dict:
+    _CACHE_FRECUENTES[clave] = (time.monotonic(), copy.deepcopy(resp))
+    return resp
+
+
+_SUGERENCIAS_VISITANTE = ["¿Qué planes hay?", "¿Qué productos venden?",
+                          "Quiero una cita", "Quiero que me contacten"]
+
+
+def _h_productos(db: Session) -> dict:
+    cached = _cache_get("productos", 60)
+    if cached is not None:
+        return cached
+    rows = (db.query(Course).order_by(Course.sort_order.asc(), Course.id.asc())
+            .all())
+    if not rows:
+        return _respuesta(
+            "Ahora mismo no tengo el catálogo cargado. Mira los productos "
+            "en /estudiar o pregúntanos desde /contacto.",
+            tipo="productos", datos={"productos": [], "ruta": "/estudiar"},
+            sugerencias=_SUGERENCIAS_VISITANTE)
+    datos, lineas = [], []
+    for c in rows:
+        precio = float(c.price_usd)
+        datos.append({"slug": c.slug, "titulo": c.title, "precio_usd": precio,
+                      "kind": c.kind, "buy_url": c.buy_url or None})
+        precio_txt = "gratis" if precio == 0 else f"${precio:,.2f}"
+        enlace = f" — {c.buy_url}" if c.buy_url else " — en /estudiar"
+        lineas.append(f"- {c.title}: {precio_txt}{enlace}")
+    texto = ("Productos reales de la plataforma:\n" + "\n".join(lineas)
+             + "\nLos manuales y el pack se pagan en su enlace de Hotmart; "
+               "la Academia se coordina tras el pago (entrega manual el "
+               "mismo día con tu comprobante). Dentro de la plataforma aún "
+               "no hay pago instantáneo. ¿Te interesa alguno? Déjame tu "
+               "nombre y tu email o teléfono y te contactamos.")
+    return _cache_put("productos", _respuesta(
+        texto, tipo="productos", datos={"productos": datos, "ruta": "/estudiar"},
+        fuente={"nombre": "Catálogo Academia (base de datos)", "url": "/estudiar"},
+        sugerencias=_SUGERENCIAS_VISITANTE))
+
+
+def _h_servicios() -> dict:
+    cached = _cache_get("servicios", 300)
+    if cached is not None:
+        return cached
+    texto = ("Servicios que ofrecemos: camisetas y ropa personalizada, "
+             "material publicitario y marketing digital. No tienen precio "
+             "publicado porque se cotizan según el proyecto: pide tu "
+             "cotización en /contacto o déjame tu nombre y tu email o "
+             "teléfono en un mensaje y te contactamos. También puedes ver "
+             "los planes de la plataforma en /planes y los productos en "
+             "/estudiar.")
+    return _cache_put("servicios", _respuesta(
+        texto, tipo="servicios", datos={"ruta": "/contacto"},
+        sugerencias=_SUGERENCIAS_VISITANTE))
+
+
+def _h_humano() -> dict:
+    return _respuesta(
+        "Claro. " + _handoff_texto()
+        + " Si prefieres, déjame tu nombre y tu email o teléfono en un "
+          "mensaje (ej.: «Soy Ana Pérez, ana@ejemplo.com») y te "
+          "contactamos nosotros.",
+        tipo="humano", datos={"ruta": "/contacto",
+                              "whatsapp": bool(_whatsapp_contacto())},
+        sugerencias=_SUGERENCIAS_VISITANTE)
+
+
+def _h_pedir_datos(motivo: str = "contactarte") -> dict:
+    return _respuesta(
+        f"Con gusto. Para {motivo} necesito tu nombre y un email o "
+        "teléfono, en un solo mensaje. Ej.: «Soy Ana Pérez, "
+        "ana@ejemplo.com» o «Soy Ana Pérez, 5551234567». Solo lo uso "
+        "para contactarte y queda guardado en nuestro registro de "
+        "clientes.",
+        tipo="pedir_datos", datos={}, sugerencias=_SUGERENCIAS_VISITANTE)
+
+
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_TELEFONO_RE = re.compile(r"\+?\d[\d\s().\-]{6,}\d")
+_NOMBRE_RE = re.compile(
+    r"(?:soy|me llamo|mi nombre es|nombre:)\s+"
+    r"([A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ'\- ]{1,58}?)"
+    r"(?=[,.]|\s+(?:y\s+)?(?:mi|quiero|me interesa|correo|email|"
+    r"telefono|teléfono|whatsapp|celular)\b|$)",
+    re.IGNORECASE)
+
+
+def _extraer_email(mensaje: str) -> str:
+    m = _EMAIL_RE.search(mensaje or "")
+    return m.group(0).strip().lower() if m else ""
+
+
+def _extraer_telefono(mensaje: str, norm: str) -> str:
+    marcador = any(k in norm for k in
+                   ("telefono", "whatsapp", "celular", "llamame", "llámame"))
+    for m in _TELEFONO_RE.finditer(mensaje or ""):
+        digitos = re.sub(r"\D", "", m.group(0))
+        if 10 <= len(digitos) <= 15 or (marcador and 7 <= len(digitos) <= 15):
+            return m.group(0).strip()
+    return ""
+
+
+def _extraer_nombre(mensaje: str, email: str) -> str:
+    m = _NOMBRE_RE.search(mensaje or "")
+    if m:
+        return re.sub(r"\s+", " ", m.group(1)).strip(" ,.")[:128]
+    # «Ana Pérez ana@ejemplo.com»: el texto antes del email, si son
+    # 2-4 palabras alfabéticas, es el nombre.
+    if email:
+        antes = (mensaje or "").split(email)[0]
+        antes = re.sub(r"(?i)\b(soy|me llamo|mi nombre es|nombre:|hola)\b",
+                       "", antes).strip(" ,.:;-")
+        palabras = antes.split()
+        if 2 <= len(palabras) <= 4 and all(
+                re.fullmatch(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ'\-]+", w) for w in palabras):
+            return " ".join(palabras)[:128]
+    return ""
+
+
+def _digitos_telefono(phone: str) -> str:
+    d = re.sub(r"\D", "", phone or "")
+    return d[1:] if len(d) == 11 and d.startswith("1") else d
+
+
+def _buscar_contacto_existente(db: Session, email: str, phone: str):
+    if email:
+        c = (db.query(Contact)
+             .filter(func.lower(Contact.email) == email).first())
+        if c is not None:
+            return c
+    digitos = _digitos_telefono(phone)
+    if digitos:
+        for c in db.query(Contact).filter(Contact.phone != "").all():
+            if _digitos_telefono(c.phone) == digitos:
+                return c
+    return None
+
+
+def _guardar_lead(db: Session, user, nombre: str, email: str, phone: str,
+                  interes: str) -> tuple[Contact, bool]:
+    """Crea o actualiza el contacto CRM del visitante (sin duplicar
+    por email/teléfono). Devuelve (contacto, es_nuevo)."""
+    hoy = dt.datetime.now(TZ_LA).strftime("%d/%m/%Y")
+    nota = f"[{hoy}] Chat: {interes[:300]}"
+    existente = _buscar_contacto_existente(db, email, phone)
+    if existente is not None:
+        if email and not existente.email:
+            existente.email = email
+        if phone and not existente.phone:
+            existente.phone = phone
+        tags = list(existente.tags or [])
+        if "chat" not in tags:
+            existente.tags = tags + ["chat"]
+        if existente.status == "nuevo":
+            existente.status = "interesado"
+        existente.notes = ((existente.notes + "\n") if existente.notes else "") + nota
+        db.commit()
+        db.refresh(existente)
+        audit(db, None if isinstance(user, Guest) else user,
+              "asistente.lead_actualizado", "contact", str(existente.id),
+              details={"source": "chat"})
+        return existente, False
+    contacto = Contact(name=nombre, email=email, phone=phone, source="chat",
+                       tags=["chat"], status="interesado", notes=nota)
+    db.add(contacto)
+    db.commit()
+    db.refresh(contacto)
+    audit(db, None if isinstance(user, Guest) else user,
+          "asistente.lead_creado", "contact", str(contacto.id),
+          details={"source": "chat"})
+    return contacto, True
+
+
+def _interes_de(mensaje: str, norm: str) -> str:
+    m = re.search(r"me interesa(?:n)?\s+(.{3,120})", norm)
+    if m:
+        return "Interés: " + m.group(1).strip(" .")
+    if "cita" in norm:
+        return "Pidió una cita por el chat."
+    if "plan" in norm:
+        return "Preguntó por los planes."
+    if any(k in norm for k in ("comprar", "producto", "manual", "pack",
+                               "academia", "curso")):
+        return "Interés en productos: " + mensaje.strip()[:200]
+    return "Pidió que lo contacten por el chat."
+
+
+def _h_capturar_lead(db: Session, user, mensaje: str, norm: str) -> dict:
+    email = _extraer_email(mensaje)
+    phone = _extraer_telefono(mensaje, norm)
+    nombre = _extraer_nombre(mensaje, email)
+    if not nombre or not (email or phone):
+        faltan = []
+        if not nombre:
+            faltan.append("tu nombre")
+        if not (email or phone):
+            faltan.append("un email o teléfono válido")
+        return _respuesta(
+            "Me falta " + " y ".join(faltan) + " para registrarte. "
+            "Escríbelo en un mensaje, ej.: «Soy Ana Pérez, "
+            "ana@ejemplo.com».",
+            tipo="pedir_datos", datos={}, sugerencias=_SUGERENCIAS_VISITANTE)
+    contacto, es_nuevo = _guardar_lead(
+        db, user, nombre, email, phone, _interes_de(mensaje, norm))
+    dato = email or phone
+    verbo = "Te registré" if es_nuevo else "Ya te teníamos registrado; actualicé tus datos"
+    return _respuesta(
+        f"¡Gracias, {nombre}! {verbo}: {nombre} — {dato}. Te "
+        "contactaremos pronto. Si es urgente, " + _handoff_texto(),
+        tipo="lead_capturado",
+        datos={"contact_id": contacto.id, "nuevo": es_nuevo,
+               "nombre": nombre, "email": email or None,
+               "phone": phone or None},
+        sugerencias=_SUGERENCIAS_VISITANTE)
+
+
+def _h_solicitar_cita(db: Session, user, mensaje: str, norm: str) -> dict:
+    """Cita de VISITANTE: solicitud pendiente de confirmación (no se
+    promete hueco: no hay lógica de disponibilidad publicada)."""
+    starts_at, cliente, _servicio, aclaracion = _parse_cita(norm)
+    if aclaracion is not None:
+        return _respuesta(
+            "Antes de registrar tu solicitud necesito que me confirmes un dato.",
+            aclaracion=aclaracion, sugerencias=_SUGERENCIAS_VISITANTE)
+    email = _extraer_email(mensaje)
+    phone = _extraer_telefono(mensaje, norm)
+    nombre = _extraer_nombre(mensaje, email) or (
+        cliente.title() if cliente and cliente not in
+        ("un cliente", "una cita", "cita") else "")
+    faltan = []
+    if not nombre:
+        faltan.append("tu nombre")
+    if not (email or phone):
+        faltan.append("un email o teléfono para confirmarte")
+    if starts_at is None:
+        faltan.append("la fecha y hora que prefieres")
+    if faltan:
+        return _respuesta(
+            "Claro, te registro la solicitud de cita. Me falta: "
+            + ", ".join(faltan) + ". Escríbelo en un mensaje, ej.: "
+            "«Quiero una cita mañana a las 10:00. Soy Ana Pérez, "
+            "ana@ejemplo.com». La cita queda pendiente de confirmación: "
+            "te contactamos para cerrarla.",
+            tipo="pedir_datos", datos={}, sugerencias=_SUGERENCIAS_VISITANTE)
+    if starts_at <= dt.datetime.now(dt.timezone.utc):
+        return _respuesta(
+            "Esa fecha y hora ya pasó: dime una fecha futura para tu cita.",
+            tipo="pedir_datos", datos={}, sugerencias=_SUGERENCIAS_VISITANTE)
+    fin = starts_at + dt.timedelta(minutes=60)
+    choque = None
+    for a in (db.query(Appointment)
+              .filter(Appointment.status.in_(("pendiente", "confirmada")),
+                      Appointment.starts_at < fin,
+                      Appointment.starts_at >= starts_at - dt.timedelta(hours=4))
+              .all()):
+        inicio = a.starts_at if a.starts_at.tzinfo else a.starts_at.replace(
+            tzinfo=dt.timezone.utc)
+        if inicio < fin and inicio + dt.timedelta(minutes=a.duration_min) > starts_at:
+            choque = a
+            break
+    if choque is not None:
+        return _respuesta(
+            f"Ese horario ({_fmt_local_hora(starts_at)}) ya tiene una cita "
+            "registrada. ¿Te sirve otra hora? Dime la nueva fecha y hora "
+            "con tu nombre y contacto.",
+            tipo="solicitar_cita", datos={"conflicto": True,
+                                          "starts_at": starts_at.isoformat()},
+            sugerencias=_SUGERENCIAS_VISITANTE)
+    contacto, _nuevo = _guardar_lead(
+        db, user, nombre, email, phone,
+        f"Solicitó cita por el chat para {_fmt_local_hora(starts_at)}.")
+    appt = Appointment(
+        contact_id=contacto.id, client_name=nombre, service_type="consulta",
+        starts_at=starts_at, duration_min=60, status="pendiente",
+        notes=("Solicitud desde el chat (pendiente de confirmación). "
+               f"Contacto: {email or phone}."),
+        created_by_user_id=None)
+    db.add(appt)
+    db.commit()
+    db.refresh(appt)
+    audit(db, None if isinstance(user, Guest) else user,
+          "asistente.cita_solicitada", "appointment", str(appt.id),
+          details={"contact_id": contacto.id})
+    return _respuesta(
+        f"Solicitud de cita registrada, {nombre}: {_fmt_local_hora(starts_at)} "
+        f"(60 min). Queda PENDIENTE de confirmación: te contactaremos a "
+        f"{email or phone} para cerrarla. Si necesitas cambiarla, "
+        + _handoff_texto(),
+        tipo="cita_solicitada",
+        datos={"id": appt.id, "contact_id": contacto.id,
+               "starts_at": starts_at.isoformat(), "status": "pendiente"},
+        sugerencias=_SUGERENCIAS_VISITANTE)
+
+
+_PALABRAS_CITA_VISITANTE = ("quiero una cita", "quiero agendar",
+                            "reservar una cita", "reserva una cita",
+                            "pedir una cita", "solicitar una cita",
+                            "agendar una cita con", "cita con ustedes",
+                            "quiero una reunion", "quiero una reunión",
+                            "i want an appointment", "book an appointment",
+                            "schedule an appointment")
+
+
+def _es_solicitud_cita(norm: str) -> bool:
+    return any(k in norm for k in _PALABRAS_CITA_VISITANTE)
+
+
+def _trae_datos_contacto(mensaje: str, norm: str) -> bool:
+    """El mensaje trae email/teléfono + marca de identidad: es una
+    entrega de datos del visitante, no una pregunta."""
+    if not (_extraer_email(mensaje) or _extraer_telefono(mensaje, norm)):
+        return False
+    return any(k in norm for k in
+               ("soy ", "me llamo", "mi nombre es", "nombre:",
+                "mi correo", "mi email", "mi telefono", "mi whatsapp",
+                "contactenme", "contactame", "llamenme", "escribanme")) \
+        or bool(_extraer_nombre(mensaje, _extraer_email(mensaje)))
+
+
 # --------------------------------------- ranking de intenciones (F2-1) --
 # Puntuación por intención: nº de claves coincidentes + bonificación
 # por frase multi-palabra (tema específico) − penalización a las
@@ -2753,6 +3152,27 @@ _INTENCIONES: list[tuple[str, tuple[str, ...], frozenset]] = [
     # "comandos" a secas salía: "Guía de Comandos" casaba con el
     # listado de ayuda. Queda "lista de comandos" como forma explícita.
     ("ayuda", ("ayuda", "que puedes hacer", "que sabes hacer", "lista de comandos"), frozenset()),
+    # Autonomía visitante (2026-12-11): antes que precio/contactos/
+    # clases para que "precio de los planes" no caiga en BTC ni
+    # "quiero que me contacten" en la lista CRM del admin.
+    ("humano", ("hablar con una persona", "hablar con un humano",
+                "persona real", "atencion al cliente", "un humano",
+                "talk to a person", "talk to a human", "customer support"), frozenset()),
+    ("lead", ("quiero que me contacten", "que me contacten", "contactenme",
+              "quiero informacion", "mas informacion", "quiero contratar",
+              "me interesa", "quiero comprar", "contact me",
+              "more information", "i am interested"), frozenset()),
+    ("planes", ("planes", "plan esencial", "plan crecimiento",
+                "negocio total", "suscripcion", "membresia",
+                "prueba gratis", "plans", "pricing", "free trial"), frozenset()),
+    ("productos", ("productos", "que venden", "tienda", "catalogo",
+                   "precio del pack", "precio de la academia",
+                   "cuanto cuesta el pack", "cuanto cuesta la academia",
+                   "cuanto cuestan los manuales",
+                   "products", "store", "what do you sell"), frozenset()),
+    ("servicios", ("servicios", "que ofrecen", "cotizacion de",
+                   "cotizar", "camisetas personalizadas", "services",
+                   "what do you offer"), frozenset()),
     ("crear_cita", ("crea una cita", "agenda una cita", "crear una cita",
                     "agendar una cita", "nueva cita"), frozenset()),
     ("ayuda_tema", tuple(c for a in AYUDAS for c in a["claves"]), frozenset()),
@@ -2850,6 +3270,18 @@ def _cubre_intencion_datos(norm: str) -> bool:
 
 
 def _despachar_intencion(iid: str, db: Session, user, mensaje: str, norm: str) -> dict | None:
+    if iid == "planes":
+        # El remoto ya responde planes con datos reales de
+        # suscripciones.PLANES (_h_planes); no duplicar handler.
+        return _h_planes(db, user, norm)
+    if iid == "productos":
+        return _h_productos(db)
+    if iid == "servicios":
+        return _h_servicios()
+    if iid == "humano":
+        return _h_humano()
+    if iid == "lead":
+        return _h_pedir_datos()
     if iid == "ayuda":
         return _h_ayuda()
     if iid == "ayuda_tema":
@@ -3626,6 +4058,21 @@ def chat(payload: ChatIn, request: Request,
     # ANTES que las reglas enseñadas (una regla nunca puede reabrirlo).
     if _es_consejo_personalizado(norm):
         return _completar(_h_consejo_personalizado(), confianza=95)
+    # (a-1) Autonomía visitante (2026-12-11): solicitud de cita o
+    # entrega de datos de contacto se atienden antes que reglas e
+    # intenciones internas. "Crea una cita..." (orden admin) NO entra
+    # aquí: sigue su flujo solo-admin de siempre.
+    if _es_solicitud_cita(norm):
+        return _completar(_h_solicitar_cita(db, user, mensaje, norm),
+                          confianza=90)
+    if _trae_datos_contacto(mensaje, norm) or (
+            any(k in norm for k in ("soy ", "me llamo", "mi nombre es"))
+            and any(k in norm for k in ("correo", "email", "telefono",
+                                        "whatsapp", "contacten"))):
+        # También entra el dato inválido ("ana@invalido"): se pide de
+        # nuevo con el formato, no se guarda nada a medias.
+        return _completar(_h_capturar_lead(db, user, mensaje, norm),
+                          confianza=90)
     # (a) Reglas enseñadas por el admin (caché de activas, F2-10).
     regla = _regla_activa(db, norm)
     if regla is not None:

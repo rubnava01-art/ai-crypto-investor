@@ -32,7 +32,7 @@ CRM_TZ = ZoneInfo("America/Los_Angeles")
 
 router = APIRouter(prefix="/api/crm/contacts", tags=["crm"], dependencies=[Depends(require_modulo("crm"))])
 
-SOURCES = ("manual", "academia", "cohley", "rivgoods", "otro")
+SOURCES = ("manual", "academia", "cohley", "rivgoods", "chat", "otro")
 STATUSES = ("nuevo", "contactado", "interesado", "cliente", "inactivo")
 # Etapas de venta (Fase 5b mejoras-v1, tarea 1): embudo propio, distinto
 # del `status` general. "ganado"/"perdido" cierran el embudo; el resto
