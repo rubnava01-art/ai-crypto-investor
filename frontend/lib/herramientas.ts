@@ -2,15 +2,17 @@
 // Módulo PURO (sin React ni imports de componentes): lo consumen el
 // componente <HerramientasSection /> y el test lib/herramientas.test.ts.
 //
-// CORTE DE LANZAMIENTO (A-4): SOLO las 27 herramientas: 26 con plan asignado
-// por PLAN_FEATURE_KEYS (auditoría Agente 1, tabla §3). Las 11 «plan por
+// CORTE DE LANZAMIENTO (A-4): las 32 herramientas: 26 con plan asignado
+// por PLAN_FEATURE_KEYS (auditoría Agente 1, tabla §3) y 6 de acceso
+// libre sin plan (Envíos + las 5 públicas 2026-12-11). Las 11 «plan por
 // confirmar» NO aparecen en v1; nunca Ajustador, Terminal, Control de
 // usuarios, Privacidad, Perfil ni Chat.
 // - featureKey: la función de PLAN_FEATURE_KEYS que cubre la herramienta;
 //   el plan mínimo que la incluye se DERIVA por código en el componente
 //   (mismo cálculo acumulativo que PlanesCompare), nunca se escribe a mano.
-//   `null` = herramienta de acceso libre SIN plan asignado todavía (solo
-//   Envíos, prototipo 2026-11-25: el plan que la incluirá lo decide Rubén;
+//   `null` = herramienta de acceso libre SIN plan asignado (Envíos,
+//   prototipo 2026-11-25, y las 5 públicas 2026-12-11: acceso libre
+//   decidido por Rubén el 2026-12-12;
 //   no se inventa un plan para no tocar el contenido de /planes). El
 //   componente muestra entonces el badge «Acceso libre» y no el enlace
 //   «Ver en qué plan va».
@@ -18,8 +20,9 @@
 //   herramienta vive dentro de una página con secciones. Todas las rutas
 //   existen como app/<ruta>/page.tsx y todas las anclas existen en su
 //   página (lo verifica lib/herramientas.test.ts).
-// - free: las 3 de acceso libre (calculadora, educación Bitcoin y Envíos, 100 %
-//   navegador): su CTA es «Pruébala sin cuenta» con ancla directa, sin
+// - free: las 8 de acceso libre (calculadora, educación Bitcoin, Envíos y
+//   las 5 públicas 2026-12-11, 100 % navegador): su CTA es «Pruébala sin
+//   cuenta» con ancla directa, sin
 //   pasar por /login. Ojo: /estudiar vive tras ModuleShell, que redirige
 //   a /login sin token y NO preserva el fragmento (#...): un visitante
 //   sin sesión aterriza en /login y, tras entrar, en /estudiar (arriba).
@@ -56,7 +59,12 @@ export type HerramientaId =
   | "planillas"
   | "analisis"
   | "espacio"
-  | "envios";
+  | "envios"
+  | "precioVenta"
+  | "whatsapp"
+  | "contadorRedes"
+  | "puntoEquilibrio"
+  | "descuento";
 
 export interface HerramientaDef {
   id: HerramientaId;
@@ -112,6 +120,13 @@ export const HERRAMIENTAS: HerramientaDef[] = [
   // página pública propia, acceso libre sin cuenta ni plan asignado
   // todavía (el plan lo decide Rubén; ver featureKey: null).
   { id: "envios", categoria: "gestiona", featureKey: null, href: "/herramientas/envios", free: true },
+  // Públicas 2026-12-11 (acceso libre decidido por Rubén 2026-12-12):
+  // página pública propia, 100 % navegador, sin cuenta ni plan.
+  { id: "precioVenta", categoria: "gestiona", featureKey: null, href: "/herramientas/precio-venta", free: true },
+  { id: "whatsapp", categoria: "crea", featureKey: null, href: "/herramientas/whatsapp", free: true },
+  { id: "contadorRedes", categoria: "crea", featureKey: null, href: "/herramientas/contador-redes", free: true },
+  { id: "puntoEquilibrio", categoria: "gestiona", featureKey: null, href: "/herramientas/punto-equilibrio", free: true },
+  { id: "descuento", categoria: "gestiona", featureKey: null, href: "/herramientas/descuento", free: true },
 ];
 
 /** Evento para abrir el Asistente flotante desde la sección (lo escucha

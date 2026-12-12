@@ -24,6 +24,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, Query, HTTPException, status
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.security import (
@@ -285,16 +286,28 @@ class EnrollmentUpdate(BaseModel):
 
 # ---------------------------------------------------------------- helpers --
 
-def _downloads_for(db: Session, c: Course) -> list[CourseDownload]:
+def _downloads_for(
+    db: Session, c: Course, ebooks_by_slug: dict[str, Course] | None = None
+) -> list[CourseDownload]:
     """PDFs downloadable from this catalog entry.
 
     Ebooks and the Academy map to their own single PDF. The Pack maps to
     the 6 ebook PDFs it contains (each downloaded via its own course id).
+    `ebooks_by_slug` (optimización 2026-12-11): el listado precarga los
+    6 ebooks con UNA consulta IN; sin él, el Pack hacía 6 consultas
+    slug a slug en cada GET /courses.
     """
     if c.slug == PACK_SLUG:
+        if ebooks_by_slug is None:
+            ebooks_by_slug = {
+                ec.slug: ec
+                for ec in db.query(Course)
+                .filter(Course.slug.in_(EBOOK_SLUGS))
+                .all()
+            }
         out: list[CourseDownload] = []
         for slug in EBOOK_SLUGS:
-            ec = db.query(Course).filter(Course.slug == slug).first()
+            ec = ebooks_by_slug.get(slug)
             if ec is not None and slug in PDF_FILES:
                 out.append(
                     CourseDownload(
@@ -308,16 +321,32 @@ def _downloads_for(db: Session, c: Course) -> list[CourseDownload]:
     return []
 
 
-def _course_out(db: Session, c: Course, include_students: bool = False) -> CourseOut:
-    count = (
-        (
-            db.query(CourseEnrollment)
-            .filter(CourseEnrollment.course_id == c.id)
-            .count()
+_SIN_PRECALCULO = object()
+
+
+def _course_out(
+    db: Session,
+    c: Course,
+    include_students: bool = False,
+    *,
+    students_count=_SIN_PRECALCULO,
+    downloads: list[CourseDownload] | None = None,
+) -> CourseOut:
+    # Optimización 2026-12-11: el listado pasa el conteo precalculado
+    # con un GROUP BY para todo el catálogo; sin él, cada curso hacía
+    # su propia consulta COUNT (N+1: 16 consultas para 9 cursos).
+    if students_count is _SIN_PRECALCULO:
+        count = (
+            (
+                db.query(CourseEnrollment)
+                .filter(CourseEnrollment.course_id == c.id)
+                .count()
+            )
+            if include_students
+            else None
         )
-        if include_students
-        else None
-    )
+    else:
+        count = students_count
     return CourseOut(
         id=c.id,
         slug=c.slug,
@@ -329,7 +358,7 @@ def _course_out(db: Session, c: Course, include_students: bool = False) -> Cours
         delivery_note=c.delivery_note or "",
         sort_order=c.sort_order,
         students_count=count,
-        downloads=_downloads_for(db, c),
+        downloads=downloads if downloads is not None else _downloads_for(db, c),
         created_at=c.created_at.isoformat() if c.created_at else None,
         updated_at=c.updated_at.isoformat() if c.updated_at else None,
     )
@@ -390,7 +419,33 @@ def list_courses(
     )
     # F4-5: students_count solo para admin (invitado/prueba -> null).
     es_admin = isinstance(user, User) and bool(user.is_admin)
-    return [_course_out(db, c, include_students=es_admin) for c in courses]
+    # Optimización 2026-12-11: conteos con UN GROUP BY y ebooks del
+    # Pack con UNA consulta IN, en vez de N+1 (admin 16 -> 3 consultas
+    # con 9 cursos; invitado 7 -> 2). Mismos datos, menos viajes a BD.
+    counts: dict[int, int] = {}
+    if es_admin and courses:
+        counts = dict(
+            db.query(CourseEnrollment.course_id, func.count(CourseEnrollment.id))
+            .filter(CourseEnrollment.course_id.in_([c.id for c in courses]))
+            .group_by(CourseEnrollment.course_id)
+            .all()
+        )
+    ebooks_by_slug: dict[str, Course] | None = None
+    if any(c.slug == PACK_SLUG for c in courses):
+        ebooks_by_slug = {
+            ec.slug: ec
+            for ec in db.query(Course).filter(Course.slug.in_(EBOOK_SLUGS)).all()
+        }
+    return [
+        _course_out(
+            db,
+            c,
+            include_students=es_admin,
+            students_count=counts.get(c.id, 0) if es_admin else None,
+            downloads=_downloads_for(db, c, ebooks_by_slug),
+        )
+        for c in courses
+    ]
 
 
 @router.get("/courses/{course_id}/download")

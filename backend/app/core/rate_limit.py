@@ -47,14 +47,27 @@ class RateLimiter:
         self.window = window_seconds
         self._hits: dict[str, deque] = defaultdict(deque)
 
-    def allow(self, key: str) -> bool:
+    def _prune(self, key: str) -> deque:
         now = time.monotonic()
         q = self._hits[key]
         while q and now - q[0] > self.window:
             q.popleft()
-        if len(q) >= self.max_requests:
+        return q
+
+    def peek(self, key: str) -> bool:
+        """True si `allow` aceptaría, SIN consumir presupuesto. Para
+        chequear varios limiters a la vez y consumir solo si todos
+        aceptan (endurecimiento chat 2026-12-12)."""
+        return len(self._prune(key)) < self.max_requests
+
+    def record(self, key: str) -> None:
+        """Consume un cupo sin chequear (tras peeks de varios limiters)."""
+        self._prune(key).append(time.monotonic())
+
+    def allow(self, key: str) -> bool:
+        if not self.peek(key):
             return False
-        q.append(now)
+        self.record(key)
         return True
 
     def clear(self) -> None:
@@ -116,6 +129,19 @@ correos_limiter = RateLimiter(max_requests=30, window_seconds=60)
 # un humano real rara vez escribe dos veces en una hora; un bot que
 # rellena el formulario se frena sin bloquear al dueño.
 contacto_limiter = RateLimiter(max_requests=5, window_seconds=3600)
+# Endurecimiento del chat autónomo (auditoría Nukitch 2026-12-12):
+# topes propios para las ESCRITURAS de visitante (crear lead y
+# solicitar cita), además del 5/min de chat. Un visitante honesto
+# crea 1-2 leads y 1-2 solicitudes; los topes frenan spam de leads
+# falsos y slot-squatting sin tocar el flujo normal. Clave: IP para
+# invitados (con la limitación documentada arriba), user.id para
+# autenticados; la identidad (email/teléfono reclamado) tiene su
+# propio tope diario.
+guest_lead_ip_limiter = RateLimiter(max_requests=5, window_seconds=3600)
+guest_lead_ip_day_limiter = RateLimiter(max_requests=15, window_seconds=86400)
+guest_lead_identity_limiter = RateLimiter(max_requests=3, window_seconds=86400)
+guest_cita_ip_limiter = RateLimiter(max_requests=5, window_seconds=3600)
+guest_cita_ip_day_limiter = RateLimiter(max_requests=15, window_seconds=86400)
 
 
 class LoginLockout:

@@ -298,6 +298,21 @@ def test_cache_control_on_static_gets(client, admin_headers):
     r = client.get(students_path, headers=admin_headers)
     assert r.status_code == 200, (students_path, r.text)
     assert r.headers.get("cache-control") == "private, max-age=60", students_path
+    # Notas y tareas de Business (2026-12-12): el segmento de área es
+    # variable; las cuatro áreas reales llevan caché y un área
+    # inventada no (422, sin cabecera).
+    for path in (
+        "/api/business/marketing/notes",
+        "/api/business/ventas/tasks",
+        "/api/business/legal/notes",
+        "/api/business/administrativo/tasks",
+    ):
+        r = client.get(path, headers=admin_headers)
+        assert r.status_code == 200, (path, r.text)
+        assert r.headers.get("cache-control") == "private, max-age=60", path
+    r = client.get("/api/business/inventada/notes", headers=admin_headers)
+    assert r.status_code == 422, r.text
+    assert "cache-control" not in r.headers
     # Limpieza: el proyecto de prueba no queda como dato real.
     deleted = client.delete(
         f"/api/desarrollo/projects/{created.json()['id']}",

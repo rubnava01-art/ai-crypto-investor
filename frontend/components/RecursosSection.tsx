@@ -136,6 +136,12 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
       analisis: t.nav.analisis.label,
       espacio: t.nav.espacio.label,
       envios: t.envios.cardTitle,
+      // Públicas 2026-12-11: título desde t.herramientas.<id>Title.
+      precioVenta: h.precioVentaTitle,
+      whatsapp: h.whatsappTitle,
+      contadorRedes: h.contadorRedesTitle,
+      puntoEquilibrio: h.puntoEquilibrioTitle,
+      descuento: h.descuentoTitle,
     }),
     [t, l],
   );
@@ -168,6 +174,11 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
       analisis: h.analisisDesc,
       espacio: h.espacioDesc,
       envios: h.enviosDesc,
+      precioVenta: h.precioVentaDesc,
+      whatsapp: h.whatsappDesc,
+      contadorRedes: h.contadorRedesDesc,
+      puntoEquilibrio: h.puntoEquilibrioDesc,
+      descuento: h.descuentoDesc,
     }),
     [h],
   );

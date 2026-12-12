@@ -228,14 +228,28 @@ export function AcademyPanel() {
   // búsqueda; la Academia era el único catálogo de Estudiar sin ella.
   // Solo presentación sobre la lista ya cargada (useMemo + badge
   // "visibles / total" + vacío filtrado diferenciado).
+  // Búsqueda ampliada (2026-12-12): antes solo coincidía con título y
+  // descripción; ahora también busca en el slug, el tipo de producto
+  // (ebook/pack/academia), la nota de entrega y el título y nombre de
+  // archivo de cada descarga — buscar "pack" o el nombre de un PDF
+  // encuentra su curso. Solo filtra en cliente, mismo patrón que
+  // Talento (2026-12-07) y Planillas (2026-12-06).
   const [search, setSearch] = useState("");
   const visibleCourses = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return courses ?? [];
-    return (courses ?? []).filter(
-      (c) =>
-        c.title.toLowerCase().includes(q) ||
-        (c.description ?? "").toLowerCase().includes(q),
+    return (courses ?? []).filter((c) =>
+      [
+        c.title,
+        c.description ?? "",
+        c.slug,
+        c.kind,
+        c.delivery_note ?? "",
+        ...(c.downloads ?? []).flatMap((d) => [d.title, d.filename]),
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(q),
     );
   }, [courses, search]);
   const searching = search.trim() !== "";

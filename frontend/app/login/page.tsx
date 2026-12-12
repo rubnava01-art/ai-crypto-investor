@@ -83,6 +83,11 @@ function LoginPageInner() {
   const [registeredPlan, setRegisteredPlan] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  // Acceso (2026-12-12): aviso de Bloq Mayús en la contraseña — un
+  // fallo típico de login que el mensaje de "credenciales incorrectas"
+  // no explica. Se lee del evento de teclado (getModifierState) y se
+  // apaga al salir del campo; solo avisa, no bloquea el envío.
+  const [capsLockOn, setCapsLockOn] = useState(false);
   // Medidor de seguridad (2026-11-17, solo registro): pista visual, no
   // bloquea nada — el backend sigue exigiendo ≥12 caracteres. Se calcula
   // en cada render: es una función pura y barata.
@@ -534,6 +539,13 @@ function LoginPageInner() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
+              // Acceso (2026-12-12): sin autocapitalizar ni autocorregir
+              // el usuario en móvil — el teclado de iOS convertía la
+              // primera letra en mayúscula y el login fallaba sin
+              // explicación visible.
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               placeholder={t.login.userPlaceholder}
               maxLength={64}
               required
@@ -551,6 +563,9 @@ function LoginPageInner() {
               className={`${inputCls} pl-11 pr-12`}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              onKeyDown={(e) => setCapsLockOn(e.getModifierState?.("CapsLock") ?? false)}
+              onKeyUp={(e) => setCapsLockOn(e.getModifierState?.("CapsLock") ?? false)}
+              onBlur={() => setCapsLockOn(false)}
               autoComplete={mode === "login" ? "current-password" : "new-password"}
               placeholder={t.login.passwordPlaceholder}
               minLength={mode === "register" ? 12 : undefined}
@@ -579,6 +594,14 @@ function LoginPageInner() {
               el backend acepta claves mas cortas y la pista mentiria. */}
           {mode === "register" && (
             <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{t.login.passwordMinHint}</p>
+          )}
+          {/* Aviso de Bloq Mayús (2026-12-12): solo mientras se escribe
+              la contraseña con la tecla activada; aria-live para que
+              un lector de pantalla también lo anuncie. */}
+          {capsLockOn && (
+            <p role="status" aria-live="polite" className="mt-1.5 text-xs font-semibold leading-relaxed text-amber-700">
+              {t.login.capsLockWarning}
+            </p>
           )}
         </label>
 

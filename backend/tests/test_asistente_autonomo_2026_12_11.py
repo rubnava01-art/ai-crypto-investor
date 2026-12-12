@@ -6,23 +6,40 @@ import uuid
 
 from app.api import asistente as asistente_api
 from app.api.asistente import asistente_limiter
-from app.core.rate_limit import guest_chat_limiter
+from app.core.rate_limit import (
+    guest_chat_limiter,
+    guest_cita_ip_day_limiter,
+    guest_cita_ip_limiter,
+    guest_lead_identity_limiter,
+    guest_lead_ip_day_limiter,
+    guest_lead_ip_limiter,
+)
 from app.core.security import create_guest_token
 from app.database import get_db
-from app.models.tables import Appointment, Contact, Course
+from app.models.tables import Appointment, AuditLog, Contact, Course
 
 CHAT = "/api/asistente/chat"
 
 
-def _guest():
+def _limpiar_limites():
+    asistente_limiter.clear()
     guest_chat_limiter.clear()
+    guest_lead_ip_limiter.clear()
+    guest_lead_ip_day_limiter.clear()
+    guest_lead_identity_limiter.clear()
+    guest_cita_ip_limiter.clear()
+    guest_cita_ip_day_limiter.clear()
+    asistente_api._LEAD_RECIENTE.clear()
+
+
+def _guest():
+    _limpiar_limites()
     token, _gid = create_guest_token()
     return {"Authorization": f"Bearer {token}"}
 
 
 def _chat(client, headers, mensaje):
-    asistente_limiter.clear()
-    guest_chat_limiter.clear()
+    _limpiar_limites()
     return client.post(CHAT, json={"mensaje": mensaje}, headers=headers)
 
 
@@ -55,10 +72,13 @@ def test_lead_pide_datos_y_captura_sin_duplicar(client, app):
     assert body["accion"]["datos"]["nuevo"] is True
     assert "Ana Pérez" in body["respuesta"] and email in body["respuesta"]
 
-    # Mismo email otra vez: actualiza, no duplica.
+    # Mismo email otra vez: no duplica y NO muta la ficha existente
+    # (Nukitch 2026-12-12): ni teléfono, ni notas, ni estado; la
+    # interacción queda en auditoría pendiente de revisión.
     r = _chat(client, h, f"Soy Ana Pérez, {email}, mi teléfono es 5551234567")
     body = r.json()
     assert body["accion"]["datos"]["nuevo"] is False, body
+    assert "anotado para revisión" in body["respuesta"]
 
     db, gen = _db(app)
     try:
@@ -67,8 +87,15 @@ def test_lead_pide_datos_y_captura_sin_duplicar(client, app):
         c = rows[0]
         assert c.source == "chat" and c.status == "interesado"
         assert "chat" in (c.tags or [])
-        assert c.phone == "5551234567"
+        assert c.phone == ""  # el invitado no rellena campos ajenos
         assert "crecimiento" in c.notes
+        assert "5551234567" not in c.notes
+        revisiones = (db.query(AuditLog)
+                      .filter(AuditLog.action ==
+                              "asistente.lead_repetido_pendiente_revision",
+                              AuditLog.entity_id == str(c.id)).all())
+        assert len(revisiones) == 1
+        assert revisiones[0].details_json["phone_reclamado"] == "5551234567"
     finally:
         _close(gen)
 
@@ -85,7 +112,7 @@ def test_lead_datos_invalidos_no_guarda(client, app):
         _close(gen)
 
 
-def test_cita_visitante_solicitud_pendiente_y_conflicto(client, app):
+def test_cita_visitante_pendiente_sin_revelar_ocupacion(client, app):
     h = _guest()
     # Sin datos: pide lo que falta, no crea nada.
     r = _chat(client, h, "Quiero una cita")
@@ -100,20 +127,28 @@ def test_cita_visitante_solicitud_pendiente_y_conflicto(client, app):
     assert body["accion"]["datos"]["status"] == "pendiente"
     assert "PENDIENTE de confirmación" in body["respuesta"]
 
-    # Mismo horario para otra persona: conflicto honesto, sin crear.
+    # Mismo horario para otra persona (Nukitch 2026-12-12): la
+    # solicitud pendiente NO bloquea ni revela ocupación; también
+    # queda pendiente y la respuesta es la misma genérica.
     email2 = _email()
     r = _chat(client, h,
               f"Quiero una cita mañana a las 10:00. Soy María Ruiz, {email2}")
-    assert r.json()["accion"]["datos"].get("conflicto") is True, r.json()
+    body = r.json()
+    assert body["accion"]["tipo"] == "cita_solicitada", body
+    assert body["accion"]["datos"]["status"] == "pendiente"
+    assert "conflicto" not in body["accion"]["datos"]
+    assert "ya tiene una cita" not in body["respuesta"]
+    assert "ocupado" not in body["respuesta"].lower()
 
     db, gen = _db(app)
     try:
-        appts = (db.query(Appointment)
-                 .join(Contact, Appointment.contact_id == Contact.id)
-                 .filter(Contact.email == email).all())
-        assert len(appts) == 1
-        assert appts[0].status == "pendiente"
-        assert "Solicitud desde el chat" in appts[0].notes
+        for em in (email, email2):
+            appts = (db.query(Appointment)
+                     .join(Contact, Appointment.contact_id == Contact.id)
+                     .filter(Contact.email == em).all())
+            assert len(appts) == 1
+            assert appts[0].status == "pendiente"
+            assert "Solicitud desde el chat" in appts[0].notes
     finally:
         _close(gen)
 

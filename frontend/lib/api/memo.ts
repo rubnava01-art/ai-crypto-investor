@@ -105,6 +105,13 @@
 // (con barra final, así que no toca el catálogo de cursos). El backend
 // SÍ los marca Cache-Control private max-age=60 (cache_control.py,
 // regla de prefijo como las tareas de Desarrollo).
+// Excepción desde 2026-12-12: las notas y tareas de Business en
+// lib/api/business.ts — el router exige el módulo "business" (solo
+// admins leen), mismas filas para todo lector admin, solo el admin
+// escribe; crear/editar invalidan la lista de su área y borrar
+// invalida las cuatro áreas de su tipo, sin tocar BI ni citas. El
+// backend SÍ las marca Cache-Control private max-age=60
+// (cache_control.py, regla por segmentos de área).
 // Talento y
 // Planillas devuelven [] para prueba y la lista completa para admin,
 // pero el memo vive en el navegador de una sola sesión y se vacía al

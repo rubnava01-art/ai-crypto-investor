@@ -107,6 +107,12 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       espacio: t.nav.espacio.label,
       // Envíos: título propio de su sección i18n (no es un módulo del menú).
       envios: t.envios.cardTitle,
+      // Públicas 2026-12-11: título desde t.herramientas.<id>Title.
+      precioVenta: h.precioVentaTitle,
+      whatsapp: h.whatsappTitle,
+      contadorRedes: h.contadorRedesTitle,
+      puntoEquilibrio: h.puntoEquilibrioTitle,
+      descuento: h.descuentoTitle,
     }),
     [t, l],
   );
@@ -141,6 +147,11 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       analisis: { desc: h.analisisDesc, limit: h.analisisLimit },
       espacio: { desc: h.espacioDesc, limit: h.espacioLimit },
       envios: { desc: h.enviosDesc, limit: h.enviosLimit },
+      precioVenta: { desc: h.precioVentaDesc, limit: h.precioVentaLimit },
+      whatsapp: { desc: h.whatsappDesc, limit: h.whatsappLimit },
+      contadorRedes: { desc: h.contadorRedesDesc, limit: h.contadorRedesLimit },
+      puntoEquilibrio: { desc: h.puntoEquilibrioDesc, limit: h.puntoEquilibrioLimit },
+      descuento: { desc: h.descuentoDesc, limit: h.descuentoLimit },
     }),
     [h],
   );
@@ -154,7 +165,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
     [l],
   );
 
-  // 27 herramientas: el filtrado es trivial, sin memoizar.
+  // 32 herramientas: el filtrado es trivial, sin memoizar.
   const q = norm(query.trim());
   const filtered = useMemo(() => {
     if (!q) return category === "todas" ? HERRAMIENTAS : HERRAMIENTAS.filter((tool) => tool.categoria === category);

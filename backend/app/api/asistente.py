@@ -78,6 +78,11 @@ from app.core.hardening import audit
 from app.core.rate_limit import (
     RateLimiter,
     guest_chat_limiter,
+    guest_cita_ip_day_limiter,
+    guest_cita_ip_limiter,
+    guest_lead_identity_limiter,
+    guest_lead_ip_day_limiter,
+    guest_lead_ip_limiter,
     too_many_requests,
 )
 from app.core.security import (
@@ -2961,29 +2966,65 @@ def _buscar_contacto_existente(db: Session, email: str, phone: str):
     return None
 
 
+# --- Endurecimiento del chat autónomo (auditoría Nukitch 2026-12-12) ---
+# Topes de escritura de visitante y ventana de dedupe. Umbrales en
+# core/rate_limit.py (5/hora y 15/día por IP para leads y citas;
+# 3/día por email/teléfono reclamado). Un visitante honesto no los
+# toca; frenan spam de leads falsos y slot-squatting.
+_MAX_CITAS_PENDIENTES_POR_CONTACTO = 3
+_DEDUPE_VENTANA_S = 24 * 3600
+# identidad (email o dígitos) -> (monotonic, interés) del último lead
+# aceptado: un reenvío idéntico dentro de la ventana no escribe nada.
+_LEAD_RECIENTE: dict[str, tuple[float, str]] = {}
+
+
+def _actor_key(user, client_ip: str) -> str:
+    return f"guest:{client_ip}" if isinstance(user, Guest) else f"user:{user.id}"
+
+
+def _identidad_lead(email: str, phone: str) -> str:
+    return email or _digitos_telefono(phone)
+
+
+def _consumir_si_todos(parejas: list[tuple[RateLimiter, str]]) -> bool:
+    """True (y consume en todos) solo si TODOS los limiters aceptan;
+    si alguno rechaza, ninguno consume presupuesto."""
+    if not all(lim.peek(key) for lim, key in parejas):
+        return False
+    for lim, key in parejas:
+        lim.record(key)
+    return True
+
+
+def _respuesta_limite() -> dict:
+    return _respuesta(
+        "Ya recibimos varias solicitudes tuyas hoy y quedaron "
+        "registradas: te contactaremos pronto. Si es urgente, "
+        + _handoff_texto(),
+        tipo="limite_alcanzado", datos={},
+        sugerencias=_SUGERENCIAS_VISITANTE)
+
+
 def _guardar_lead(db: Session, user, nombre: str, email: str, phone: str,
                   interes: str) -> tuple[Contact, bool]:
-    """Crea o actualiza el contacto CRM del visitante (sin duplicar
-    por email/teléfono). Devuelve (contacto, es_nuevo)."""
+    """Crea el contacto CRM del visitante si es nuevo (sin duplicar
+    por email/teléfono). Si ya existe, NO muta su ficha (Nukitch
+    2026-12-12): un invitado no cambia estado, tags, notas ni campos
+    de un contacto existente; la interacción queda en auditoría como
+    pendiente de revisión del admin, con los datos reclamados.
+    Devuelve (contacto, es_nuevo)."""
     hoy = dt.datetime.now(TZ_LA).strftime("%d/%m/%Y")
     nota = f"[{hoy}] Chat: {interes[:300]}"
     existente = _buscar_contacto_existente(db, email, phone)
     if existente is not None:
-        if email and not existente.email:
-            existente.email = email
-        if phone and not existente.phone:
-            existente.phone = phone
-        tags = list(existente.tags or [])
-        if "chat" not in tags:
-            existente.tags = tags + ["chat"]
-        if existente.status == "nuevo":
-            existente.status = "interesado"
-        existente.notes = ((existente.notes + "\n") if existente.notes else "") + nota
-        db.commit()
-        db.refresh(existente)
         audit(db, None if isinstance(user, Guest) else user,
-              "asistente.lead_actualizado", "contact", str(existente.id),
-              details={"source": "chat"})
+              "asistente.lead_repetido_pendiente_revision", "contact",
+              str(existente.id),
+              details={"source": "chat",
+                       "nombre_reclamado": nombre[:128],
+                       "email_reclamado": email,
+                       "phone_reclamado": phone,
+                       "interes": interes[:300]})
         return existente, False
     contacto = Contact(name=nombre, email=email, phone=phone, source="chat",
                        tags=["chat"], status="interesado", notes=nota)
@@ -3010,7 +3051,8 @@ def _interes_de(mensaje: str, norm: str) -> str:
     return "Pidió que lo contacten por el chat."
 
 
-def _h_capturar_lead(db: Session, user, mensaje: str, norm: str) -> dict:
+def _h_capturar_lead(db: Session, user, mensaje: str, norm: str,
+                     client_ip: str = "unknown") -> dict:
     email = _extraer_email(mensaje)
     phone = _extraer_telefono(mensaje, norm)
     nombre = _extraer_nombre(mensaje, email)
@@ -3025,10 +3067,38 @@ def _h_capturar_lead(db: Session, user, mensaje: str, norm: str) -> dict:
             "Escríbelo en un mensaje, ej.: «Soy Ana Pérez, "
             "ana@ejemplo.com».",
             tipo="pedir_datos", datos={}, sugerencias=_SUGERENCIAS_VISITANTE)
-    contacto, es_nuevo = _guardar_lead(
-        db, user, nombre, email, phone, _interes_de(mensaje, norm))
+    interes = _interes_de(mensaje, norm)
+    identidad = _identidad_lead(email, phone)
+    # Dedupe (Nukitch 2026-12-12): reenvío idéntico (misma identidad
+    # y mismo interés) dentro de 24 h no escribe filas ni auditoría.
+    previo = _LEAD_RECIENTE.get(identidad)
+    if previo is not None and previo[1] == interes and \
+            time.monotonic() - previo[0] <= _DEDUPE_VENTANA_S:
+        return _respuesta(
+            f"¡Gracias, {nombre}! Ya recibimos tus datos "
+            f"({email or phone}) y te contactaremos pronto. Si es "
+            "urgente, " + _handoff_texto(),
+            tipo="lead_capturado",
+            datos={"nuevo": False, "duplicado": True,
+                   "nombre": nombre, "email": email or None,
+                   "phone": phone or None},
+            sugerencias=_SUGERENCIAS_VISITANTE)
+    # Topes anti-spam: por IP (hora/día) y por identidad reclamada.
+    actor = _actor_key(user, client_ip)
+    if not _consumir_si_todos([
+            (guest_lead_ip_limiter, f"lead_ip:{actor}"),
+            (guest_lead_ip_day_limiter, f"lead_ip_dia:{actor}"),
+            (guest_lead_identity_limiter, f"lead_id:{identidad}")]):
+        return _respuesta_limite()
+    if len(_LEAD_RECIENTE) > 10000:  # poda oportunista de vencidos
+        corte = time.monotonic() - _DEDUPE_VENTANA_S
+        for k in [k for k, (ts, _i) in _LEAD_RECIENTE.items() if ts <= corte]:
+            del _LEAD_RECIENTE[k]
+    _LEAD_RECIENTE[identidad] = (time.monotonic(), interes)
+    contacto, es_nuevo = _guardar_lead(db, user, nombre, email, phone, interes)
     dato = email or phone
-    verbo = "Te registré" if es_nuevo else "Ya te teníamos registrado; actualicé tus datos"
+    verbo = ("Te registré" if es_nuevo else
+             "Ya te teníamos registrado; tu mensaje quedó anotado para revisión")
     return _respuesta(
         f"¡Gracias, {nombre}! {verbo}: {nombre} — {dato}. Te "
         "contactaremos pronto. Si es urgente, " + _handoff_texto(),
@@ -3039,9 +3109,16 @@ def _h_capturar_lead(db: Session, user, mensaje: str, norm: str) -> dict:
         sugerencias=_SUGERENCIAS_VISITANTE)
 
 
-def _h_solicitar_cita(db: Session, user, mensaje: str, norm: str) -> dict:
+def _h_solicitar_cita(db: Session, user, mensaje: str, norm: str,
+                      client_ip: str = "unknown") -> dict:
     """Cita de VISITANTE: solicitud pendiente de confirmación (no se
-    promete hueco: no hay lógica de disponibilidad publicada)."""
+    promete hueco: no hay lógica de disponibilidad publicada).
+    Endurecimiento Nukitch 2026-12-12: una solicitud `pendiente` de
+    visitante no bloquea el horario ni revela ocupación; la respuesta
+    es genérica y nunca confirma ni niega si el horario está tomado.
+    Si solapa con una cita `confirmada`, el conflicto se anota solo
+    para el admin (nota de la cita + auditoría) y se resuelve al
+    confirmar, como siempre."""
     starts_at, cliente, _servicio, aclaracion = _parse_cita(norm)
     if aclaracion is not None:
         return _respuesta(
@@ -3072,40 +3149,78 @@ def _h_solicitar_cita(db: Session, user, mensaje: str, norm: str) -> dict:
             "Esa fecha y hora ya pasó: dime una fecha futura para tu cita.",
             tipo="pedir_datos", datos={}, sugerencias=_SUGERENCIAS_VISITANTE)
     fin = starts_at + dt.timedelta(minutes=60)
-    choque = None
+    # Solape SOLO contra citas confirmadas, y solo como marca interna
+    # para el admin: al visitante nunca se le dice si el horario está
+    # ocupado (sin oráculo de calendario, Nukitch 2026-12-12).
+    solapa_confirmada = None
     for a in (db.query(Appointment)
-              .filter(Appointment.status.in_(("pendiente", "confirmada")),
+              .filter(Appointment.status == "confirmada",
                       Appointment.starts_at < fin,
                       Appointment.starts_at >= starts_at - dt.timedelta(hours=4))
               .all()):
         inicio = a.starts_at if a.starts_at.tzinfo else a.starts_at.replace(
             tzinfo=dt.timezone.utc)
         if inicio < fin and inicio + dt.timedelta(minutes=a.duration_min) > starts_at:
-            choque = a
+            solapa_confirmada = a
             break
-    if choque is not None:
-        return _respuesta(
-            f"Ese horario ({_fmt_local_hora(starts_at)}) ya tiene una cita "
-            "registrada. ¿Te sirve otra hora? Dime la nueva fecha y hora "
-            "con tu nombre y contacto.",
-            tipo="solicitar_cita", datos={"conflicto": True,
-                                          "starts_at": starts_at.isoformat()},
-            sugerencias=_SUGERENCIAS_VISITANTE)
+    existente = _buscar_contacto_existente(db, email, phone)
+    if existente is not None:
+        # Dedupe + tope anti slot-squatting sobre las solicitudes
+        # pendientes del contacto (comparación en Python con tz
+        # normalizado, como el solape de arriba).
+        ahora = dt.datetime.now(dt.timezone.utc)
+        futuras = []
+        for a in (db.query(Appointment)
+                  .filter(Appointment.contact_id == existente.id,
+                          Appointment.status == "pendiente")
+                  .all()):
+            inicio = a.starts_at if a.starts_at.tzinfo else a.starts_at.replace(
+                tzinfo=dt.timezone.utc)
+            if inicio == starts_at:
+                # Dedupe: misma persona + mismo horario ya solicitado
+                # -> no se crea otra fila; misma respuesta genérica.
+                return _respuesta(
+                    f"Solicitud de cita registrada, {nombre}: "
+                    f"{_fmt_local_hora(starts_at)} (60 min). Queda "
+                    f"PENDIENTE de confirmación: te contactaremos a "
+                    f"{email or phone} para cerrarla. Si necesitas "
+                    "cambiarla, " + _handoff_texto(),
+                    tipo="cita_solicitada",
+                    datos={"id": a.id, "contact_id": existente.id,
+                           "starts_at": starts_at.isoformat(),
+                           "status": "pendiente", "duplicado": True},
+                    sugerencias=_SUGERENCIAS_VISITANTE)
+            if inicio > ahora:
+                futuras.append(a)
+        if len(futuras) >= _MAX_CITAS_PENDIENTES_POR_CONTACTO:
+            return _respuesta_limite()
+    # Topes anti-spam por IP (hora/día).
+    actor = _actor_key(user, client_ip)
+    if not _consumir_si_todos([
+            (guest_cita_ip_limiter, f"cita_ip:{actor}"),
+            (guest_cita_ip_day_limiter, f"cita_ip_dia:{actor}")]):
+        return _respuesta_limite()
     contacto, _nuevo = _guardar_lead(
         db, user, nombre, email, phone,
         f"Solicitó cita por el chat para {_fmt_local_hora(starts_at)}.")
+    notas = ("Solicitud desde el chat (pendiente de confirmación). "
+             f"Contacto: {email or phone}.")
+    if solapa_confirmada is not None:
+        notas += (f" Solapa con cita confirmada #{solapa_confirmada.id}: "
+                  "revisar al confirmar.")
     appt = Appointment(
         contact_id=contacto.id, client_name=nombre, service_type="consulta",
         starts_at=starts_at, duration_min=60, status="pendiente",
-        notes=("Solicitud desde el chat (pendiente de confirmación). "
-               f"Contacto: {email or phone}."),
+        notes=notas,
         created_by_user_id=None)
     db.add(appt)
     db.commit()
     db.refresh(appt)
     audit(db, None if isinstance(user, Guest) else user,
           "asistente.cita_solicitada", "appointment", str(appt.id),
-          details={"contact_id": contacto.id})
+          details={"contact_id": contacto.id,
+                   "solapa_confirmada_id":
+                       solapa_confirmada.id if solapa_confirmada else None})
     return _respuesta(
         f"Solicitud de cita registrada, {nombre}: {_fmt_local_hora(starts_at)} "
         f"(60 min). Queda PENDIENTE de confirmación: te contactaremos a "
@@ -3984,8 +4099,8 @@ def chat(payload: ChatIn, request: Request,
     # validación: los 400 no consumen presupuesto.
     # Fase 1 (2026-11-23): el invitado no tiene user.id — su limiter
     # es por IP, 5/min, con Retry-After.
+    client_ip = request.client.host if request.client else "unknown"
     if isinstance(principal, Guest):
-        client_ip = request.client.host if request.client else "unknown"
         if not guest_chat_limiter.allow(f"guest_chat:{client_ip}"):
             raise too_many_requests(
                 "Demasiadas preguntas como invitado. Espera un minuto.",
@@ -4063,7 +4178,8 @@ def chat(payload: ChatIn, request: Request,
     # intenciones internas. "Crea una cita..." (orden admin) NO entra
     # aquí: sigue su flujo solo-admin de siempre.
     if _es_solicitud_cita(norm):
-        return _completar(_h_solicitar_cita(db, user, mensaje, norm),
+        return _completar(_h_solicitar_cita(db, user, mensaje, norm,
+                                            client_ip),
                           confianza=90)
     if _trae_datos_contacto(mensaje, norm) or (
             any(k in norm for k in ("soy ", "me llamo", "mi nombre es"))
@@ -4071,7 +4187,8 @@ def chat(payload: ChatIn, request: Request,
                                         "whatsapp", "contacten"))):
         # También entra el dato inválido ("ana@invalido"): se pide de
         # nuevo con el formato, no se guarda nada a medias.
-        return _completar(_h_capturar_lead(db, user, mensaje, norm),
+        return _completar(_h_capturar_lead(db, user, mensaje, norm,
+                                           client_ip),
                           confianza=90)
     # (a) Reglas enseñadas por el admin (caché de activas, F2-10).
     regla = _regla_activa(db, norm)

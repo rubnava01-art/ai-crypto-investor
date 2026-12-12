@@ -123,6 +123,16 @@ invoices list carries client names/contact details, so `private`
   lib/api/academy.ts, so the list after saving never shows stale
   rows. Query strings (limit/offset) are part of the cache key.)
 
+- /api/business/{area}/notes and /api/business/{area}/tasks — Business
+  notes and tasks per area (2026-12-12; same trade-off: the router
+  requires the "business" module, so only admins read them, the rows
+  are the same for every admin reader, only the admin writes, and
+  every in-app mutation invalidates the client memo in
+  lib/api/business.ts, so the list after saving never shows stale
+  rows. The area segment is variable, so these go through the
+  segment rule in _is_cacheable_get_path below, restricted to the
+  four real areas so /api/business/marketing/* keeps its own rules.)
+
 Deliberately NOT cached: /api/dashboard (per-user aggregate),
 /api/market/prices and /api/market/ticker (live data with their own
 server-side TTL + stale flag), any POST/PATCH/DELETE, and any
@@ -175,13 +185,28 @@ _CACHEABLE_GET_PREFIXES = (
 )
 
 
+_BUSINESS_AREAS = frozenset({"marketing", "ventas", "legal", "administrativo"})
+
+
 def _is_cacheable_get_path(path: str) -> bool:
     if path in _CACHEABLE_GET_PATHS:
         return True
-    return any(
+    if any(
         path.startswith(prefix) and path.endswith(suffix)
         and len(path) > len(prefix) + len(suffix)
         for prefix, suffix in _CACHEABLE_GET_PREFIXES
+    ):
+        return True
+    # /api/business/{area}/notes|tasks (2026-12-12): the area segment
+    # is restricted to the four real areas, so other /api/business/*
+    # paths never match this rule.
+    parts = path.split("/")
+    return (
+        len(parts) == 5
+        and parts[1] == "api"
+        and parts[2] == "business"
+        and parts[3] in _BUSINESS_AREAS
+        and parts[4] in ("notes", "tasks")
     )
 
 
