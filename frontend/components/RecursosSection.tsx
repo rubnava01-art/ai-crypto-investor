@@ -142,6 +142,7 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
       contadorRedes: h.contadorRedesTitle,
       puntoEquilibrio: h.puntoEquilibrioTitle,
       descuento: h.descuentoTitle,
+      asesorPodcast: h.podcastTitle,
     }),
     [t, l],
   );
@@ -179,6 +180,7 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
       contadorRedes: h.contadorRedesDesc,
       puntoEquilibrio: h.puntoEquilibrioDesc,
       descuento: h.descuentoDesc,
+      asesorPodcast: h.asesorPodcastDesc,
     }),
     [h],
   );

@@ -34,7 +34,7 @@ export function getHerramientasSeo(herramientas: Record<string, string>): Herram
   }));
 }
 
-/** FAQPage JSON-LD (schema.org) con las 32 preguntas del pack. */
+/** FAQPage JSON-LD (schema.org) con las 33 preguntas del pack. */
 export interface FaqJsonLd {
   "@context": "https://schema.org";
   "@type": "FAQPage";

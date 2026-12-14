@@ -64,12 +64,23 @@ export function TalentoPanel() {
   // Búsqueda ampliada (2026-12-07): antes solo coincidía con nombre,
   // puesto y contacto; ahora también busca en las notas del empleado,
   // mismo patrón que Planillas (2026-12-06). Solo filtra en cliente.
+  // Ampliada de nuevo (2026-12-14, Talento): también por estado (valor
+  // del API y su etiqueta localizada), para teclear "inactivo" o
+  // "inactive" y ver ese grupo sin tocar los botones de filtro, mismo
+  // patrón que Usuarios (2026-12-13). Solo filtra en cliente.
   const visible = useMemo(() => (rows ?? []).filter((r) => {
     if (estadoFilter !== "todos" && r.estado !== estadoFilter) return false;
     const q = query.trim().toLowerCase();
     if (!q) return true;
-    return [r.nombre, r.puesto, r.contacto, r.notas].join(" ").toLowerCase().includes(q);
-  }), [rows, query, estadoFilter]);
+    return [
+      r.nombre,
+      r.puesto,
+      r.contacto,
+      r.notas,
+      r.estado,
+      r.estado === "activo" ? t.talento.estadoActivo : t.talento.estadoInactivo,
+    ].join(" ").toLowerCase().includes(q);
+  }), [rows, query, estadoFilter, t]);
   // Conteo filtrado (2026-11-21): con búsqueda o filtro activo el badge
   // muestra "visibles / total", mismo patrón que Facturas; sin filtro,
   // solo el total como antes.

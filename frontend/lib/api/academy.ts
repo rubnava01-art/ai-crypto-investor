@@ -1,16 +1,33 @@
 // Dominio academy del API (extraído de lib/api.ts en Fase 4, sin cambios de comportamiento).
 import { request, getToken, fetchTimed, API_URL, errorDetail, handleUnauthorized, ApiError, DEFAULT_TIMEOUT_MS, uiLang } from "./client";
 import { catalogMemo } from "./memo";
-import type { AcademyCourse, AcademyEnrollment, CourseKind } from "./types";
+import type { AcademyCourse, AcademyCourseDetail, AcademyEnrollment, AcademySort, CourseKind } from "./types";
 
 export const academyApi = {
   // Catálogo casi estático (2026-11-17): memo 60 s en cliente; el
   // backend además lo marca Cache-Control private max-age=60, pero el
   // cliente envía no-store, así que este memo es lo que evita el viaje
   // al navegar dentro de /estudiar. updateCourse invalida el prefijo.
-  listCourses: () =>
-    catalogMemo.get<AcademyCourse[]>("/api/academy/courses", () =>
-      request<AcademyCourse[]>("/api/academy/courses", { auth: true }),
+  // Potencia Academia (2026-12-14): filtros y orden en servidor
+  // (kind/free_only/sort); la clave del memo lleva los parámetros para
+  // que cada combinación se cachee por separado, y la invalidación por
+  // prefijo "/api/academy/courses" sigue cubriéndolas todas.
+  listCourses: (params?: { kind?: CourseKind; freeOnly?: boolean; sort?: AcademySort }) => {
+    const qs = new URLSearchParams();
+    if (params?.kind) qs.set("kind", params.kind);
+    if (params?.freeOnly) qs.set("free_only", "true");
+    if (params?.sort && params.sort !== "catalogo") qs.set("sort", params.sort);
+    const path = qs.toString() ? `/api/academy/courses?${qs.toString()}` : "/api/academy/courses";
+    return catalogMemo.get<AcademyCourse[]>(path, () =>
+      request<AcademyCourse[]>(path, { auth: true }),
+    );
+  },
+  // Detalle con incluidos/relacionados/ahorro real (2026-12-14): memo
+  // 60 s por curso; updateCourse invalida el prefijo del catálogo, que
+  // también cubre estas claves (/api/academy/courses/{id}).
+  getCourseDetail: (courseId: number) =>
+    catalogMemo.get<AcademyCourseDetail>(`/api/academy/courses/${courseId}`, () =>
+      request<AcademyCourseDetail>(`/api/academy/courses/${courseId}`, { auth: true }),
     ),
   updateCourse: (
     id: number,

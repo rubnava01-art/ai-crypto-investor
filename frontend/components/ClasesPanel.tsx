@@ -79,10 +79,14 @@ function ClassSection({ kind, isAdmin, progress, onToggleComplete }: {
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return rows ?? [];
+    // Búsqueda ampliada (2026-12-13): también por URL, para encontrar
+    // una clase pegando parte de su enlace (YouTube, Zoom) sin
+    // recordar el título exacto. Solo filtra en cliente.
     return (rows ?? []).filter(
       (c) =>
         c.title.toLowerCase().includes(q) ||
-        c.description.toLowerCase().includes(q)
+        c.description.toLowerCase().includes(q) ||
+        c.url.toLowerCase().includes(q)
     );
   }, [rows, search]);
   // Conteo filtrado (2026-11-25): con búsqueda activa el badge muestra

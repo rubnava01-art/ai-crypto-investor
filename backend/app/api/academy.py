@@ -245,6 +245,28 @@ class CourseOut(BaseModel):
     updated_at: str | None = None
 
 
+class CourseLite(BaseModel):
+    """Versión corta de un curso para incluidos/relacionados (2026-12-14)."""
+
+    id: int
+    slug: str
+    title: str
+    price_usd: str
+    kind: str
+
+
+class CourseDetailOut(CourseOut):
+    # Potencia Academia (2026-12-14): qué incluye el producto y qué
+    # otros cursos reales se relacionan, todo calculado del catálogo
+    # real (sin datos inventados). El ahorro del Pack se calcula con
+    # los precios reales en BD: suma de los 6 ebooks − precio del Pack;
+    # null cuando no hay ahorro que mostrar (nunca un número falso).
+    includes: list[CourseLite] = []
+    related: list[CourseLite] = []
+    separate_total_usd: str | None = None
+    savings_usd: str | None = None
+
+
 class CourseUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=160)
     description: str | None = None
@@ -405,18 +427,68 @@ def _check_kind(value: str) -> str:
 
 # --------------------------------------------------------------- endpoints --
 
+# Potencia Academia (2026-12-14): el catálogo deja de ser "todo o nada".
+# Filtros y orden en servidor para que el catálogo escale sin traer
+# todo al cliente: tipo (kind), texto (q sobre título/descripción/slug),
+# solo gratis y orden por catálogo/precio/título. Valores inválidos ->
+# 422 (mismo criterio que _check_kind en la edición).
+SORTS = ("catalogo", "precio_asc", "precio_desc", "titulo")
+
+
+def _lite(c: Course) -> CourseLite:
+    return CourseLite(
+        id=c.id, slug=c.slug, title=c.title, price_usd=str(c.price_usd), kind=c.kind
+    )
+
+
 @router.get("/courses", response_model=list[CourseOut])
 def list_courses(
     # Fase 1 (2026-11-23): catálogo abierto a invitado (solo lectura;
     # alumnos y escrituras siguen cerrados).
     user: Principal = Depends(guest_read_guard),
+    kind: str | None = Query(None),
+    q: str | None = Query(None, max_length=120),
+    free_only: bool = Query(False),
+    sort: str = Query("catalogo"),
     limit: int = Query(100, ge=1, le=200),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
 ):
-    courses = (
-        db.query(Course).order_by(Course.sort_order.asc(), Course.id.asc()).offset(offset).limit(limit).all()
-    )
+    # Llamadas directas (tests de conteo de consultas) no resuelven los
+    # defaults Query(...): se normalizan a sus valores por defecto.
+    if not isinstance(sort, str):
+        sort = "catalogo"
+    if not isinstance(kind, (str, type(None))):
+        kind = None
+    if not isinstance(q, (str, type(None))):
+        q = None
+    if not isinstance(free_only, bool):
+        free_only = False
+    if sort not in SORTS:
+        raise HTTPException(
+            status_code=422, detail=f"sort must be one of: {', '.join(SORTS)}"
+        )
+    query = db.query(Course)
+    if kind is not None:
+        query = query.filter(Course.kind == _check_kind(kind))
+    if free_only:
+        query = query.filter(Course.price_usd == 0)
+    if q and q.strip():
+        term = f"%{q.strip().lower()}%"
+        query = query.filter(
+            func.lower(Course.title).like(term)
+            | func.lower(Course.description).like(term)
+            | func.lower(Course.slug).like(term)
+        )
+    if sort == "precio_asc":
+        query = query.order_by(Course.price_usd.asc(), Course.id.asc())
+    elif sort == "precio_desc":
+        query = query.order_by(Course.price_usd.desc(), Course.id.asc())
+    elif sort == "titulo":
+        query = query.order_by(func.lower(Course.title).asc(), Course.id.asc())
+    else:
+        query = query.order_by(Course.sort_order.asc(), Course.id.asc())
+    courses = query.offset(offset).limit(limit).all()
     # F4-5: students_count solo para admin (invitado/prueba -> null).
     es_admin = isinstance(user, User) and bool(user.is_admin)
     # Optimización 2026-12-11: conteos con UN GROUP BY y ebooks del
@@ -446,6 +518,70 @@ def list_courses(
         )
         for c in courses
     ]
+
+
+@router.get("/courses/{course_id}", response_model=CourseDetailOut)
+def course_detail(
+    course_id: int,
+    user: Principal = Depends(guest_read_guard),
+    db: Session = Depends(get_db),
+):
+    """Detalle con potencia comercial real (2026-12-14).
+
+    - includes: lo que el producto contiene según el catálogo real.
+      El Pack incluye los 6 ebooks; la Academia incluye los 6 manuales
+      (su PDF del curso completo ya va en `downloads`). Un ebook o la
+      guía no incluyen otros cursos: lista vacía, sin inventar.
+    - related: hasta 3 cursos reales, primero los del mismo tipo y
+      luego el resto del catálogo, en orden de catálogo; nunca él mismo.
+    - separate_total_usd / savings_usd (solo Pack): suma real de los
+      precios de los 6 ebooks y la diferencia contra el precio del
+      Pack, calculados de la BD en cada petición; null si no hay
+      ahorro positivo que mostrar.
+    students_count sigue la misma regla F4-5: solo admin.
+    """
+    course = db.get(Course, course_id)
+    if course is None:
+        raise HTTPException(status_code=404, detail="Course not found")
+    es_admin = isinstance(user, User) and bool(user.is_admin)
+    base = _course_out(db, course, include_students=es_admin)
+
+    ebooks = (
+        db.query(Course)
+        .filter(Course.slug.in_(EBOOK_SLUGS))
+        .order_by(Course.sort_order.asc(), Course.id.asc())
+        .all()
+    )
+    includes: list[CourseLite] = []
+    separate_total: str | None = None
+    savings: str | None = None
+    if course.slug == PACK_SLUG:
+        includes = [_lite(ec) for ec in ebooks]
+        total = sum((Decimal(str(ec.price_usd)) for ec in ebooks), Decimal("0"))
+        diff = total - Decimal(str(course.price_usd))
+        if diff > 0:
+            separate_total = str(total)
+            savings = str(diff)
+    elif course.kind == "academia":
+        includes = [_lite(ec) for ec in ebooks]
+
+    others = (
+        db.query(Course)
+        .filter(Course.id != course.id)
+        .order_by(Course.sort_order.asc(), Course.id.asc())
+        .all()
+    )
+    related = [_lite(c) for c in others if c.kind == course.kind][:3]
+    if len(related) < 3:
+        related += [_lite(c) for c in others if c.kind != course.kind][: 3 - len(related)]
+
+    return CourseDetailOut(
+        **base.model_dump(),
+        includes=includes,
+        related=related,
+        separate_total_usd=separate_total,
+        savings_usd=savings,
+    )
 
 
 @router.get("/courses/{course_id}/download")

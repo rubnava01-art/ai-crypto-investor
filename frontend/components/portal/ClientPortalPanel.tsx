@@ -5,7 +5,7 @@
 // El portal usa SOLO endpoints /api/business/marketing/portal/*.
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   api, ApiError,
   type AdminUser, type MeResponse, type PortalMeResponse, type PortalVinculo,
@@ -54,6 +54,30 @@ function VinculosManager() {
   );
   const vinculos = load.data?.vinculos ?? [];
   const users = load.data?.users ?? [];
+  // Búsqueda de vínculos (2026-12-14, Acceso): la lista crece con cada
+  // cliente del CRM (hasta 100 por página) y antes solo se podía
+  // recorrer a ojo. Filtra en cliente por nombre del contacto, correo,
+  // usuario vinculado y estado del vínculo (etiquetas localizadas),
+  // para teclear "sin vincular" y ver quién falta por vincular. El
+  // selector de contacto del formulario sigue con la lista completa:
+  // la búsqueda solo acorta la lista visible, no las opciones.
+  const [query, setQuery] = useState("");
+  const visibleVinculos = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return vinculos;
+    return vinculos.filter((v) =>
+      [
+        v.name,
+        v.email,
+        v.user_id ? (users.find((u) => u.id === v.user_id)?.username ?? "") : "",
+        v.user_id ? t.portal.linked : t.portal.notLinked,
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(q),
+    );
+  }, [vinculos, users, query, t]);
+  const filtering = query.trim() !== "";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,8 +134,29 @@ function VinculosManager() {
                 }}
               />
             ) : (
+              <>
+              <div className="mb-3">
+                <Field label={t.portal.searchLinksAria}>
+                  <input
+                    className={inputCls}
+                    type="search"
+                    placeholder={t.portal.searchLinksPlaceholder}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    aria-label={t.portal.searchLinksAria}
+                  />
+                </Field>
+                {filtering && (
+                  <p className="mt-1.5 text-xs text-zinc-400">
+                    {t.portal.linksCountFiltered.replace("{v}", String(visibleVinculos.length)).replace("{n}", String(vinculos.length))}
+                  </p>
+                )}
+              </div>
+              {visibleVinculos.length === 0 ? (
+                <p className="py-4 text-center text-sm text-zinc-400">{t.portal.emptyLinksFiltered}</p>
+              ) : (
               <ul className="space-y-2">
-                {vinculos.map((v) => (
+                {visibleVinculos.map((v) => (
                   <li key={v.id} className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2.5">
                     <div>
                       <p className="text-sm font-semibold text-zinc-100">{v.name}</p>
@@ -125,6 +170,8 @@ function VinculosManager() {
                   </li>
                 ))}
               </ul>
+              )}
+              </>
             )}
             <form onSubmit={submit} className="mt-4 space-y-3 rounded-xl border border-zinc-800 bg-zinc-950/40 p-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

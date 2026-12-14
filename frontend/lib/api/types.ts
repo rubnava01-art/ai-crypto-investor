@@ -687,7 +687,7 @@ export interface CrmResumen {
 
 // ---------- Academia (Grow Business Platform — Fase 2, módulo Estudiar) ----------
 
-export type CourseKind = "ebook" | "pack" | "academia";
+export type CourseKind = "ebook" | "pack" | "academia" | "guia";
 
 export interface AcademyDownload {
   course_id: number;
@@ -710,6 +710,25 @@ export interface AcademyCourse {
   created_at: string | null;
   updated_at: string | null;
 }
+
+// Potencia Academia (2026-12-14): detalle con incluidos/relacionados
+// reales y ahorro del Pack calculado en servidor desde precios reales.
+export interface AcademyCourseLite {
+  id: number;
+  slug: string;
+  title: string;
+  price_usd: string;
+  kind: CourseKind;
+}
+
+export interface AcademyCourseDetail extends AcademyCourse {
+  includes: AcademyCourseLite[];
+  related: AcademyCourseLite[];
+  separate_total_usd: string | null;
+  savings_usd: string | null;
+}
+
+export type AcademySort = "catalogo" | "precio_asc" | "precio_desc" | "titulo";
 
 export interface AcademyEnrollment {
   id: number;

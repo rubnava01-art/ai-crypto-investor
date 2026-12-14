@@ -69,15 +69,15 @@ test("4 problemas, ids únicos, cada uno con herramienta o calculadora real", ()
   assert.equal(problemaById("inexistente"), undefined);
 });
 
-test("catálogo: 47 entradas — 32 herramientas, 1 calculadora, 4 rutas, 8 productos, 2 de ayuda", () => {
+test("catálogo: 48 entradas — 33 herramientas, 1 calculadora, 4 rutas, 8 productos, 2 de ayuda", () => {
   const byKind = (kind: string) => RECURSOS_CATALOGO.filter((c) => c.kind === kind);
-  assert.equal(RECURSOS_CATALOGO.length, 47);
-  assert.equal(byKind("herramienta").length, 32);
+  assert.equal(RECURSOS_CATALOGO.length, 48);
+  assert.equal(byKind("herramienta").length, 33);
   assert.equal(byKind("calculadora").length, 1);
   assert.equal(byKind("ruta").length, 4);
   assert.equal(byKind("producto").length, 8);
   assert.equal(byKind("ayuda").length, 2);
-  // Las 32 herramientas del catálogo son las 32 de HERRAMIENTAS, mismo href.
+  // Las 33 herramientas del catálogo son las 33 de HERRAMIENTAS, mismo href.
   assert.deepEqual(
     byKind("herramienta").map((c) => c.id),
     HERRAMIENTAS.map((t) => t.id),

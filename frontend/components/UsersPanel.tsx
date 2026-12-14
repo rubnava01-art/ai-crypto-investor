@@ -312,7 +312,23 @@ export function UsersPanel() {
     // Búsqueda ampliada (2026-12-11): también por plan pedido, para
     // encontrar de un vistazo quién pidió cada plan sin abrir cada
     // cuenta pendiente. Solo filtra en cliente.
-    return filtered.filter((u) => [u.username, u.requested_plan ?? ""].join(" ").toLowerCase().includes(q));
+    // Ampliada de nuevo (2026-12-13, Acceso): también por rol y estado
+    // (valores del API y sus etiquetas en español), para teclear
+    // "pendiente", "prueba" o "admin" y ver ese grupo sin tocar el
+    // selector de filtro. Solo filtra en cliente; no cambia permisos.
+    return filtered.filter((u) =>
+      [
+        u.username,
+        u.requested_plan ?? "",
+        u.role,
+        u.status,
+        u.status === "pending" ? "pendiente" : "activo",
+        u.is_super_admin ? "super admin" : u.is_admin ? "administrador" : "prueba",
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(q),
+    );
   }, [users, roleFilter, query]);
   // Conteo filtrado (2026-11-25): con búsqueda o filtro de rol activo
   // el badge muestra "visibles / total", mismo patrón que Talento,

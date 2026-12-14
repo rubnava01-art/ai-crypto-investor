@@ -2,9 +2,10 @@
 // Módulo PURO (sin React ni imports de componentes): lo consumen el
 // componente <HerramientasSection /> y el test lib/herramientas.test.ts.
 //
-// CORTE DE LANZAMIENTO (A-4): las 32 herramientas: 26 con plan asignado
-// por PLAN_FEATURE_KEYS (auditoría Agente 1, tabla §3) y 6 de acceso
-// libre sin plan (Envíos + las 5 públicas 2026-12-11). Las 11 «plan por
+// CORTE DE LANZAMIENTO (A-4): las 33 herramientas: 26 con plan asignado
+// por PLAN_FEATURE_KEYS (auditoría Agente 1, tabla §3) y 7 de acceso
+// libre sin plan (Envíos + las 5 públicas 2026-12-11 + Asesor de
+// podcast 2026-12-14). Las 11 «plan por
 // confirmar» NO aparecen en v1; nunca Ajustador, Terminal, Control de
 // usuarios, Privacidad, Perfil ni Chat.
 // - featureKey: la función de PLAN_FEATURE_KEYS que cubre la herramienta;
@@ -64,7 +65,8 @@ export type HerramientaId =
   | "whatsapp"
   | "contadorRedes"
   | "puntoEquilibrio"
-  | "descuento";
+  | "descuento"
+  | "asesorPodcast";
 
 export interface HerramientaDef {
   id: HerramientaId;
@@ -127,6 +129,10 @@ export const HERRAMIENTAS: HerramientaDef[] = [
   { id: "contadorRedes", categoria: "crea", featureKey: null, href: "/herramientas/contador-redes", free: true },
   { id: "puntoEquilibrio", categoria: "gestiona", featureKey: null, href: "/herramientas/punto-equilibrio", free: true },
   { id: "descuento", categoria: "gestiona", featureKey: null, href: "/herramientas/descuento", free: true },
+  // Asesor de podcast 2026-12-14 (orden de Rubén): página pública
+  // propia, generador estructurado por reglas 100 % navegador,
+  // acceso libre sin cuenta ni plan.
+  { id: "asesorPodcast", categoria: "crea", featureKey: null, href: "/herramientas/asesor-podcast", free: true },
 ];
 
 /** Evento para abrir el Asistente flotante desde la sección (lo escucha

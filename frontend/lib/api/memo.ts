@@ -112,6 +112,21 @@
 // invalida las cuatro áreas de su tipo, sin tocar BI ni citas. El
 // backend SÍ las marca Cache-Control private max-age=60
 // (cache_control.py, regla por segmentos de área).
+// Excepción desde 2026-12-13: el historial de búsquedas de Tendencias
+// en lib/api/tendencias.ts — lectura por usuario (cada quien ve solo
+// su historial), así que el backend NO le pone Cache-Control (como
+// /api/users) y solo aplica este memo; el memo se vacía al cambiar el
+// token, así que ningún historial sobrevive a un cambio de sesión, e
+// investigar una palabra clave invalida el prefijo porque escribe una
+// fila nueva.
+// Excepción desde 2026-12-14: el historial de auditorías web en
+// lib/api/auditor.ts — lectura por usuario para quien no es admin (el
+// admin ve todas), así que el backend NO le pone Cache-Control (como
+// Tendencias) y solo aplica este memo; el memo se vacía al cambiar el
+// token, y auditar una página invalida el prefijo porque escribe una
+// fila nueva. Una auditoría de otra persona puede tardar hasta 60 s
+// en aparecer en la vista del admin, el mismo margen ya aceptado en
+// las demás listas.
 // Talento y
 // Planillas devuelven [] para prueba y la lista completa para admin,
 // pero el memo vive en el navegador de una sola sesión y se vacía al

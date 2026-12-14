@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   api, ApiError, isGuest,
-  type AcademyCourse, type AcademyEnrollment, type CrmContact, type MeResponse,
+  type AcademyCourse, type AcademyCourseDetail, type AcademyEnrollment, type AcademySort, type CourseKind, type CrmContact, type MeResponse,
 } from "../lib/api";
+import { pdfCount, savingsInfo } from "../lib/academyDetail";
 import { Panel } from "./Panel";
 import { ShareButtons } from "./ShareButtons";
 import { Field, useConfirm } from "./ui";
@@ -215,6 +216,70 @@ function DownloadButtons({ course }: { course: AcademyCourse }) {
   );
 }
 
+// Detalle comercial real (2026-12-14): qué incluye el producto, el
+// ahorro real del Pack (calculado en servidor desde precios reales) y
+// cursos relacionados del mismo catálogo. Se carga al abrir, con memo
+// 60 s en el API; sin datos inventados: si el servidor no calculó
+// ahorro, no se muestra ninguna línea de ahorro.
+function DetailSection({ course, onJump }: { course: AcademyCourse; onJump: (id: number) => void }) {
+  const isCancelled = useCancelled();
+  const { t } = useLanguage();
+  const kindLabel = (k: string) => (k === "ebook" ? t.academy.kindEbook : k === "pack" ? t.academy.kindPack : k === "academia" ? t.academy.kindAcademia : k === "guia" ? t.academy.kindGuia : k);
+  const [detail, setDetail] = useState<AcademyCourseDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.getCourseDetail(course.id)
+      .then((v) => { if (!isCancelled()) setDetail(v); })
+      .catch(() => { if (!isCancelled()) setError(t.academy.detailError); });
+  }, [course.id]);
+
+  if (error) return <p role="alert" className="mt-3 border-t border-zinc-800 pt-3 text-sm text-red-400">{error}</p>;
+  if (!detail) return <p className="mt-3 border-t border-zinc-800 pt-3 text-sm text-zinc-400">{t.academy.loadingDetail}</p>;
+
+  const savings = savingsInfo(detail.separate_total_usd, detail.savings_usd);
+  return (
+    <div className="mt-3 border-t border-zinc-800 pt-3">
+      {savings && (
+        <p className="text-sm font-semibold text-emerald-300">
+          {t.academy.savingsLine.replace("{total}", savings.separateTotal).replace("{ahorro}", savings.savings)}
+        </p>
+      )}
+      {detail.includes.length > 0 && (
+        <>
+          <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">{t.academy.includesTitle}</p>
+          <ul className="mt-1 space-y-1 text-sm text-zinc-300">
+            {detail.includes.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center gap-2">
+                <button onClick={() => onJump(i.id)} className="text-left font-medium text-sky-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
+                  {i.title}
+                </button>
+                <span className="text-xs text-zinc-400">${i.price_usd} USD</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {detail.related.length > 0 && (
+        <>
+          <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">{t.academy.relatedTitle}</p>
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            {detail.related.map((r) => (
+              <button
+                key={r.id}
+                onClick={() => onJump(r.id)}
+                className="min-h-[44px] rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-200 hover:bg-zinc-800 active:bg-zinc-800 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+              >
+                {r.title} · {kindLabel(r.kind)} · ${r.price_usd} USD
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function AcademyPanel() {
   const isCancelled = useCancelled();
   const { t } = useLanguage();
@@ -224,6 +289,12 @@ export function AcademyPanel() {
   const [courses, setCourses] = useState<AcademyCourse[] | null>(null);
   const [contacts, setContacts] = useState<CrmContact[]>([]);
   const [openId, setOpenId] = useState<number | null>(null);
+  const [detailId, setDetailId] = useState<number | null>(null);
+  // Potencia Academia (2026-12-14): filtro por tipo y orden en
+  // servidor (API kind/free_only/sort). "free" es un filtro propio
+  // (precio 0 real: la guía gratuita), no un kind del catálogo.
+  const [kindFilter, setKindFilter] = useState<"all" | "free" | CourseKind>("all");
+  const [sort, setSort] = useState<AcademySort>("catalogo");
   // Búsqueda en el catálogo (2026-12-02): Clases y Videos ya tenían
   // búsqueda; la Academia era el único catálogo de Estudiar sin ella.
   // Solo presentación sobre la lista ya cargada (useMemo + badge
@@ -252,15 +323,27 @@ export function AcademyPanel() {
         .includes(q),
     );
   }, [courses, search]);
-  const searching = search.trim() !== "";
+  const searching = search.trim() !== "" || kindFilter !== "all";
 
   useEffect(() => {
     // Invitado (Fase 1): nunca es admin y /me no tiene fila de usuario —
     // no se pide, para que un 401 no expulse la prueba.
     if (!isGuest()) api.me().then((v) => { if (!isCancelled()) setMe(v); }).catch(() => { if (!isCancelled()) setMe(null); });
-    api.listCourses().then((v) => { if (!isCancelled()) setCourses(v); }).catch(() => { if (!isCancelled()) setCourses([]); });
     api.listContacts().then((v) => { if (!isCancelled()) setContacts(v); }).catch(() => { if (!isCancelled()) setContacts([]); });
   }, []);
+
+  useEffect(() => {
+    api.listCourses({
+      kind: kindFilter === "all" || kindFilter === "free" ? undefined : kindFilter,
+      freeOnly: kindFilter === "free",
+      sort,
+    }).then((v) => { if (!isCancelled()) setCourses(v); }).catch(() => { if (!isCancelled()) setCourses([]); });
+  }, [kindFilter, sort]);
+
+  const jumpToCourse = (id: number) => {
+    setDetailId(id);
+    document.getElementById(`curso-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <div className="space-y-4">
@@ -280,6 +363,39 @@ export function AcademyPanel() {
           <Field label={t.academy.searchAria}>
             <input className={inputCls} placeholder={t.academy.searchPlaceholder} value={search} onChange={(e) => setSearch(e.target.value)} aria-label={t.academy.searchAria} autoComplete="off" />
           </Field>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={t.academy.filterAria}>
+          {([
+            ["all", t.academy.filterAll],
+            ["ebook", t.academy.kindEbook],
+            ["pack", t.academy.kindPack],
+            ["academia", t.academy.kindAcademia],
+            ["guia", t.academy.kindGuia],
+            ["free", t.academy.filterFree],
+          ] as const).map(([value, label]) => (
+            <button
+              key={value}
+              onClick={() => setKindFilter(value)}
+              aria-pressed={kindFilter === value}
+              className={`min-h-[44px] rounded-full px-3.5 py-2 text-xs font-semibold motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${kindFilter === value ? "bg-emerald-700 text-white" : "border border-zinc-700 text-zinc-300 hover:bg-zinc-800"}`}
+            >
+              {label}
+            </button>
+          ))}
+          <label className="ml-auto flex items-center gap-2 text-xs text-zinc-400">
+            {t.academy.sortLabel}
+            <select
+              className={`${inputCls} w-auto`}
+              value={sort}
+              onChange={(e) => setSort(e.target.value as AcademySort)}
+              aria-label={t.academy.sortLabel}
+            >
+              <option value="catalogo">{t.academy.sortCatalog}</option>
+              <option value="precio_asc">{t.academy.sortPriceAsc}</option>
+              <option value="precio_desc">{t.academy.sortPriceDesc}</option>
+              <option value="titulo">{t.academy.sortTitle}</option>
+            </select>
+          </label>
         </div>
       </Panel>
 
@@ -309,7 +425,7 @@ export function AcademyPanel() {
           // más fuerte para que destaque en el catálogo (2026-12-09).
           const isFlagship = c.kind === "academia";
           return (
-          <div key={c.id} className={isFlagship ? "rounded-2xl ring-2 ring-emerald-500/50 shadow-lg shadow-emerald-950/40" : undefined}>
+          <div key={c.id} id={`curso-${c.id}`} className={isFlagship ? "scroll-mt-24 rounded-2xl ring-2 ring-emerald-500/50 shadow-lg shadow-emerald-950/40" : "scroll-mt-24"}>
           <Panel
             title={c.title}
             badge={
@@ -324,6 +440,11 @@ export function AcademyPanel() {
                 ) : (
                   <span className="rounded-full bg-zinc-500/15 px-2.5 py-1 text-xs font-semibold text-zinc-300">
                     ${c.price_usd} USD
+                  </span>
+                )}
+                {pdfCount(c.downloads) > 1 && (
+                  <span className="rounded-full bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-300">
+                    {t.academy.pdfsIncluded.replace("{n}", String(pdfCount(c.downloads)))}
                   </span>
                 )}
               </span>
@@ -350,7 +471,16 @@ export function AcademyPanel() {
               >
                 {openId === c.id ? t.academy.hideStudents : `${t.academy.students} (${c.students_count})`}
               </button>
+              <button
+                onClick={() => setDetailId(detailId === c.id ? null : c.id)}
+                className="min-h-[44px] rounded-lg border border-emerald-800/70 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-950/40 active:bg-emerald-950/60 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+              >
+                {detailId === c.id ? t.academy.hideIncludes : t.academy.showIncludes}
+              </button>
             </div>
+            {detailId === c.id && (
+              <DetailSection course={c} onJump={jumpToCourse} />
+            )}
             {openId === c.id && (
               <StudentsSection course={c} isAdmin={isAdmin} contacts={contacts} />
             )}

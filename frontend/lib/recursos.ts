@@ -7,7 +7,7 @@
 // - 4 problemas reales de negocio; cada uno apunta a una herramienta
 //   o calculadora REAL de la plataforma (el camino es problema →
 //   herramienta → Asistente gratis → /contacto).
-// - Catálogo que enlaza SOLO a cosas reales: las 32 herramientas de
+// - Catálogo que enlaza SOLO a cosas reales: las 33 herramientas de
 //   lib/herramientas.ts, la calculadora de publicidad de esta página,
 //   las 3 rutas reales de lib/roadmaps.ts (la 4ª es comingSoon, sin
 //   href), los 8 productos de pago de la Tienda (6 guías $19.99, Pack
@@ -116,9 +116,9 @@ export const TIENDA_PRODUCTOS: TiendaProducto[] = [
   { slug: "academia-de-negocios", name: "Academia de Negocios", priceCents: 40000, descKey: "prodAcademiaDesc" },
 ];
 
-/** Catálogo completo, en orden de sección: herramientas (32), la
+/** Catálogo completo, en orden de sección: herramientas (33), la
  * calculadora de publicidad, rutas (4, una en preparación), productos
- * de pago (8) y ayuda (2). Total: 47 entradas. */
+ * de pago (8) y ayuda (2). Total: 48 entradas. */
 export const RECURSOS_CATALOGO: RecursoCatalogo[] = [
   ...HERRAMIENTAS.map((tool) => ({
     kind: "herramienta" as const,
