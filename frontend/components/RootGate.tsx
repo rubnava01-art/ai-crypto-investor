@@ -7,20 +7,28 @@ import { getToken, isGuest } from "../lib/api/client";
 import { useLanguage } from "../lib/i18n";
 import { MetricCardSkeleton, Skeleton } from "./Skeleton";
 
-/** Puerta de la raíz (Fase 3 mejoras-v1, SEO; corrección QA H2
- * 2026-11-25): decide en el cliente si se ve la presentación pública
- * o el dashboard.
+/** Puerta de la raíz (Fase 3 mejoras-v1, SEO; bienvenida inmediata
+ * 2026-12-15): el primer pintado de / es SIEMPRE la bienvenida
+ * pública (<Landing />: marca, titular y CTA en el HTML inicial,
+ * también con cookie de sesión) y la sesión se confirma en segundo
+ * plano tras hidratar.
  *
- * - Sin sesión marcada (serverHasSession=false), el servidor ya sirvió
- *   <Landing /> y aquí no se toca nada: sin flash ni re-render.
- * - Con sesión marcada (serverHasSession=true), el servidor ya sirvió
- *   la cáscara del dashboard (el skeleton de DashboardPage, que es
- *   dynamic ssr:false) y el primer render del cliente es el mismo
- *   skeleton: sin destello de landing y sin hydration mismatch.
- * - Tras hidratar se reconcilia con el token real: si la cookie decía
- *   sesión pero el token no existe (o es de invitado), se cae a la
- *   landing (un solo swap, solo en ese caso límite); el invitado va a
- *   /inicio como antes. */
+ * Antes (corrección QA H2 2026-11-25) el servidor decidía la cáscara
+ * con la cookie `gpb_session` y, con sesión marcada, el primer render
+ * era el skeleton del dashboard ("Cargando…"): en el iPhone de Rubén,
+ * con la cookie presente o caducada, la raíz se quedaba en carga sin
+ * contenido mientras hidrataba y se reconciliaba el token ("ahora no
+ * sale nada", 2026-12-15). Ahora la bienvenida cubre esa
+ * confirmación: nunca hay pantalla vacía. El precio aceptado es un
+ * destello breve de bienvenida para quien ya tiene sesión, hasta que
+ * el efecto confirma el token y cambia al dashboard.
+ *
+ * - Estado inicial: bienvenida (showDashboard=false), igual en
+ *   servidor y cliente: sin hydration mismatch.
+ * - Tras hidratar se reconcilia con el token real: con token de
+ *   cuenta se cambia al dashboard (su skeleton solo aparece ya con
+ *   la sesión confirmada, mientras carga el chunk); sin token se
+ *   conserva la bienvenida; el invitado va a /inicio como antes. */
 const DashboardPage = dynamic(() => import("./DashboardPage"), {
   ssr: false,
   loading: () => <DashboardSkeleton />,
@@ -51,24 +59,20 @@ function DashboardSkeleton() {
   );
 }
 
-export function RootGate({
-  landing,
-  serverHasSession,
-}: {
-  landing: ReactNode;
-  serverHasSession: boolean;
-}) {
+export function RootGate({ landing }: { landing: ReactNode }) {
   const router = useRouter();
-  // El valor inicial es la decisión del servidor (misma en servidor y
-  // cliente: sin mismatch). Solo se corrige tras hidratar, si el token
-  // real no coincide con la cookie.
-  const [showDashboard, setShowDashboard] = useState(serverHasSession);
+  // Bienvenida primero, siempre: el estado inicial es la landing
+  // (misma en servidor y cliente: sin mismatch), también con cookie
+  // de sesión. La sesión se confirma tras hidratar, sin tapar la
+  // pantalla con un "Cargando…" vacío.
+  const [showDashboard, setShowDashboard] = useState(false);
 
   useEffect(() => {
-    // Reconciliación única tras hidratar: la cookie puede estar
-    // obsoleta (sesión cerrada en otra pestaña, cookie caducada). Si no
-    // hay token de cuenta, se cae a la landing; el invitado va a
-    // /inicio como antes.
+    // Confirmación única tras hidratar, con el token real (la cookie
+    // puede estar obsoleta: sesión cerrada en otra pestaña o cookie
+    // caducada). Con token de cuenta se cambia al dashboard; sin
+    // token se conserva la bienvenida; el invitado va a /inicio como
+    // antes.
     setShowDashboard(!!getToken() && !isGuest());
     if (getToken() && isGuest()) {
       router.replace("/inicio");

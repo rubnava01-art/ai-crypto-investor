@@ -4,7 +4,6 @@ import "./globals.css";
 import { LanguageProvider } from "../lib/i18n";
 import { Analytics } from "../lib/analytics";
 import { AsistenteChatLazy } from "../components/AsistenteChatLazy";
-import { BootShell } from "../components/BootShell";
 
 // Gestión SEO 2026-11-03 (reel Peter Lead: servicios + nombre del
 // negocio en los títulos; contenido con términos que la gente busca).
@@ -120,7 +119,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es-MX" className={`dark ${inter.variable}`}>
       <body className="min-h-dvh bg-[#030712] text-zinc-100 antialiased">
-        <BootShell />
+        {/* Sin pantalla de arranque a pantalla completa (2026-12-15):
+            el BootShell tapaba el HTML inicial con "Cargando…" hasta
+            hidratar y en el iPhone de Rubén la raíz se veía vacía
+            ("ahora no sale nada"). El contenido SSR (la bienvenida en
+            /) pinta primero; cada ruta conserva sus propios estados
+            de carga sin tapar la pantalla. */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

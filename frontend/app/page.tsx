@@ -1,25 +1,22 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { Landing } from "../components/Landing";
 import { RootGate } from "../components/RootGate";
-import {
-  SESSION_COOKIE_NAME,
-  rootShellForSessionCookie,
-} from "../lib/sessionCookie";
 
-/** Raíz (Fase 3 mejoras-v1, SEO): componente de SERVIDOR. El HTML
- * inicial ya trae la presentación pública (<Landing />) con el contenido
- * principal — héroe, precios, módulos, planes y preguntas frecuentes —
+/** Raíz (Fase 3 mejoras-v1, SEO; bienvenida inmediata 2026-12-15):
+ * componente de SERVIDOR. El HTML inicial trae siempre la bienvenida
+ * pública (<Landing />) con el contenido principal — héroe con marca,
+ * titular y CTA, precios, módulos, planes y preguntas frecuentes —
  * en vez de una cáscara vacía que solo se llenaba en el cliente.
  *
- * Corrección QA H2 (2026-11-25): la raíz lee la cookie marcadora no
- * sensible `gpb_session` (la pone el login, la borra el logout) y, con
- * sesión marcada, sirve la cáscara del dashboard en vez de la landing:
- * desaparecen el destello y el hydration mismatch para logueados.
- * Sin cookie sirve la landing SSR (invitados y SEO, sin cambios). La
- * ruta pasa a renderizarse por petición (cookies() la hace dinámica);
- * es el precio de decidir en el servidor y no afecta al SEO: un bot
- * sin cookie sigue recibiendo la landing completa.
+ * Antes (corrección QA H2 2026-11-25) la raíz leía la cookie
+ * marcadora `gpb_session` y, con sesión marcada, servía la cáscara
+ * del dashboard ("Cargando…"): en el iPhone de Rubén, con la cookie
+ * presente o caducada, la raíz se quedaba en carga sin contenido
+ * ("ahora no sale nada", 2026-12-15). Ahora el servidor ya no decide
+ * la cáscara: sirve la bienvenida para todos y RootGate confirma el
+ * token real tras hidratar, sin tapar la pantalla. La ruta deja de
+ * leer cookies y vuelve a ser estática (más rápida y cacheable); el
+ * SEO no cambia: un bot recibe la landing completa, como siempre.
  * /herramientas existe (app/herramientas/page.tsx); su PENDIENTE.md
  * dice RECONCILIADO desde 2026-11-26 — el comentario anterior, que
  * decía que sus archivos no existían, quedó obsoleto (F17, 2026-12-02). */
@@ -56,10 +53,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function HomePage() {
-  const cookieStore = await cookies();
-  const serverHasSession =
-    rootShellForSessionCookie(cookieStore.get(SESSION_COOKIE_NAME)?.value) ===
-    "dashboard";
-  return <RootGate landing={<Landing />} serverHasSession={serverHasSession} />;
+export default function HomePage() {
+  return <RootGate landing={<Landing />} />;
 }

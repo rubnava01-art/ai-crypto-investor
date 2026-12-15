@@ -44,7 +44,7 @@ export function Hero({
   children,
 }: HeroProps) {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-[#030712] py-16 sm:py-24">
+    <section className="relative overflow-hidden rounded-3xl bg-[#030712] py-8 sm:py-24">
       {/* Luz de estudio (estética 2026-12-03): UNA luz cenital suave
           centrada arriba, sin glows de color (el esmeralda + azul
           anterior era el look genérico IA). */}
@@ -79,7 +79,7 @@ export function Hero({
               marca, secundario glass con borde sutil. En móvil (390 px)
               ocupan todo el ancho para un objetivo táctil cómodo; en
               escritorio vuelven a su ancho natural. */}
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
             <Link href={primaryHref} className="fintech-btn fintech-btn-primary w-full justify-center sm:w-auto">
               {primaryLabel}
             </Link>
