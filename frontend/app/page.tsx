@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import { Landing } from "../components/Landing";
 import { RootGate } from "../components/RootGate";
 
-/** Raíz (Fase 3 mejoras-v1, SEO; bienvenida inmediata 2026-12-15):
- * componente de SERVIDOR. El HTML inicial trae siempre la bienvenida
- * pública (<Landing />) con el contenido principal — héroe con marca,
- * titular y CTA, precios, módulos, planes y preguntas frecuentes —
- * en vez de una cáscara vacía que solo se llenaba en el cliente.
+/** Raíz (Fase 3 mejoras-v1, SEO; bienvenida inmediata 2026-12-15;
+ * home breve 2026-12-15): componente de SERVIDOR. El HTML inicial
+ * trae siempre la bienvenida pública (<Landing />) con el contenido
+ * principal — héroe con marca, saludo, introducción rápida y CTA,
+ * qué incluye el sistema, planes resumidos y preguntas frecuentes
+ * cortas — en vez de una cáscara vacía que solo se llenaba en el
+ * cliente. El contenido largo (módulos, seguridad, IA, etapas, FAQ
+ * completo) vive en /herramientas (PlatformGuide) y la calculadora
+ * de interés compuesto en su página pública de herramienta.
  *
  * Antes (corrección QA H2 2026-11-25) la raíz leía la cookie
  * marcadora `gpb_session` y, con sesión marcada, servía la cáscara

@@ -1,8 +1,10 @@
 // Hero de alto impacto — rediseño fintech (2026-11-14, Agente 1).
 // Presentacional: todo el texto llega por props (i18n en el llamador).
-// `children` es el slot de la calculadora de interés compuesto: el hero
-// la recibe y la muestra en la tarjeta glass de la derecha; nunca se
-// reimplementa ni se quita aquí.
+// `children` es un slot opcional de tarjeta a la derecha: hasta el
+// 2026-12-15 la home le pasaba la calculadora de interés compuesto;
+// con la home breve (orden de Rubén, 2026-12-15) la calculadora vive
+// en su página pública /herramientas/calculadora-interes-compuesto y
+// el héroe va en una sola columna, sin hueco a la derecha.
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -53,7 +55,13 @@ export function Hero({
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_22rem_at_50%_-6rem,rgb(148_163_184/0.10),transparent_65%)]"
       />
 
-      <div className="relative grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
+      <div
+        className={
+          children
+            ? "relative grid grid-cols-1 items-start gap-8 lg:grid-cols-2"
+            : "relative grid grid-cols-1 items-start gap-8 lg:max-w-3xl"
+        }
+      >
         {/* 2026-12-15 (orden de Rubén: que la gente se registre para
             probar el sistema): en móvil el texto y los CTA van primero
             y la calculadora después; antes la tarjeta de la calculadora

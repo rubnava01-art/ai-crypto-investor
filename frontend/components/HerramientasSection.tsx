@@ -1,8 +1,9 @@
 "use client";
 
 // Sección pública «Herramientas» — TBT-Herramientas, FASE 2 (2026-11-24).
-// Componente COMPARTIDO: sección #herramientas de la landing + página
-// pública /herramientas (mismo componente, dos montajes). Contenido 100 %
+// Vive en la página pública /herramientas (hasta el 2026-12-15 también
+// se montaba en la home; con la home breve de Rubén el catálogo quedó
+// solo en Tools y la home enlaza aquí). Contenido 100 %
 // estático: no lee el token ni dispara llamadas autenticadas.
 // - Cada tarjeta: título real (t.nav / t.clases / t.crear / t.logo /
 //   t.mockup / t.estudiarGestos / t.landing), qué hace (t.herramientas

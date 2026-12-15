@@ -53,6 +53,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    // Calculadora de interés compuesto (2026-12-15): página pública
+    // propia, mismo patrón que /herramientas/envios.
+    {
+      url: `${base}/herramientas/calculadora-interes-compuesto`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
     // Tienda (2026-12-03): escaparate público, mismo patrón que
     // /herramientas (PublicNav + contenido sin sesión).
     {

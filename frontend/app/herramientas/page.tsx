@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PublicNav } from "../../components/PublicNav";
 import { HerramientasSection } from "../../components/HerramientasSection";
+import { PlatformGuide } from "../../components/PlatformGuide";
 import { Footer } from "../../components/Footer";
 import { herramientasFaqJsonLd } from "../../lib/herramientasSeo";
 
@@ -46,6 +47,11 @@ export default async function HerramientasPage() {
       <PublicNav />
       <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-4 outline-none sm:px-6">
         <HerramientasSection headingLevel="h1" />
+        {/* Guía de la plataforma (2026-12-15, home breve de Rubén):
+            módulos con mini-paneles, seguridad, IA, etapas, cómo
+            empezar y el FAQ completo, movidos desde la home a Tools
+            sin perder contenido. */}
+        <PlatformGuide />
       </main>
       <Footer />
     </div>

@@ -89,7 +89,11 @@ export const HERRAMIENTAS: HerramientaDef[] = [
   { id: "manuales", categoria: "aprende", featureKey: "fEstudiar", href: "/estudiar#estudiar-manuales" },
   { id: "juego", categoria: "aprende", featureKey: "fEstudiar", href: "/estudiar#estudiar-juego" },
   { id: "videos", categoria: "aprende", featureKey: "fEstudiar", href: "/estudiar#estudiar-videos" },
-  { id: "calculadora", categoria: "aprende", featureKey: "fEstudiar", href: "/estudiar#herramienta-calculadora", free: true },
+  // Calculadora de interés compuesto: página pública propia desde
+  // 2026-12-15 (antes vivía en el héroe de la home y el catálogo
+  // apuntaba al ancla de Clases, tras login). La misma calculadora
+  // sigue dentro de Clases (/estudiar#herramienta-calculadora).
+  { id: "calculadora", categoria: "aprende", featureKey: "fEstudiar", href: "/herramientas/calculadora-interes-compuesto", free: true },
   { id: "conversor", categoria: "aprende", featureKey: "fEstudiar", href: "/estudiar#herramienta-conversor" },
   { id: "grafica", categoria: "aprende", featureKey: "fEstudiar", href: "/estudiar#herramienta-grafica" },
   { id: "indicadores", categoria: "aprende", featureKey: "fEstudiar", href: "/estudiar#herramienta-indicadores" },
