@@ -19,7 +19,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ApiError, guestApi } from "../lib/api";
+import { ApiError } from "../lib/api/client";
+import { guestApi } from "../lib/api/guest";
 import { guestNextFromSearch } from "../lib/session";
 import { useLanguage } from "../lib/i18n";
 import { ColdStartNotice } from "./ColdStartNotice";

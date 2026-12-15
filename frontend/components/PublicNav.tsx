@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LanguageToggle, useLanguage } from "../lib/i18n";
-import { getToken } from "../lib/api";
+import { getToken } from "../lib/api/client";
 
 /** Menú público (2026-11-12): lo que ve un visitante sin sesión.
  * Ocho ítems — Inicio, Herramientas, Recursos, Tienda, Planes,

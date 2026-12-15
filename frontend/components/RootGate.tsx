@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { getToken, isGuest } from "../lib/api";
+import { getToken, isGuest } from "../lib/api/client";
 import { useLanguage } from "../lib/i18n";
 import { MetricCardSkeleton, Skeleton } from "./Skeleton";
 

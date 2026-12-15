@@ -5,8 +5,26 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import { PublicNav } from "./PublicNav";
-import { CompoundCalculator } from "./CompoundCalculator";
-import { landingModuleKeys, landingModulesByCategory, CATEGORY_TITLE_KEY } from "./ModuleNav";
+// Optimización 2026-12-15: la calculadora del héroe es interactiva y
+// no crítica para el primer pintado (el título y los CTA mandan): se
+// descarga tras la hidratación con un skeleton de altura equivalente
+// para no mover el layout. El encabezado de la calculadora sigue en
+// el HTML inicial (vive en Landing, fuera del componente diferido).
+const CompoundCalculator = dynamic(
+  () => import("./CompoundCalculator").then((m) => m.CompoundCalculator),
+  {
+    ssr: false,
+    loading: () => (
+      <div role="status" className="space-y-3">
+        <Skeleton className="h-11 w-full rounded-lg" />
+        <Skeleton className="h-11 w-full rounded-lg" />
+        <Skeleton className="h-11 w-full rounded-lg" />
+        <Skeleton className="h-16 w-full rounded-lg" />
+      </div>
+    ),
+  },
+);
+import { landingModuleKeys, landingModulesByCategory, CATEGORY_TITLE_KEY } from "../lib/modules";
 import { SkipLink } from "./ui";
 import { Footer } from "./Footer";
 import { Hero } from "./Hero";
@@ -265,6 +283,7 @@ export function Landing() {
             primaryLabel={l.ctaStartFree}
             primaryHref="/login?mode=register"
             secondaryButton={<GuestTrialButton />}
+            tryLine={l.tryLine}
           >
             <h2 className="text-lg font-bold text-slate-50">{c.calcTitle}</h2>
             <div className="mt-3">

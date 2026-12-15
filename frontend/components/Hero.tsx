@@ -22,6 +22,10 @@ export type HeroProps = {
   /** Si se pasa, sustituye al enlace secundario (p. ej. el botón de
    * prueba sin registro, que abre el reto matemático en vez de navegar). */
   secondaryButton?: ReactNode;
+  /** Línea directa bajo los CTAs (2026-12-15, orden de Rubén): invita a
+   * probar el sistema registrándose, con la prueba de 14 días y la
+   * opción sin registro. Texto honesto, sin promesas. */
+  tryLine?: string;
   children?: ReactNode;
 };
 
@@ -36,6 +40,7 @@ export function Hero({
   secondaryLabel,
   secondaryHref,
   secondaryButton,
+  tryLine,
   children,
 }: HeroProps) {
   return (
@@ -49,7 +54,11 @@ export function Hero({
       />
 
       <div className="relative grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
-        <div className="order-2 min-w-0 lg:order-1">
+        {/* 2026-12-15 (orden de Rubén: que la gente se registre para
+            probar el sistema): en móvil el texto y los CTA van primero
+            y la calculadora después; antes la tarjeta de la calculadora
+            empujaba los botones fuera de la primera pantalla. */}
+        <div className="order-1 min-w-0">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             {eyebrow ? (
               <p className="fintech-eyebrow">{eyebrow}</p>
@@ -81,6 +90,11 @@ export function Hero({
                 </Link>
               ) : null)}
           </div>
+          {tryLine ? (
+            <p className="mt-4 max-w-2xl text-sm font-medium leading-relaxed text-slate-300">
+              {tryLine}
+            </p>
+          ) : null}
           {simNote || simBadge ? (
             <p className="mt-4 max-w-2xl text-sm font-medium leading-relaxed text-amber-400">
               {simNote}
@@ -91,7 +105,7 @@ export function Hero({
         </div>
 
         {children ? (
-          <div className="fintech-card fintech-glass order-1 min-w-0 p-5 sm:p-6 lg:order-2">{children}</div>
+          <div className="fintech-card fintech-glass order-2 min-w-0 p-5 sm:p-6">{children}</div>
         ) : null}
       </div>
     </section>

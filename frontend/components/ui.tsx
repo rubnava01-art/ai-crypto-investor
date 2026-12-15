@@ -15,7 +15,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { ApiError } from "../lib/api";
+import { ApiError } from "../lib/api/client";
 import { useLanguage, type Dictionary } from "../lib/i18n";
 import { formatDate, formatMoney } from "../lib/format";
 
