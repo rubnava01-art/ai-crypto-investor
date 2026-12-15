@@ -25,6 +25,9 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from decimal import Decimal
+
+from app.api.academy import DIPLOMADO_PRICE_USD
 from app.core.security import require_admin
 from app.database import get_db
 from app.models.tables import StoreProduct, User
@@ -189,6 +192,17 @@ SEED_PRODUCTS: list[tuple[str, str, str, str, int | None, str, str | None, str |
         "La academia completa de habilidades de negocio de Rubén: los 6 manuales en PDF más el PDF del curso completo.",
         "producto", 40000, "Academia",
         "https://square.link/u/ewarbJoj", None,
+    ),
+    # Diplomado de IA (2026-12-14): producto de la Academia; el precio
+    # deriva de DIPLOMADO_PRICE_USD (academy.py, un solo lugar). Sin
+    # external_url: la compra va por solicitud de orden en
+    # /contacto?producto=... (flujo actual de la Tienda).
+    (
+        "diplomado-inteligencia-artificial",
+        "Diplomado de Inteligencia Artificial",
+        "Formación práctica en IA: 6 módulos, 24 lecciones con videos y certificado de finalización de Grow Business Platform (no es un título acreditado). El temario y las lecciones viven en Estudiar > Diplomado IA.",
+        "producto", int(Decimal(DIPLOMADO_PRICE_USD) * 100), "Academia",
+        None, None,
     ),
     (
         "servicio-camisetas",

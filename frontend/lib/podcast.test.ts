@@ -115,3 +115,23 @@ test("generarEscaleta en inglés: estructura y markdown en inglés", () => {
   assert.ok(md.includes("Episode quick sheet"));
   assert.ok(md.includes("Production and editing notes"));
 });
+
+test("ángulo central sin etiqueta duplicada (corrección 2026-12-14)", () => {
+  // La ficha renderiza "Ángulo central: {angulo}"; el contenido no
+  // debe traer su propia etiqueta o se duplica en pantalla y en el
+  // markdown (detectado en la verificación en vivo del sync #98).
+  const es = generarEscaleta(base);
+  assert.equal(es.ok, true);
+  if (!es.ok) return;
+  assert.ok(!es.valor.angulo.startsWith("Ángulo central"));
+  const mdEs = escaletaAMarkdown(es.valor, "es");
+  assert.ok(!mdEs.includes("Ángulo central:** Ángulo central"));
+  assert.ok(mdEs.includes("**Ángulo central:** Bajar"));
+
+  const en = generarEscaleta({ ...base, idea: "pricing handmade candles", lang: "en" });
+  assert.equal(en.ok, true);
+  if (!en.ok) return;
+  assert.ok(!en.valor.angulo.startsWith("Central angle"));
+  const mdEn = escaletaAMarkdown(en.valor, "en");
+  assert.ok(!mdEn.includes("Central angle:** Central angle"));
+});

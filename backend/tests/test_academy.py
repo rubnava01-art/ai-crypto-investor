@@ -22,7 +22,8 @@ def test_academy_catalog_seeded_real_products(client, admin_headers):
     r = client.get("/api/academy/courses", headers=h)
     assert r.status_code == 200, r.text
     courses = r.json()
-    assert len(courses) == 9
+    # 9 productos originales + Diplomado de IA (2026-12-14).
+    assert len(courses) == 10
     by_slug = {c["slug"]: c for c in courses}
 
     # The 6 documented Hotmart ebooks.

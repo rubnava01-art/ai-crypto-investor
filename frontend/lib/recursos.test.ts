@@ -69,13 +69,13 @@ test("4 problemas, ids únicos, cada uno con herramienta o calculadora real", ()
   assert.equal(problemaById("inexistente"), undefined);
 });
 
-test("catálogo: 48 entradas — 33 herramientas, 1 calculadora, 4 rutas, 8 productos, 2 de ayuda", () => {
+test("catálogo: 49 entradas — 33 herramientas, 1 calculadora, 4 rutas, 9 productos, 2 de ayuda", () => {
   const byKind = (kind: string) => RECURSOS_CATALOGO.filter((c) => c.kind === kind);
-  assert.equal(RECURSOS_CATALOGO.length, 48);
+  assert.equal(RECURSOS_CATALOGO.length, 49);
   assert.equal(byKind("herramienta").length, 33);
   assert.equal(byKind("calculadora").length, 1);
   assert.equal(byKind("ruta").length, 4);
-  assert.equal(byKind("producto").length, 8);
+  assert.equal(byKind("producto").length, 9);
   assert.equal(byKind("ayuda").length, 2);
   // Las 33 herramientas del catálogo son las 33 de HERRAMIENTAS, mismo href.
   assert.deepEqual(
@@ -152,27 +152,34 @@ test("cada href del catálogo existe en el árbol; las anclas existen", () => {
   }
 });
 
-test("los 8 productos de pago coinciden con los seeds de Tienda (slug y precio)", () => {
+test("los 9 productos de pago coinciden con los seeds de Tienda (slug y precio)", () => {
   // SEED_PRODUCTS en backend/app/api/tienda.py: tuplas (slug, nombre,
   // descripción, tipo, precio_cents, ...). Solo los de tipo producto.
+  // El Diplomado (2026-12-14) deriva su precio de DIPLOMADO_PRICE_USD
+  // en academy.py (un solo lugar): la expresión se resuelve aquí.
   const seedsSrc = readFileSync(path.join(REPO, "backend/app/api/tienda.py"), "utf8");
+  const academySrc = readFileSync(path.join(REPO, "backend/app/api/academy.py"), "utf8");
+  const diplomadoUsd = /DIPLOMADO_PRICE_USD = "([0-9.]+)"/.exec(academySrc)?.[1];
+  assert.ok(diplomadoUsd, "DIPLOMADO_PRICE_USD debe existir en academy.py");
   const seedProducts: { slug: string; priceCents: number }[] = [];
-  const re = /\(\s*\n\s*"([a-z0-9-]+)",\s*\n\s*"[^"]*",\s*\n\s*"[^"]*",\s*\n\s*"(producto|servicio)",\s*(\d+|None),/g;
+  const re = /\(\s*\n\s*"([a-z0-9-]+)",\s*\n\s*"[^"]*",\s*\n\s*"[^"]*",\s*\n\s*"(producto|servicio)",\s*(\d+|None|int\(Decimal\(DIPLOMADO_PRICE_USD\) \* 100\)),/g;
   for (const m of seedsSrc.matchAll(re)) {
     if (m[2] === "producto" && m[3] !== "None") {
-      seedProducts.push({ slug: m[1], priceCents: Number(m[3]) });
+      const cents = m[3].startsWith("int(") ? Math.round(Number(diplomadoUsd) * 100) : Number(m[3]);
+      seedProducts.push({ slug: m[1], priceCents: cents });
     }
   }
-  assert.equal(seedProducts.length, 8, `los seeds deben tener 8 productos, tienen ${seedProducts.length}`);
+  assert.equal(seedProducts.length, 9, `los seeds deben tener 9 productos, tienen ${seedProducts.length}`);
   assert.deepEqual(
     TIENDA_PRODUCTOS.map((p) => ({ slug: p.slug, priceCents: p.priceCents })),
     seedProducts,
-    "los 8 productos del catálogo deben coincidir con los seeds (slug y precio)",
+    "los 9 productos del catálogo deben coincidir con los seeds (slug y precio)",
   );
-  // Precios reales: 6 guías $19.99, Pack $59.99, Academia $400.
+  // Precios reales: 6 guías $19.99, Pack $59.99, Academia $400,
+  // Diplomado de IA $49.99.
   assert.deepEqual(
     TIENDA_PRODUCTOS.map((p) => p.priceCents),
-    [1999, 1999, 1999, 1999, 1999, 1999, 5999, 40000],
+    [1999, 1999, 1999, 1999, 1999, 1999, 5999, 40000, 4999],
   );
   for (const producto of TIENDA_PRODUCTOS) {
     const card = RECURSOS_CATALOGO.find((c) => c.kind === "producto" && c.id === producto.slug);

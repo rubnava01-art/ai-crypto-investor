@@ -20,8 +20,13 @@ export default function ContactoPage() {
   const { t } = useLanguage();
   const c = t.contacto;
   const [hasSession, setHasSession] = useState(false);
+  // Diplomado de IA (2026-12-14): la compra se solicita por esta vía
+  // con ?servicio=diplomado-ia; el aviso orienta al comprador.
+  const [esDiplomado, setEsDiplomado] = useState(false);
   useEffect(() => {
     setHasSession(!!getToken());
+    const params = new URLSearchParams(window.location.search);
+    setEsDiplomado(params.get("producto") === "diplomado-inteligencia-artificial" || params.get("servicio") === "diplomado-ia");
   }, []);
 
   return (
@@ -31,10 +36,14 @@ export default function ContactoPage() {
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{c.title}</h1>
         <p className="mt-3 text-base leading-relaxed text-zinc-400">{c.subtitle}</p>
 
+        {esDiplomado && (
+          <p role="status" className="mt-5 rounded-xl border border-fuchsia-800/60 bg-fuchsia-500/10 p-4 text-sm leading-relaxed text-fuchsia-100">
+            {c.diplomadoBanner}
+          </p>
+        )}
         {/* Formulario público (2026-11-25, servicios-calc): el visitante
             escribe sin cuenta; el mensaje lo revisa un admin en Correos. */}
         <ContactoForm />
-
         <section aria-label={c.visitorTitle} className="mt-8 rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6">
           <h2 className="text-lg font-bold text-zinc-50">{c.visitorTitle}</h2>
           <p className="mt-2 text-sm leading-relaxed text-zinc-400">{c.visitorBody}</p>

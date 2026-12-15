@@ -31,12 +31,18 @@ const ClasesPanel = dynamic(
   () => import("../../components/ClasesPanel").then((m) => m.ClasesPanel),
   { ssr: false, loading: PanelLoading },
 );
+// Diplomado de IA (2026-12-14): sección propia en el menú de Estudiar,
+// entre Academia y Clases; carga diferida como el resto.
+const DiplomadoPanel = dynamic(
+  () => import("../../components/DiplomadoPanel").then((m) => m.DiplomadoPanel),
+  { ssr: false, loading: PanelLoading },
+);
 const RutasPanel = dynamic(
   () => import("../../components/RutasPanel").then((m) => m.RutasPanel),
   { ssr: false, loading: PanelLoading },
 );
 
-/** Estudiar con gestos (2026-11-05): las 6 secciones siguen apiladas
+/** Estudiar con gestos (2026-11-05): las 7 secciones siguen apiladas
  * verticalmente y todo el contenido sigue visible con scroll — el swipe
  * es solo un atajo. La barra sticky + las flechas ‹ › son la
  * alternativa visible y de teclado; la sección activa se sigue con
@@ -47,6 +53,7 @@ const SECTION_IDS = [
   "estudiar-juego",
   "estudiar-videos",
   "estudiar-academia",
+  "estudiar-diplomado",
   "estudiar-clases",
   "estudiar-rutas",
 ] as const;
@@ -60,6 +67,7 @@ export default function EstudiarPage() {
     { id: "estudiar-juego", label: g.tabJuego },
     { id: "estudiar-videos", label: g.tabVideos },
     { id: "estudiar-academia", label: g.tabAcademia },
+    { id: "estudiar-diplomado", label: g.tabDiplomado },
     { id: "estudiar-clases", label: g.tabClases },
     { id: "estudiar-rutas", label: g.tabRutas },
   ];
@@ -158,6 +166,9 @@ export default function EstudiarPage() {
         </section>
         <section id="estudiar-academia" className="scroll-mt-20">
           <AcademyPanel />
+        </section>
+        <section id="estudiar-diplomado" className="scroll-mt-20">
+          <DiplomadoPanel />
         </section>
         <section id="estudiar-clases" className="scroll-mt-20">
           <ClasesPanel />

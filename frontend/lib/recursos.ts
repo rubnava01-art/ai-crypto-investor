@@ -95,7 +95,7 @@ export interface RecursoCatalogo {
 
 /** Productos de pago de la Tienda (seeds reales de
  * backend/app/api/tienda.py, verificados 2026-12-03): 6 guías $19.99,
- * Pack $59.99, Academia $400. Nombres propios de los seeds; la
+ * Pack $59.99, Academia $400 y el Diplomado de IA $49.99 (2026-12-14). Nombres propios de los seeds; la
  * descripción vive en i18n (recursos.prod*Desc, copia de los seeds). */
 export interface TiendaProducto {
   slug: string;
@@ -114,6 +114,7 @@ export const TIENDA_PRODUCTOS: TiendaProducto[] = [
   { slug: "marca-personal-rentable", name: "Marca Personal Rentable", priceCents: 1999, descKey: "prodMarcaDesc" },
   { slug: "pack-creador-completo", name: "Pack Creador Completo", priceCents: 5999, descKey: "prodPackDesc" },
   { slug: "academia-de-negocios", name: "Academia de Negocios", priceCents: 40000, descKey: "prodAcademiaDesc" },
+  { slug: "diplomado-inteligencia-artificial", name: "Diplomado de Inteligencia Artificial", priceCents: 4999, descKey: "prodDiplomadoDesc" },
 ];
 
 /** Catálogo completo, en orden de sección: herramientas (33), la

@@ -39,7 +39,22 @@ from app.models.tables import Contact, Course, CourseEnrollment, User, utcnow
 
 router = APIRouter(prefix="/api/academy", tags=["academy"])
 
-KINDS = ("ebook", "pack", "academia", "guia")
+KINDS = ("ebook", "pack", "academia", "guia", "diplomado")
+
+# Diplomado de Inteligencia Artificial (2026-12-14, orden de Rubén):
+# valor módico/simbólico para especialistas. EL PRECIO VIVE AQUÍ, en
+# un solo lugar: cambiar esta constante (o editar el curso como admin
+# vía PUT /courses/{id}) es todo lo que hace falta. El contenido del
+# diplomado (módulos y lecciones) vive en el frontend
+# (lib/diplomado.ts); el backend solo aporta el producto del catálogo
+# y el registro de alumnos/compras existente. La compra sigue el
+# flujo actual de la Tienda: solicitud de orden vía /contacto (la
+# pasarela PayPal sigue pendiente de la decisión de Rubén); el admin
+# registra la compra como enrollment, igual que con el resto.
+# El certificado es de FINALIZACIÓN de Grow Business Platform: no es
+# un título acreditado ni oficial.
+DIPLOMADO_SLUG = "diplomado-inteligencia-artificial"
+DIPLOMADO_PRICE_USD = "49.99"
 
 # --- Real PDF files (Fase 2.5) --------------------------------------------
 # The actual PDFs live in the repo at backend/app/assets/pdfs/ and are served
@@ -181,6 +196,26 @@ CATALOG: list[tuple[str, str, str, str, str, str, str]] = [
         "(https://square.link/u/ewarbJoj). Entrega manual el mismo día: el "
         "comprador envía su comprobante por WhatsApp/DM y recibe los 6 PDFs "
         "+ el PDF del curso completo.",
+    ),
+    (
+        # Diplomado de IA (2026-12-14): 6 módulos, 24 lecciones con
+        # videos verificados y certificado de finalización (no es un
+        # título acreditado). Precio en DIPLOMADO_PRICE_USD (arriba).
+        DIPLOMADO_SLUG,
+        "Diplomado de Inteligencia Artificial",
+        "Formación práctica en IA para especialistas y emprendedores: "
+        "fundamentos, machine learning, deep learning, LLMs e IA "
+        "generativa, agentes y automatización, ética y proyecto final. "
+        "6 módulos, 24 lecciones con videos y certificado de "
+        "finalización de Grow Business Platform (no es un título "
+        "acreditado).",
+        DIPLOMADO_PRICE_USD,
+        "diplomado",
+        "",
+        "Compra por solicitud de orden en /contacto (flujo actual de "
+        "la Tienda). El temario y las lecciones viven en Estudiar > "
+        "Diplomado IA; el certificado es de finalización, no un "
+        "título acreditado.",
     ),
 ]
 

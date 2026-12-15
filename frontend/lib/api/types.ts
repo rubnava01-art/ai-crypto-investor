@@ -687,7 +687,7 @@ export interface CrmResumen {
 
 // ---------- Academia (Grow Business Platform — Fase 2, módulo Estudiar) ----------
 
-export type CourseKind = "ebook" | "pack" | "academia" | "guia";
+export type CourseKind = "ebook" | "pack" | "academia" | "guia" | "diplomado";
 
 export interface AcademyDownload {
   course_id: number;

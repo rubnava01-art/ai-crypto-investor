@@ -6,6 +6,7 @@ import {
   type AcademyCourse, type AcademyCourseDetail, type AcademyEnrollment, type AcademySort, type CourseKind, type CrmContact, type MeResponse,
 } from "../lib/api";
 import { pdfCount, savingsInfo } from "../lib/academyDetail";
+import { DIPLOMADO_MODULOS, DIPLOMADO_TOTAL_LECCIONES, diplomadoHorasEstimadas } from "../lib/diplomado";
 import { Panel } from "./Panel";
 import { ShareButtons } from "./ShareButtons";
 import { Field, useConfirm } from "./ui";
@@ -22,6 +23,7 @@ const kindBadge: Record<string, string> = {
   pack: "bg-violet-500/15 text-violet-300",
   academia: "bg-emerald-500/15 text-emerald-300",
   guia: "bg-amber-500/15 text-amber-300",
+  diplomado: "bg-fuchsia-500/15 text-fuchsia-300",
 };
 
 const fmtDate = (iso: string | null, locale: string) =>
@@ -224,7 +226,7 @@ function DownloadButtons({ course }: { course: AcademyCourse }) {
 function DetailSection({ course, onJump }: { course: AcademyCourse; onJump: (id: number) => void }) {
   const isCancelled = useCancelled();
   const { t } = useLanguage();
-  const kindLabel = (k: string) => (k === "ebook" ? t.academy.kindEbook : k === "pack" ? t.academy.kindPack : k === "academia" ? t.academy.kindAcademia : k === "guia" ? t.academy.kindGuia : k);
+  const kindLabel = (k: string) => (k === "ebook" ? t.academy.kindEbook : k === "pack" ? t.academy.kindPack : k === "academia" ? t.academy.kindAcademia : k === "guia" ? t.academy.kindGuia : k === "diplomado" ? t.academy.kindDiplomado : k);
   const [detail, setDetail] = useState<AcademyCourseDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -283,7 +285,7 @@ function DetailSection({ course, onJump }: { course: AcademyCourse; onJump: (id:
 export function AcademyPanel() {
   const isCancelled = useCancelled();
   const { t } = useLanguage();
-  const kindLabel = (k: string) => (k === "ebook" ? t.academy.kindEbook : k === "pack" ? t.academy.kindPack : k === "academia" ? t.academy.kindAcademia : k === "guia" ? t.academy.kindGuia : k);
+  const kindLabel = (k: string) => (k === "ebook" ? t.academy.kindEbook : k === "pack" ? t.academy.kindPack : k === "academia" ? t.academy.kindAcademia : k === "guia" ? t.academy.kindGuia : k === "diplomado" ? t.academy.kindDiplomado : k);
   const [me, setMe] = useState<MeResponse | null>(null);
   const isAdmin = !!me?.is_admin;
   const [courses, setCourses] = useState<AcademyCourse[] | null>(null);
@@ -370,6 +372,7 @@ export function AcademyPanel() {
             ["ebook", t.academy.kindEbook],
             ["pack", t.academy.kindPack],
             ["academia", t.academy.kindAcademia],
+            ["diplomado", t.academy.kindDiplomado],
             ["guia", t.academy.kindGuia],
             ["free", t.academy.filterFree],
           ] as const).map(([value, label]) => (
@@ -447,11 +450,22 @@ export function AcademyPanel() {
                     {t.academy.pdfsIncluded.replace("{n}", String(pdfCount(c.downloads)))}
                   </span>
                 )}
+                {c.kind === "diplomado" && (
+                  <span className="rounded-full bg-fuchsia-500/15 px-2.5 py-1 text-xs font-semibold text-fuchsia-300">
+                    {t.academy.diplomadoChip
+                      .replace("{modulos}", String(DIPLOMADO_MODULOS.length))
+                      .replace("{lecciones}", String(DIPLOMADO_TOTAL_LECCIONES))
+                      .replace("{horas}", String(diplomadoHorasEstimadas()))}
+                  </span>
+                )}
               </span>
             }
           >
             {c.description && <p className="text-sm leading-relaxed text-zinc-300">{c.description}</p>}
             <p className="mt-2 text-xs leading-relaxed text-zinc-400">{c.delivery_note}</p>
+            {c.kind === "diplomado" && (
+              <p className="mt-1 text-xs leading-relaxed text-fuchsia-300/90">{t.academy.diplomadoNota}</p>
+            )}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {safeBuyUrl && (
                 <a
@@ -462,6 +476,22 @@ export function AcademyPanel() {
                 >
                   {t.academy.buyLink}
                 </a>
+              )}
+              {c.kind === "diplomado" && (
+                <>
+                  <a
+                    href="#estudiar-diplomado"
+                    className="rounded-lg bg-fuchsia-700 px-3 py-2 text-xs font-semibold text-white hover:bg-fuchsia-800 active:bg-fuchsia-800 motion-safe:active:scale-[0.98]"
+                  >
+                    {t.academy.diplomadoTemario}
+                  </a>
+                  <a
+                    href="/contacto?producto=diplomado-inteligencia-artificial"
+                    className="rounded-lg border border-fuchsia-800/70 px-3 py-2 text-xs font-semibold text-fuchsia-200 hover:bg-fuchsia-950/40 active:bg-fuchsia-950/60 motion-safe:active:scale-[0.98]"
+                  >
+                    {t.academy.diplomadoComprar}
+                  </a>
+                </>
               )}
               <DownloadButtons course={c} />
               {shareUrl && <ShareButtons url={shareUrl} title={c.title} compact />}

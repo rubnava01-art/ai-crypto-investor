@@ -113,7 +113,7 @@ const ES: Plantillas = {
     (i) => `${capitalizar(i)} en la práctica: errores y aciertos`,
   ],
   angulo: (i, a) =>
-    `Ángulo central: bajar «${i}» a tierra para ${a} — qué significa en la práctica, qué errores se repiten y qué se puede aplicar esta misma semana.`,
+    `Bajar «${i}» a tierra para ${a} — qué significa en la práctica, qué errores se repiten y qué se puede aplicar esta misma semana.`,
   audienciaDefecto: "personas que están empezando con este tema y quieren claridad sin humo",
   nombres: {
     gancho: "Gancho (Hook)",
@@ -207,7 +207,7 @@ const EN: Plantillas = {
     (i) => `${capitalizar(i)} in practice: mistakes and wins`,
   ],
   angulo: (i, a) =>
-    `Central angle: bring "${i}" down to earth for ${a} — what it means in practice, which mistakes keep repeating, and what can be applied this very week.`,
+    `Bring "${i}" down to earth for ${a} — what it means in practice, which mistakes keep repeating, and what can be applied this very week.`,
   audienciaDefecto: "people getting started with this topic who want clarity without the hype",
   nombres: {
     gancho: "Hook",

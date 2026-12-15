@@ -57,7 +57,7 @@ def test_public_list_only_activo_and_seed_present(client):
     r = client.get(PUBLIC)
     assert r.status_code == 200, r.text
     rows = r.json()
-    assert len(rows) == 11, rows
+    assert len(rows) == 12, rows  # 11 + Diplomado de IA (2026-12-14)
     assert all(row["status"] == "activo" for row in rows)
     slugs = {row["slug"] for row in rows}
     assert slugs == set(SEED_SLUGS)
@@ -249,13 +249,13 @@ def test_validation_errors(client, admin_headers, created_ids):
 
 
 def test_seed_idempotent(client, app):
-    assert _seed_count(app) == 11
+    assert _seed_count(app) == 12  # 11 + Diplomado de IA (2026-12-14)
     db = _seed_session(app)
     try:
         assert seed_store_products(db) == 0
         assert seed_store_products(db) == 0
     finally:
         db.close()
-    assert _seed_count(app) == 11
+    assert _seed_count(app) == 12  # 11 + Diplomado de IA (2026-12-14)
     # And the public list is unchanged after the double seed.
-    assert len(client.get(PUBLIC).json()) == 11
+    assert len(client.get(PUBLIC).json()) == 12

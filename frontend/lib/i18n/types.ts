@@ -87,6 +87,9 @@ export type Dictionary = {
   logo: Record<string, string>;
   mockup: Record<string, string>;
   academy: Record<string, string>;
+  // Diplomado de IA (2026-12-14): módulo dentro de Estudiar con
+  // certificado de finalización (no acreditado). Mismo patrón Record.
+  diplomado: Record<string, string>;
   clases: Record<string, string>;
   analizador: Record<string, string>;
   social: Record<string, string>;
