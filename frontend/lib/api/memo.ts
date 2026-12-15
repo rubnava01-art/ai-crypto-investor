@@ -127,6 +127,15 @@
 // fila nueva. Una auditoría de otra persona puede tardar hasta 60 s
 // en aparecer en la vista del admin, el mismo margen ya aceptado en
 // las demás listas.
+// Excepción desde 2026-12-15: los vínculos usuario↔cliente del portal
+// en lib/api/portal.ts — GET exige require_admin, mismas filas para
+// todo lector admin, solo el admin crea o borra vínculos; ambas
+// mutaciones invalidan el prefijo
+// /api/business/marketing/portal/vinculos. El backend NO le pone
+// Cache-Control a propósito (como /api/users: la lista lleva correos
+// de clientes) y solo aplica este memo, que se vacía al cambiar el
+// token. Las demás lecturas del portal NO se memoizan: son por
+// cliente vinculado (o vista previa con ?contact_id=).
 // Talento y
 // Planillas devuelven [] para prueba y la lista completa para admin,
 // pero el memo vive en el navegador de una sola sesión y se vacía al

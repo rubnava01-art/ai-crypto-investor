@@ -83,14 +83,30 @@ export function RiesgosPanel() {
   // Búsqueda ampliada (2026-12-07): antes solo coincidía con riesgo,
   // descripción y responsable; ahora también busca en la mitigación,
   // mismo patrón que Planillas (2026-12-06). Solo filtra en cliente.
+  // Ampliada de nuevo (2026-12-15, Gestión de Riesgos): también por
+  // estado, probabilidad e impacto (valores del API y sus etiquetas
+  // localizadas), para teclear "alto", "en curso" o "mitigado" y ver
+  // ese grupo sin tocar los tres selects, mismo patrón que Talento
+  // (2026-12-14) y Usuarios (2026-12-13). Solo filtra en cliente.
   const visible = useMemo(() => (rows ?? []).filter((r) => {
     const q = query.trim().toLowerCase();
     if (estadoFilter && r.estado !== estadoFilter) return false;
     if (probFilter && r.probabilidad !== probFilter) return false;
     if (impFilter && r.impacto !== impFilter) return false;
     if (!q) return true;
-    return [r.riesgo, r.descripcion, r.mitigacion, r.responsable].join(" ").toLowerCase().includes(q);
-  }), [rows, query, estadoFilter, probFilter, impFilter]);
+    return [
+      r.riesgo,
+      r.descripcion,
+      r.mitigacion,
+      r.responsable,
+      r.estado,
+      estadoLabel(r.estado),
+      r.probabilidad,
+      probLabel(r.probabilidad),
+      r.impacto,
+      impLabel(r.impacto),
+    ].join(" ").toLowerCase().includes(q);
+  }), [rows, query, estadoFilter, probFilter, impFilter, t]);
   // Conteo filtrado (2026-11-24): con búsqueda o filtros activos el
   // badge muestra "visibles / total", mismo patrón que Talento,
   // Planillas y Facturas; sin filtro, solo el total como antes.

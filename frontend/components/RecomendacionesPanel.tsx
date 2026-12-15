@@ -35,6 +35,11 @@ export function RecomendacionesPanel() {
   // (2026-12-04): filtra en cliente dentro de un useMemo, por título
   // o descripción, más categoría (curso / herramienta); sin cambios
   // de endpoints ni de datos.
+  // Ampliada (2026-12-15, Estudiar): también por enlace y por
+  // categoría (valor del API y su etiqueta localizada), para pegar
+  // la URL recomendada o teclear "herramienta" / "tool" y ver ese
+  // grupo sin tocar el select, mismo patrón que Videos (2026-12-06)
+  // y Talento (2026-12-14). Solo filtra en cliente.
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<"all" | RecommendationCategory>("all");
   const visible = useMemo(() => {
@@ -44,10 +49,18 @@ export function RecomendacionesPanel() {
       (r) =>
         (categoryFilter === "all" || r.category === categoryFilter) &&
         (!q ||
-          r.title.toLowerCase().includes(q) ||
-          (r.description ?? "").toLowerCase().includes(q)),
+          [
+            r.title,
+            r.description ?? "",
+            r.url ?? "",
+            r.category,
+            r.category === "curso" ? t.recomendaciones.catCourse : t.recomendaciones.catTool,
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(q)),
     );
-  }, [rows, search, categoryFilter]);
+  }, [rows, search, categoryFilter, t]);
   // Con búsqueda o filtro activo el badge muestra "visibles / total",
   // mismo patrón que Talento, Planillas, Clases, Facturas, Control de
   // usuarios y Espacio; sin filtro, solo el total como antes.
