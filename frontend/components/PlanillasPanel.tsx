@@ -71,14 +71,28 @@ export function PlanillasPanel() {
   // con el periodo; ahora también busca por empleado y notas, sin
   // distinguir mayúsculas — mismo patrón que Talento y Riesgos. Solo
   // filtra en cliente: sin cambios de endpoints ni de datos.
+  // Ampliada de nuevo (2026-12-16, Planillas): también por estado
+  // (valor del API + etiqueta localizada) y por monto (crudo y
+  // formateado con el locale activo), para teclear "pagado",
+  // "pending" o "1500" y ver ese grupo sin tocar los botones de
+  // estado, mismo patrón que Riesgos (2026-12-15). Solo filtra en
+  // cliente.
   const visible = useMemo(() => {
     const q = periodoFilter.trim().toLowerCase();
     return (rows ?? []).filter((r) => {
-      if (q && ![r.periodo, r.empleado_nombre, r.notas].join(" ").toLowerCase().includes(q)) return false;
+      if (q && ![
+        r.periodo,
+        r.empleado_nombre,
+        r.notas,
+        r.estado,
+        r.estado === "pagado" ? t.planillas.estadoPagado : t.planillas.estadoPendiente,
+        String(r.monto),
+        r.monto.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+      ].join(" ").toLowerCase().includes(q)) return false;
       if (estadoFilter && r.estado !== estadoFilter) return false;
       return true;
     });
-  }, [rows, periodoFilter, estadoFilter]);
+  }, [rows, periodoFilter, estadoFilter, t, locale]);
 
   // Contador filtrado (2026-11-22): mismo patrón que Talento (ayer).
   // Con periodo o estado activo el badge muestra "visibles / total";

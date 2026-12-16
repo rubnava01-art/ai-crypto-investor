@@ -316,6 +316,12 @@ export function UsersPanel() {
     // (valores del API y sus etiquetas en español), para teclear
     // "pendiente", "prueba" o "admin" y ver ese grupo sin tocar el
     // selector de filtro. Solo filtra en cliente; no cambia permisos.
+    // Ampliada de nuevo (2026-12-16, Acceso): también por las
+    // etiquetas localizadas de rol y estado (en inglés "trial",
+    // "administrator" o "pending" ya coinciden, como en Riesgos
+    // 2026-12-15) y por la fecha de alta (created_at, p. ej.
+    // "2026-12" para ver los registros de un mes). Solo filtra en
+    // cliente; no cambia permisos.
     return filtered.filter((u) =>
       [
         u.username,
@@ -324,12 +330,15 @@ export function UsersPanel() {
         u.status,
         u.status === "pending" ? "pendiente" : "activo",
         u.is_super_admin ? "super admin" : u.is_admin ? "administrador" : "prueba",
+        u.is_super_admin ? t.usuarios.roleSuperName : u.is_admin ? t.usuarios.roleAdminName : t.usuarios.roleTrialName,
+        u.status === "pending" ? t.usuarios.pendingBadge : "",
+        u.created_at ?? "",
       ]
         .join(" ")
         .toLowerCase()
         .includes(q),
     );
-  }, [users, roleFilter, query]);
+  }, [users, roleFilter, query, t]);
   // Conteo filtrado (2026-11-25): con búsqueda o filtro de rol activo
   // el badge muestra "visibles / total", mismo patrón que Talento,
   // Riesgos, Planillas, Facturas y Clases; sin filtro, solo el badge

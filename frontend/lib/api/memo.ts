@@ -136,6 +136,15 @@
 // de clientes) y solo aplica este memo, que se vacía al cambiar el
 // token. Las demás lecturas del portal NO se memoizan: son por
 // cliente vinculado (o vista previa con ?contact_id=).
+// Excepción desde 2026-12-16: el perfil propio en lib/api/perfil.ts
+// — lectura por usuario (cada quien ve solo su perfil), así que el
+// backend NO le pone Cache-Control (como Tendencias) y solo aplica
+// este memo; el memo se vacía al cambiar el token, así que ningún
+// perfil sobrevive a un cambio de sesión, y guardar el perfil
+// invalida el prefijo /api/profile/me. La nota inicial de "nunca
+// perfil" queda cubierta por esa invalidación y por el vaciado al
+// cambiar el token, como en Tendencias y Auditor. getUserProfile
+// (perfil de terceros) NO se memoiza.
 // Talento y
 // Planillas devuelven [] para prueba y la lista completa para admin,
 // pero el memo vive en el navegador de una sola sesión y se vacía al
