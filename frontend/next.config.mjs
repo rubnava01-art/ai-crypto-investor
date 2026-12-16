@@ -1,5 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Robustez de build en builders con poca memoria (Render free,
+  // 2026-12-15): un solo worker de build y optimización de memoria
+  // de webpack bajan el pico de RAM sin cambiar el resultado.
+  experimental: {
+    cpus: 1,
+    webpackMemoryOptimizations: true,
+  },
   // Fase 3 mejoras-v1, tarea 5: miniaturas de YouTube (i.ytimg.com,
   // host estable) servidas con next/image: el optimizador las pide en
   // el servidor y las sirve desde /_next/image (mismo origen), con

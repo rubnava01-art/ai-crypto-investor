@@ -4,7 +4,7 @@
 // Se corre con el runner de Node: `npm test` en frontend.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pdfCount, savingsInfo } from "./academyDetail.ts";
+import { pdfCount, savingsInfo } from "./academyDetail";
 
 test("savingsInfo muestra el ahorro real del Pack", () => {
   assert.deepEqual(savingsInfo("119.94", "59.95"), {
