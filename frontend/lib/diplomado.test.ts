@@ -6,9 +6,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  DIPLOMADO_LOGROS,
   DIPLOMADO_MODULOS,
+  DIPLOMADO_SQUARE_URL,
   DIPLOMADO_TOTAL_LECCIONES,
   DIPLOMADO_TOTAL_MINUTOS,
+  DIPLOMADO_TOTAL_VIDEOS,
   diplomadoHorasEstimadas,
   diplomadoProgreso,
   diplomadoProgresoModulo,
@@ -98,4 +101,27 @@ test("progreso: certificado solo al completar el 100%", () => {
     new Set(m1.lecciones.slice(0, 2).map((l) => l.id)),
   );
   assert.deepEqual(p1, { hechas: 2, total: 4, porcentaje: 50 });
+});
+
+test("pago: checkout Square oficial del Diplomado", () => {
+  assert.equal(DIPLOMADO_SQUARE_URL, "https://square.link/u/ij3U3liY");
+  assert.ok(DIPLOMADO_SQUARE_URL.startsWith("https://square.link/"));
+});
+
+test("calidad: un logro por módulo en es/en y videos únicos contados", () => {
+  assert.equal(DIPLOMADO_LOGROS.length, DIPLOMADO_MODULOS.length);
+  const ids = new Set(DIPLOMADO_MODULOS.map((m) => m.id));
+  for (const logro of DIPLOMADO_LOGROS) {
+    assert.ok(ids.has(logro.moduloId), logro.moduloId);
+    assert.ok(logro.es.length > 40, `${logro.moduloId} es`);
+    assert.ok(logro.en.length > 40, `${logro.moduloId} en`);
+    // Sin promesas de empleo o ingresos en los resultados.
+    assert.doesNotMatch(logro.es, /empleo garantizado|ingresos garantizados|ganar dinero/i);
+    assert.doesNotMatch(logro.en, /guaranteed job|guaranteed income|make money/i);
+  }
+  const unicos = new Set(
+    DIPLOMADO_MODULOS.flatMap((m) => m.lecciones.flatMap((l) => l.videos.map((v) => v.url))),
+  );
+  assert.equal(DIPLOMADO_TOTAL_VIDEOS, unicos.size);
+  assert.ok(DIPLOMADO_TOTAL_VIDEOS >= 13);
 });

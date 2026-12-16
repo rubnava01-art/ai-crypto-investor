@@ -6,7 +6,7 @@ import {
   type AcademyCourse, type AcademyCourseDetail, type AcademyEnrollment, type AcademySort, type CourseKind, type CrmContact, type MeResponse,
 } from "../lib/api";
 import { pdfCount, savingsInfo } from "../lib/academyDetail";
-import { DIPLOMADO_MODULOS, DIPLOMADO_TOTAL_LECCIONES, diplomadoHorasEstimadas } from "../lib/diplomado";
+import { DIPLOMADO_MODULOS, DIPLOMADO_SQUARE_URL, DIPLOMADO_TOTAL_LECCIONES, diplomadoHorasEstimadas } from "../lib/diplomado";
 import { Panel } from "./Panel";
 import { ShareButtons } from "./ShareButtons";
 import { Field, useConfirm } from "./ui";
@@ -486,7 +486,9 @@ export function AcademyPanel() {
                     {t.academy.diplomadoTemario}
                   </a>
                   <a
-                    href="/contacto?producto=diplomado-inteligencia-artificial"
+                    href={safeBuyUrl ?? DIPLOMADO_SQUARE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="rounded-lg border border-fuchsia-800/70 px-3 py-2 text-xs font-semibold text-fuchsia-200 hover:bg-fuchsia-950/40 active:bg-fuchsia-950/60 motion-safe:active:scale-[0.98]"
                   >
                     {t.academy.diplomadoComprar}

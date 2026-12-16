@@ -2,7 +2,7 @@
 // Node: `npm test` en frontend (Node 24, sin dependencias: TS erasable).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TIENDA_SEED_CATEGORIES, slugifyTienda, tiendaExternalKind, tiendaProductoContactoHref } from "./tienda";
+import { TIENDA_DIPLOMADO_SLUG, TIENDA_SEED_CATEGORIES, slugifyTienda, tiendaExternalKind, tiendaProductoContactoHref } from "./tienda";
 
 test("slugifyTienda: nombre con acentos y espacios → slug limpio", () => {
   assert.equal(slugifyTienda("Manual de IA para Emprendedores"), "manual-de-ia-para-emprendedores");
@@ -27,4 +27,9 @@ test("tiendaProductoContactoHref: CTA Comprar → /contacto?producto=<slug>", ()
 
 test("TIENDA_SEED_CATEGORIES: las 3 categorías del contrato", () => {
   assert.deepEqual([...TIENDA_SEED_CATEGORIES], ["Guías digitales", "Academia", "Servicios"]);
+});
+
+test("Diplomado: slug de Tienda y checkout Square clasificado", () => {
+  assert.equal(TIENDA_DIPLOMADO_SLUG, "diplomado-inteligencia-artificial");
+  assert.equal(tiendaExternalKind("https://square.link/u/ij3U3liY"), "square");
 });

@@ -85,6 +85,12 @@ def test_public_list_only_activo_and_seed_present(client):
     assert academia["price_cents"] == 40000
     assert academia["external_url"] == "https://square.link/u/ewarbJoj"
     assert academia["category"] == "Academia"
+    # Diplomado (2026-12-16): pago en el checkout de Square de Rubén,
+    # precio derivado de DIPLOMADO_PRICE_USD ($49.99 → 4999).
+    diplomado = next(row for row in rows if row["slug"] == "diplomado-inteligencia-artificial")
+    assert diplomado["price_cents"] == 4999
+    assert diplomado["external_url"] == "https://square.link/u/ij3U3liY"
+    assert "Square" in diplomado["description"]
 
 
 def test_public_detail_and_404(client):

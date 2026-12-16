@@ -19,15 +19,20 @@ import { useLanguage } from "../lib/i18n";
 import type { TiendaProduct } from "../lib/api/types";
 import { SERVICIO_CONTACTO_HREF } from "../lib/contacto";
 import { formatMoney } from "../lib/format";
-import { tiendaProductoContactoHref } from "../lib/tienda";
+import { TIENDA_DIPLOMADO_SLUG, tiendaProductoContactoHref } from "../lib/tienda";
 
 /** CTA de compra/cotización de un artículo (misma regla en tarjeta y
- * detalle): la etiqueta y el destino dependen del tipo y del precio. */
-export function tiendaCta(p: TiendaProduct): { href: string; buy: boolean } {
-  if (p.type === "servicio" && p.servicio) {
-    return { href: SERVICIO_CONTACTO_HREF[p.servicio], buy: false };
+ * detalle): la etiqueta y el destino dependen del tipo y del precio.
+ * El Diplomado paga en su checkout de Square (external_url): su CTA
+ * principal es externo; el resto sigue por solicitud en /contacto. */
+export function tiendaCta(p: TiendaProduct): { href: string; buy: boolean; external: boolean } {
+  if (p.slug === TIENDA_DIPLOMADO_SLUG && p.external_url) {
+    return { href: p.external_url, buy: true, external: true };
   }
-  return { href: tiendaProductoContactoHref(p.slug), buy: p.price_cents !== null };
+  if (p.type === "servicio" && p.servicio) {
+    return { href: SERVICIO_CONTACTO_HREF[p.servicio], buy: false, external: false };
+  }
+  return { href: tiendaProductoContactoHref(p.slug), buy: p.price_cents !== null, external: false };
 }
 
 export function tiendaStockKey(p: TiendaProduct): "available" | "count" | "out" {
@@ -103,12 +108,23 @@ export function TiendaCard({ p }: { p: TiendaProduct }) {
             <p className="text-sm font-semibold text-amber-300">{!p.available ? r.unavailable : r.stockOut}</p>
           ) : (
             <>
-              <Link
-                href={cta.href}
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
-              >
-                {cta.buy ? r.buyCta : r.quoteCta}
-              </Link>
+              {cta.external ? (
+                <a
+                  href={cta.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                >
+                  {r.externalSquare}
+                </a>
+              ) : (
+                <Link
+                  href={cta.href}
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                >
+                  {cta.buy ? r.buyCta : r.quoteCta}
+                </Link>
+              )}
               <Link
                 href={`/tienda/${p.slug}`}
                 className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-zinc-700 px-4 py-2.5 text-sm font-semibold text-zinc-200 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"

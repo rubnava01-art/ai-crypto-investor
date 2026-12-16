@@ -27,7 +27,7 @@ from sqlalchemy.orm import Session
 
 from decimal import Decimal
 
-from app.api.academy import DIPLOMADO_PRICE_USD
+from app.api.academy import DIPLOMADO_PRICE_USD, DIPLOMADO_SLUG, DIPLOMADO_SQUARE_URL
 from app.core.security import require_admin
 from app.database import get_db
 from app.models.tables import StoreProduct, User
@@ -194,15 +194,16 @@ SEED_PRODUCTS: list[tuple[str, str, str, str, int | None, str, str | None, str |
         "https://square.link/u/ewarbJoj", None,
     ),
     # Diplomado de IA (2026-12-14): producto de la Academia; el precio
-    # deriva de DIPLOMADO_PRICE_USD (academy.py, un solo lugar). Sin
-    # external_url: la compra va por solicitud de orden en
-    # /contacto?producto=... (flujo actual de la Tienda).
+    # deriva de DIPLOMADO_PRICE_USD (academy.py, un solo lugar). Pago
+    # en el checkout de Square (DIPLOMADO_SQUARE_URL, link de Rubén
+    # 2026-12-16) como external_url; tras el pago el equipo activa el
+    # acceso con el recibo del comprador.
     (
         "diplomado-inteligencia-artificial",
         "Diplomado de Inteligencia Artificial",
-        "Formación práctica en IA: 6 módulos, 24 lecciones con videos y certificado de finalización de Grow Business Platform (no es un título acreditado). El temario y las lecciones viven en Estudiar > Diplomado IA.",
+        "Formación práctica en IA: 6 módulos, 24 lecciones con videos y certificado de finalización de Grow Business Platform (no es un título acreditado). Pago seguro con Square; tras tu pago activamos tu acceso (conserva tu recibo). El temario y las lecciones viven en Estudiar > Diplomado IA.",
         "producto", int(Decimal(DIPLOMADO_PRICE_USD) * 100), "Academia",
-        None, None,
+        DIPLOMADO_SQUARE_URL, None,
     ),
     (
         "servicio-camisetas",
@@ -242,6 +243,17 @@ def seed_store_products(db: Session) -> int:
     added = 0
     for slug, name, desc, ptype, price, category, url, servicio in SEED_PRODUCTS:
         if slug in existing:
+            # Diplomado (2026-12-16): sincroniza el checkout de Square
+            # y la descripción en la fila ya existente en producción
+            # (nació sin external_url, era de solicitud de orden). El
+            # precio no se toca: sigue derivando de la semilla al
+            # insertar y del admin después.
+            if slug == DIPLOMADO_SLUG:
+                row = db.query(StoreProduct).filter(StoreProduct.slug == slug).one()
+                if row.external_url != url or row.description != desc:
+                    row.external_url = url
+                    row.description = desc
+                    added += 1
             continue
         db.add(
             StoreProduct(

@@ -4,8 +4,10 @@
 // módulo dentro de Estudiar. Contenido original en lib/diplomado.ts
 // (6 módulos, 24 lecciones, videos verificados). El precio sale del
 // catálogo real (kind "diplomado", semilla DIPLOMADO_PRICE_USD en el
-// backend) y la compra sigue el flujo actual de la Tienda: solicitud
-// de orden vía /contacto. El progreso se guarda en este navegador
+// backend) y la compra se paga en el checkout de Square
+// (DIPLOMADO_SQUARE_URL); tras el pago el equipo activa el acceso
+// con el recibo del comprador. El progreso se guarda en este
+// navegador
 // (localStorage), igual que otros flujos locales de la plataforma.
 // Al 100% se genera un certificado de FINALIZACIÓN imprimible con la
 // leyenda honesta: no es un título acreditado ni oficial.
@@ -13,7 +15,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../lib/api";
 import {
+  DIPLOMADO_LOGROS,
   DIPLOMADO_MODULOS,
+  DIPLOMADO_SQUARE_URL,
+  DIPLOMADO_TOTAL_VIDEOS,
   diplomadoHorasEstimadas,
   diplomadoProgreso,
   diplomadoProgresoModulo,
@@ -271,10 +276,18 @@ export function DiplomadoPanel() {
         <p className="mt-1 text-xs leading-relaxed text-zinc-400">{d.certificadoHonesto}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <a
-            href="/contacto?producto=diplomado-inteligencia-artificial"
+            href={DIPLOMADO_SQUARE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="rounded-lg bg-fuchsia-700 px-3 py-2 text-xs font-semibold text-white hover:bg-fuchsia-800 active:bg-fuchsia-800 motion-safe:active:scale-[0.98]"
           >
             {d.comprar}
+          </a>
+          <a
+            href="/contacto?producto=diplomado-inteligencia-artificial"
+            className="rounded-lg border border-fuchsia-800/70 px-3 py-2 text-xs font-semibold text-fuchsia-200 hover:bg-fuchsia-950/40 active:bg-fuchsia-950/60 motion-safe:active:scale-[0.98]"
+          >
+            {d.contactoDudas}
           </a>
         </div>
         <div className="mt-4">
@@ -287,6 +300,76 @@ export function DiplomadoPanel() {
           <div className="mt-1">
             <BarraProgreso porcentaje={progreso.porcentaje} aria={d.panelTitle} />
           </div>
+        </div>
+      </Panel>
+
+      <Panel title={d.incluyeTitulo}>
+        <ul className="grid gap-2 text-sm leading-relaxed text-zinc-300 sm:grid-cols-2">
+          {[
+            d.incluye1.replace("{modulos}", String(DIPLOMADO_MODULOS.length)),
+            d.incluye2.replace("{lecciones}", String(progreso.total)),
+            d.incluye3.replace("{videos}", String(DIPLOMADO_TOTAL_VIDEOS)),
+            d.incluye4,
+            d.incluye5,
+          ].map((item) => (
+            <li key={item} className="flex gap-2 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3">
+              <span aria-hidden="true" className="font-bold text-fuchsia-300">✓</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+
+      <Panel title={d.logrosTitulo}>
+        <ol className="space-y-2">
+          {DIPLOMADO_LOGROS.map((logro) => {
+            const modulo = DIPLOMADO_MODULOS.find((m) => m.id === logro.moduloId);
+            if (!modulo) return null;
+            const titulo = lang === "en" ? modulo.en.titulo : modulo.es.titulo;
+            return (
+              <li key={logro.moduloId} className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-sm leading-relaxed text-zinc-300">
+                <strong className="text-zinc-100">{titulo}: </strong>
+                {lang === "en" ? logro.en : logro.es}
+              </li>
+            );
+          })}
+        </ol>
+      </Panel>
+
+      <Panel title={d.paraQuienTitulo}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="rounded-xl border border-emerald-900/60 bg-emerald-950/20 p-3">
+            <p className="text-sm font-bold text-emerald-200">{d.paraQuienSiTitulo}</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-zinc-300">
+              <li>{d.paraQuienSi1}</li>
+              <li>{d.paraQuienSi2}</li>
+              <li>{d.paraQuienSi3.replace("{horas}", String(horas))}</li>
+            </ul>
+          </div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3">
+            <p className="text-sm font-bold text-zinc-100">{d.paraQuienNoTitulo}</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-zinc-300">
+              <li>{d.paraQuienNo1}</li>
+              <li>{d.paraQuienNo2}</li>
+              <li>{d.paraQuienNo3}</li>
+            </ul>
+          </div>
+        </div>
+      </Panel>
+
+      <Panel title={d.faqTitulo}>
+        <div className="space-y-2">
+          {[
+            [d.faq1q, d.faq1a],
+            [d.faq2q, d.faq2a.replace("{precio}", precio ?? "49.99")],
+            [d.faq3q, d.faq3a],
+            [d.faq4q, d.faq4a],
+          ].map(([q, a]) => (
+            <details key={q} className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3">
+              <summary className="cursor-pointer text-sm font-semibold text-zinc-100">{q}</summary>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-300">{a}</p>
+            </details>
+          ))}
         </div>
       </Panel>
 

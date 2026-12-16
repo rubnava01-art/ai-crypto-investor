@@ -47,14 +47,15 @@ KINDS = ("ebook", "pack", "academia", "guia", "diplomado")
 # vía PUT /courses/{id}) es todo lo que hace falta. El contenido del
 # diplomado (módulos y lecciones) vive en el frontend
 # (lib/diplomado.ts); el backend solo aporta el producto del catálogo
-# y el registro de alumnos/compras existente. La compra sigue el
-# flujo actual de la Tienda: solicitud de orden vía /contacto (la
-# pasarela PayPal sigue pendiente de la decisión de Rubén); el admin
-# registra la compra como enrollment, igual que con el resto.
+# y el registro de alumnos/compras existente. La compra se paga en
+# el checkout de Square (DIPLOMADO_SQUARE_URL, link de Rubén
+# 2026-12-16); tras el pago el admin registra la compra como
+# enrollment y activa el acceso, igual que con el resto.
 # El certificado es de FINALIZACIÓN de Grow Business Platform: no es
 # un título acreditado ni oficial.
 DIPLOMADO_SLUG = "diplomado-inteligencia-artificial"
 DIPLOMADO_PRICE_USD = "49.99"
+DIPLOMADO_SQUARE_URL = "https://square.link/u/ij3U3liY"
 
 # --- Real PDF files (Fase 2.5) --------------------------------------------
 # The actual PDFs live in the repo at backend/app/assets/pdfs/ and are served
@@ -211,9 +212,10 @@ CATALOG: list[tuple[str, str, str, str, str, str, str]] = [
         "acreditado).",
         DIPLOMADO_PRICE_USD,
         "diplomado",
-        "",
-        "Compra por solicitud de orden en /contacto (flujo actual de "
-        "la Tienda). El temario y las lecciones viven en Estudiar > "
+        DIPLOMADO_SQUARE_URL,
+        "Pago seguro con Square (tarjeta, Google Pay o Cash App "
+        "Pay). Tras tu pago activamos tu acceso: conserva tu recibo "
+        "de Square. El temario y las lecciones viven en Estudiar > "
         "Diplomado IA; el certificado es de finalización, no un "
         "título acreditado.",
     ),
@@ -230,11 +232,23 @@ def seed_academy_catalog(db: Session) -> None:
     B2 (2026-12-02): una sola consulta con solo la columna slug, en
     vez de cargar todas las filas completas (.all() + set en Python).
     (Un exists() por candidato serían N consultas, peor que una sola.)
+
+    Diplomado (2026-12-16): su fila además sincroniza
+    buy_url/delivery_note desde el catálogo en cada arranque:
+    producción ya tenía la fila de la era de solicitud de orden y
+    el checkout de Square debe llegarle sin edición manual. Solo
+    esos dos campos; el precio queda como lo deje el admin.
     """
     existing = {row[0] for row in db.query(Course.slug).all()}
     added = False
     for i, (slug, title, desc, price, kind, url, note) in enumerate(CATALOG):
         if slug in existing:
+            if slug == DIPLOMADO_SLUG:
+                row = db.query(Course).filter(Course.slug == slug).one()
+                if row.buy_url != url or row.delivery_note != note:
+                    row.buy_url = url
+                    row.delivery_note = note
+                    added = True
             continue
         db.add(
             Course(

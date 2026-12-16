@@ -106,21 +106,41 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
               <p className="text-sm font-semibold text-amber-300">{!product.available ? r.unavailable : r.stockOut}</p>
             ) : (
               <>
-                <Link
-                  href={cta.href}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
-                >
-                  {cta.buy ? r.buyCta : r.quoteCta}
-                </Link>
-                {product.external_url && extKind && (
+                {cta.external ? (
                   <a
-                    href={product.external_url}
+                    href={cta.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-zinc-700 px-5 py-3 text-sm font-semibold text-zinc-200 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
                   >
                     {extLabel} ↗
                   </a>
+                ) : (
+                  <Link
+                    href={cta.href}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                  >
+                    {cta.buy ? r.buyCta : r.quoteCta}
+                  </Link>
+                )}
+                {cta.external ? (
+                  <Link
+                    href={`/contacto?producto=${encodeURIComponent(product.slug)}`}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-zinc-700 px-5 py-3 text-sm font-semibold text-zinc-200 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                  >
+                    {r.contactQuestions}
+                  </Link>
+                ) : (
+                  product.external_url && extKind && (
+                    <a
+                      href={product.external_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-zinc-700 px-5 py-3 text-sm font-semibold text-zinc-200 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                    >
+                      {extLabel} ↗
+                    </a>
+                  )
                 )}
               </>
             )}

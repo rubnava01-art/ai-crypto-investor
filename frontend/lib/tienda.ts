@@ -11,6 +11,10 @@
 /** Categorías sembradas por el backend (contrato Agente 2). */
 export const TIENDA_SEED_CATEGORIES: readonly string[] = ["Guías digitales", "Academia", "Servicios"];
 
+/** Slug del Diplomado de IA en la Tienda: su botón principal paga en
+ * el checkout de Square (external_url), no por solicitud de orden. */
+export const TIENDA_DIPLOMADO_SLUG = "diplomado-inteligencia-artificial";
+
 /** Href del CTA «Comprar» de un producto: el formulario de contacto
  * pre-rellena la solicitud de pedido (?producto=, lib/contacto.ts).
  * No hay checkout dentro de la plataforma. */

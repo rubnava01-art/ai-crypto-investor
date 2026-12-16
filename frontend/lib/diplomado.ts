@@ -894,6 +894,54 @@ export const DIPLOMADO_MODULOS: DiplomadoModulo[] = [
 
 // ------------------------------------------------------------ helpers --
 
+/** Checkout oficial del Diplomado en Square (link de Rubén,
+ * 2026-12-16). El precio vive en el backend (DIPLOMADO_PRICE_USD);
+ * este link cobra ese precio en el checkout seguro de Square
+ * (tarjeta, Google Pay, Cash App Pay). Tras el pago, el equipo
+ * activa el acceso con el recibo del comprador: no hay entrega
+ * automática inventada. */
+export const DIPLOMADO_SQUARE_URL = "https://square.link/u/ij3U3liY";
+
+/** Videos únicos enlazados en las lecciones (fuentes verificadas). */
+export const DIPLOMADO_TOTAL_VIDEOS = new Set(
+  DIPLOMADO_MODULOS.flatMap((m) => m.lecciones.flatMap((l) => l.videos.map((v) => v.url))),
+).size;
+
+/** Qué vas a lograr, un resultado por módulo, derivado del temario
+ * real de cada módulo. Sin promesas de empleo ni de ingresos. */
+export const DIPLOMADO_LOGROS: { moduloId: string; es: string; en: string }[] = [
+  {
+    moduloId: "fundamentos",
+    es: "Distinguir qué es IA y qué no, ubicar cada subcampo y juzgar con criterio cuándo conviene usarla.",
+    en: "Tell what AI is and is not, place each subfield, and judge with criteria when it is worth using.",
+  },
+  {
+    moduloId: "machine-learning",
+    es: "Entender los tipos de aprendizaje y los algoritmos esenciales, evaluar un modelo sin autoengañarte y construir tu primer modelo paso a paso.",
+    en: "Understand the learning types and essential algorithms, evaluate a model without fooling yourself, and build your first model step by step.",
+  },
+  {
+    moduloId: "deep-learning",
+    es: "Explicar cómo aprende una red neuronal (gradiente, backpropagation) y por qué el deep learning funciona en visión y lenguaje.",
+    en: "Explain how a neural network learns (gradient, backpropagation) and why deep learning works for vision and language.",
+  },
+  {
+    moduloId: "nlp-llm-generativa",
+    es: "Usar LLMs e IA generativa con prompts sólidos y saber qué pueden y qué no pueden hacer los Transformers.",
+    en: "Use LLMs and generative AI with solid prompts and know what Transformers can and cannot do.",
+  },
+  {
+    moduloId: "agentes-negocios",
+    es: "Diseñar agentes y automatizaciones para tu negocio con guardarraíles: control humano, RAG con tus documentos y retorno medible.",
+    en: "Design agents and automations for your business with guardrails: human control, RAG over your documents, and measurable return.",
+  },
+  {
+    moduloId: "etica-proyecto",
+    es: "Aplicar la IA con ética y cerrar con un proyecto final integrador que junte todo lo aprendido.",
+    en: "Apply AI ethically and finish with an integrative final project that brings everything together.",
+  },
+];
+
 export const DIPLOMADO_TOTAL_LECCIONES = DIPLOMADO_MODULOS.reduce(
   (n, m) => n + m.lecciones.length,
   0,
