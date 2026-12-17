@@ -11,6 +11,13 @@ import { NextResponse, type NextRequest } from "next/server";
 export function GET(request: NextRequest) {
   const query = new URLSearchParams(request.nextUrl.searchParams);
   query.set("mode", "register");
-  const url = new URL(`/login?${query.toString()}`, request.url);
-  return NextResponse.redirect(url, 307);
+  // Location RELATIVA: tras el proxy de Render, request.url trae el
+  // host interno (localhost:10000) y una URL absoluta mandaría al
+  // navegador del visitante a su propio localhost (verificado en
+  // vivo 2026-12-17). La ruta relativa resuelve contra el dominio
+  // público que el navegador ya está usando.
+  return new NextResponse(null, {
+    status: 307,
+    headers: { Location: `/login?${query.toString()}` },
+  });
 }
