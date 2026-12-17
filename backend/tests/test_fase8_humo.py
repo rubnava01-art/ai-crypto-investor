@@ -104,9 +104,9 @@ def _login(client, username):
 def test_f8_humo_flujo_completo(client, app, admin_headers):
     _limpiar_limiters()
     username = _uid("f8humo")
-    # 1. Registro público: nace pendiente. Sin plan elegido: el
-    # usuario es prueba pura (10 mensajes/día) hasta que el admin
-    # active algo.
+    # 1. Registro público con activación inmediata (2026-12-16):
+    # nace activa con la prueba de 14 días de Esencial (sin plan
+    # elegido), sin tarjeta y sin cobro automático.
     cid, answer = _challenge(client)
     r = client.post(
         "/api/auth/register",
@@ -119,27 +119,19 @@ def test_f8_humo_flujo_completo(client, app, admin_headers):
         },
     )
     assert r.status_code == 201, r.text
-    assert r.json()["status"] == "pending"
-    # 2. Pendiente no puede entrar todavía.
-    r = client.post(
-        "/api/auth/login", json={"username": username, "password": PASSWORD}
-    )
-    assert r.status_code == 403, r.text
-    # 3. Aprobación por admin.
-    user_id = _buscar_usuario(client, admin_headers, username)["id"]
-    r = client.post(f"/api/users/{user_id}/approve", headers=admin_headers)
-    assert r.status_code == 200, r.text
     assert r.json()["status"] == "active"
-    # 4. Login ya funciona.
+    # 2. Entra de inmediato, sin esperar aprobación.
+    user_id = _buscar_usuario(client, admin_headers, username)["id"]
     headers = _login(client, username)
-    # 5. Ver plan/límites: sin suscripción, prueba (10/día).
+    # 3. Ver plan/límites: prueba de Esencial activa (50/día).
     r = client.get("/api/suscripciones/mia", headers=headers)
     assert r.status_code == 200, r.text
-    assert r.json()["suscripcion"] is None
+    assert r.json()["suscripcion"]["estado"] == "prueba_activa"
+    assert r.json()["suscripcion"]["plan"] == "esencial"
     r = client.get("/api/asistente/uso", headers=headers)
     assert r.status_code == 200, r.text
-    assert r.json()["plan"] == "prueba"
-    assert r.json()["limite_diario"] == 10
+    assert r.json()["plan"] == "esencial"
+    assert r.json()["limite_diario"] == 50
     # 6. Usar el Asistente: cuenta como un mensaje.
     r = client.post(
         "/api/asistente/chat",
@@ -149,14 +141,16 @@ def test_f8_humo_flujo_completo(client, app, admin_headers):
     assert r.status_code == 200, r.text
     r = client.get("/api/asistente/uso", headers=headers)
     assert r.json()["mensajes_hoy"] == 1
-    assert r.json()["restantes"] == 9
-    # 7. El admin activa la prueba de Esencial: el límite sube a 50.
+    assert r.json()["restantes"] == 49
+    # 7. El admin reactiva la prueba de Esencial (actualiza la fila
+    # existente): el límite sigue en 50.
     r = client.post(
         "/api/suscripciones/admin",
         json={"user_id": user_id, "plan": "esencial", "estado": "prueba_activa"},
         headers=admin_headers,
     )
     assert r.status_code == 201, r.text
+    assert r.json()["creada"] is False
     r = client.get("/api/asistente/uso", headers=headers)
     assert r.json()["plan"] == "esencial"
     assert r.json()["limite_diario"] == 50

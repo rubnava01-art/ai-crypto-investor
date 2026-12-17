@@ -622,10 +622,11 @@ def test_17_campanas_d01_solo_propias(client, app, admin_headers, viewer_headers
 
 # 18. D-02: token acuñado para una cuenta pendiente -> 403 ----------------
 
-def test_18_token_cuenta_pendiente_403_en_portal(client, admin_headers):
-    # Registro público: la cuenta nace pendiente (no se puede hacer
-    # login con ella, así que el token se acuña directamente con
-    # create_access_token, mismo precedente que los demás tests).
+def test_18_token_cuenta_pendiente_403_en_portal(client, app, admin_headers):
+    # Cuenta pendiente heredada (fila PendingActivation directa; las
+    # nuevas nacen activas desde 2026-12-16): el token se acuña
+    # directamente con create_access_token, mismo precedente que los
+    # demás tests.
     r = client.get("/api/auth/register-challenge")
     assert r.status_code == 200, r.text
     data = r.json()
@@ -639,7 +640,19 @@ def test_18_token_cuenta_pendiente_403_en_portal(client, admin_headers):
               "answer": int(m.group(1)) + int(m.group(2)), "terms_accepted": True},
     )
     assert r.status_code == 201, r.text
-    assert r.json()["status"] == "pending"
+    assert r.json()["status"] == "active"
+    from app.database import get_db
+    from app.models.tables import PendingActivation, Suscripcion, User
+
+    gen = app.dependency_overrides[get_db]()
+    db = next(gen)
+    try:
+        uid = db.query(User).filter(User.username == username).first().id
+        db.query(Suscripcion).filter(Suscripcion.user_id == uid).delete()
+        db.add(PendingActivation(user_id=uid))
+        db.commit()
+    finally:
+        gen.close()
     token = create_access_token(username)
     headers = {"Authorization": f"Bearer {token}"}
     # get_current_user re-verifica la fila de pendiente en cada

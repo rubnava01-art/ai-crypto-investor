@@ -23,6 +23,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const { dictEs } = await import("../../lib/i18n/es");
   const h = dictEs.herramientas;
   return {
+    alternates: {
+      canonical: "https://crypto-investor-web.onrender.com/herramientas",
+      languages: {
+        es: "https://crypto-investor-web.onrender.com/herramientas",
+        en: "https://crypto-investor-web.onrender.com/herramientas",
+        "x-default": "https://crypto-investor-web.onrender.com/herramientas",
+      },
+    },
     title: h.pageMetaTitle,
     description: h.pageMetaDesc,
   };

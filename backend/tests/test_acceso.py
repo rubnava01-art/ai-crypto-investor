@@ -49,31 +49,37 @@ def test_register_human_check_and_prueba_role(client, admin_headers):
     assert r.json()["role"] == "prueba"
     assert r.json()["is_admin"] is False
 
-    # Duplicate username -> mismo 201 genérico de éxito pendiente
-    # (B8, corrida seguridad 2026-11-23): el 409 anterior permitía
-    # enumerar usuarios. No se crea duplicado.
+    # Duplicate username -> mismo 201 genérico (B8, corrida seguridad
+    # 2026-11-23): el 409 anterior permitía enumerar usuarios. No se
+    # crea duplicado y el cuerpo no revela que el nombre ya existía.
     cid, answer = _challenge(client)
     r = client.post(
         "/api/auth/register",
         json={"username": "nuevo1", "password": "pass1234abcd", "challenge_id": cid, "answer": answer, "terms_accepted": True},
     )
     assert r.status_code == 201, r.text
-    assert r.json()["status"] == "pending"
+    assert r.json()["status"] == "active"
     assert r.json()["id"] is None
     users = client.get("/api/users", headers=admin_headers).json()
     assert len([u for u in users if u["username"] == "nuevo1"]) == 1
 
-    # Pending + minted token: still locked out everywhere (Fase 2, M1) —
-    # a token must not bypass approval. Only after admin approval is
-    # the account usable (and still unable to touch controls).
+    # Activación inmediata (2026-12-16): la cuenta entra de inmediato
+    # con su prueba de 14 días activa (sin tarjeta, sin cobro
+    # automático), sin esperar aprobación. El rol sigue siendo prueba
+    # (sin acceso a controles de admin).
     h = _token("nuevo1")
     assert client.get("/api/users", headers=h).status_code == 403
-    assert client.get("/api/auth/me", headers=h).status_code == 403
-    users = client.get("/api/users", headers=admin_headers).json()
-    uid = [u for u in users if u["username"] == "nuevo1"][0]["id"]
-    assert client.post(f"/api/users/{uid}/approve", headers=admin_headers).status_code == 200
     me = client.get("/api/auth/me", headers=h).json()
     assert me["role"] == "prueba"
+    sub = client.get("/api/suscripciones/mia", headers=h).json()["suscripcion"]
+    assert sub["estado"] == "prueba_activa"
+    assert sub["plan"] == "esencial"
+    assert sub["acceso_activo"] is True
+    assert 13 <= sub["dias_restantes_prueba"] <= 14
+    users = client.get("/api/users", headers=admin_headers).json()
+    uid = [u for u in users if u["username"] == "nuevo1"][0]["id"]
+    # Ya no está pendiente: aprobar de nuevo es 409.
+    assert client.post(f"/api/users/{uid}/approve", headers=admin_headers).status_code == 409
 
     # Cleanup via the seeded super admin.
     assert client.delete(f"/api/users/{uid}", headers=admin_headers).status_code == 204

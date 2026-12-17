@@ -146,6 +146,9 @@ export type Dictionary = {
   // Aprende gratis (lote D, 2026-12-16): conocimiento básico
   // gratuito en 3 rutas cortas, página pública /aprende.
   aprende: Record<string, string>;
+  // Sobre el fundador (narrativa 2026-12-16): bio, formación,
+  // publicaciones y experiencia reales de Rubén Navarrete.
+  fundador: Record<string, string>;
   contacto: Record<string, string>;
   // Página pública /verificar-correo (Fase 1 mejoras-v1, corrección F1).
   verifyEmail: Record<string, string>;

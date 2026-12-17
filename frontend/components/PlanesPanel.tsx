@@ -124,11 +124,14 @@ export function PlanesPanel() {
             }
           >
             {/* M1 (2026-11-13): sin badge "El más elegido" — era una
-                afirmación sin fuente. El borde ámbar de la tarjeta central
-                se conserva como distinción visual, sin texto. C5
-                (2026-11-14): la tarjeta central además crece (scale) y
-                gana sombra, para destacar sin inventar ninguna
-                afirmación. */}
+                afirmación sin fuente. «Recomendado» (2026-12-16) es la
+                recomendación del propio fundador para el negocio que
+                crece, no una cifra de ventas: por eso sí puede decirse. */}
+            {c.popular && (
+              <span className="absolute -top-3 left-4 rounded-full bg-amber-500 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-950">
+                {t.landing.planRecommended}
+              </span>
+            )}
             <h2 className="text-lg font-bold text-zinc-100">{c.name}</h2>
             <p className="mt-1 text-sm text-zinc-400">{c.tag}</p>
             {/* C5: el precio manda — mucho más grande que el nombre, con

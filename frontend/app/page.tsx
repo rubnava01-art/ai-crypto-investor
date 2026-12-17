@@ -25,16 +25,26 @@ import { RootGate } from "../components/RootGate";
  * dice RECONCILIADO desde 2026-11-26 — el comentario anterior, que
  * decía que sus archivos no existían, quedó obsoleto (F17, 2026-12-02). */
 export const metadata: Metadata = {
-  title: "Grow Business Platform — Invierte, estudia y crea",
-  // Fase 4 mejoras-v1, tarea 1: la descripción es la promesa del
-  // subtítulo, una sola frase (unificación Fase 3, sin cifras nuevas).
+  title: "Grow Business Platform — Ordena tu negocio y aprende a invertir sin arriesgar un peso",
+  // Hero de negocio pequeño (2026-12-16): la descripción es el
+  // subtítulo del hero, sin cifras nuevas.
   description:
-    "Invierte en simulación, aprende, crea contenido y gestiona tu negocio con un solo inicio de sesión.",
-  alternates: { canonical: "https://crypto-investor-web.onrender.com/" },
+    "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual. 14 días gratis, sin tarjeta y sin cobro automático.",
+  alternates: {
+    canonical: "https://crypto-investor-web.onrender.com/",
+    // El idioma cambia en el cliente sobre la misma URL: hreflang
+    // apunta es/en/x-default a la misma página (honesto, sin URLs
+    // inventadas por idioma).
+    languages: {
+      es: "https://crypto-investor-web.onrender.com/",
+      en: "https://crypto-investor-web.onrender.com/",
+      "x-default": "https://crypto-investor-web.onrender.com/",
+    },
+  },
   openGraph: {
-    title: "Grow Business Platform — Invierte, estudia y crea",
+    title: "Grow Business Platform — Ordena tu negocio y aprende a invertir sin arriesgar un peso",
     description:
-      "Invierte en simulación, aprende, crea contenido y gestiona tu negocio con un solo inicio de sesión.",
+      "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual. 14 días gratis, sin tarjeta y sin cobro automático.",
     url: "https://crypto-investor-web.onrender.com",
     siteName: "Grow Business Platform",
     locale: "es_MX",
@@ -50,13 +60,107 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Grow Business Platform — Invierte, estudia y crea",
+    title: "Grow Business Platform — Ordena tu negocio y aprende a invertir sin arriesgar un peso",
     description:
-      "Invierte en simulación, aprende, crea contenido y gestiona tu negocio con un solo inicio de sesión.",
+      "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual. 14 días gratis, sin tarjeta y sin cobro automático.",
     images: ["/og.png"],
   },
 };
 
+/** JSON-LD (2026-12-16): solo datos reales — organización, ofertas
+ * con los precios vigentes y las preguntas frecuentes reales de la
+ * home. Sin ratings, reseñas ni cifras inventadas. */
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      name: "Grow Business Platform",
+      url: "https://crypto-investor-web.onrender.com",
+      slogan: "Learn. Create. Invest. Grow.",
+      founder: { "@type": "Person", name: "Rubén Navarrete" },
+      description:
+        "Plataforma educativa para emprendedores: academia, simulación de inversión con dinero virtual y gestión de negocio en un solo lugar.",
+    },
+    {
+      "@type": "WebSite",
+      name: "Grow Business Platform",
+      url: "https://crypto-investor-web.onrender.com",
+      inLanguage: ["es", "en"],
+    },
+    {
+      "@type": "Offer",
+      name: "Plan Esencial",
+      price: "19",
+      priceCurrency: "USD",
+      url: "https://crypto-investor-web.onrender.com/planes",
+      description: "Suscripción mensual con 14 días de prueba gratis, sin cobro automático.",
+    },
+    {
+      "@type": "Offer",
+      name: "Plan Crecimiento",
+      price: "49",
+      priceCurrency: "USD",
+      url: "https://crypto-investor-web.onrender.com/planes",
+      description: "Suscripción mensual con 14 días de prueba gratis, sin cobro automático.",
+    },
+    {
+      "@type": "Offer",
+      name: "Plan Negocio Total",
+      price: "99",
+      priceCurrency: "USD",
+      url: "https://crypto-investor-web.onrender.com/planes",
+      description: "Suscripción mensual con 14 días de prueba gratis, sin cobro automático.",
+    },
+    {
+      "@type": "Offer",
+      name: "Diplomado de Inteligencia Artificial",
+      price: "49.99",
+      priceCurrency: "USD",
+      url: "https://crypto-investor-web.onrender.com/tienda/diplomado-inteligencia-artificial",
+      description:
+        "Pago único. Incluye certificado de finalización (no es un título acreditado).",
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "¿Se usa dinero real?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "No. Invertir es simulación con saldos virtuales y el trading real está apagado.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "¿Quién está detrás de la plataforma?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Rubén Navarrete, emprendedor y estratega de marketing, fundador de Grow Business Platform en Ontario, California.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "¿Pago único o mensual?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Tú eliges: el Diplomado y los manuales son de pago único y quedan tuyos; el sistema es un plan mensual con 14 días gratis y sin cobro automático.",
+          },
+        },
+      ],
+    },
+  ],
+};
+
 export default function HomePage() {
-  return <RootGate landing={<Landing />} />;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+      />
+      <RootGate landing={<Landing />} />
+    </>
+  );
 }

@@ -46,7 +46,10 @@ test("la home breve: saludo, registro, 4 áreas, herramientas y planes resumidos
   const landing = readSrc("components/Landing.tsx");
   // Registro protagonista (también lo cubre rootWelcome.test.ts).
   assert.ok(landing.includes('primaryHref="/login?mode=register"'), "CTA principal a registro");
-  assert.ok(landing.includes("secondaryButton={<GuestTrialButton />}"), "CTA Probar sin registro");
+  // Narrativa 2026-12-16: CTA secundario «Explorar la plataforma»
+  // y prueba sin registro conservada como acción menor.
+  assert.ok(landing.includes('secondaryHref="#pilares"'), "CTA secundario Explorar la plataforma");
+  assert.ok(landing.includes('<GuestTrialButton variant="link" />'), "Probar sin registro sigue en la home como enlace de texto (hero 2026-12-16)");
   // 4 áreas con enlace a cada una (patrón /login?next=<ruta>).
   for (const href of ["/login?next=/", "/login?next=/estudiar", "/login?next=/crear", "/login?next=/crm"]) {
     assert.ok(landing.includes(`href: "${href}"`), `falta el enlace de área ${href}`);
@@ -69,10 +72,11 @@ test("la home breve: saludo, registro, 4 áreas, herramientas y planes resumidos
   // FAQ breve (3) + enlace al completo en Tools.
   assert.ok(landing.includes('href="/herramientas#preguntas-frecuentes"'), "la home enlaza al FAQ completo");
   assert.ok(!landing.includes("faqQ3"), "la 4ª pregunta vive solo en el FAQ completo de Tools");
-  // La nota de simulación se mantiene visible UNA vez (lote C,
-  // 2026-12-16: antes se repetía en el héroe y en Planes; la
-  // repetición se quitó sin perder el aviso).
-  assert.ok(landing.includes("simNote={l.simNote}"), "el héroe conserva la nota de simulación");
+  // La simulación queda visible sin repetirse: línea de confianza
+  // del héroe («Simulación, sin dinero real») + sección transparente
+  // + pie legal (hero de negocio pequeño, 2026-12-16).
+  assert.ok(landing.includes("tagline={l.heroTagline}"), "el héroe conserva la línea de confianza con la simulación");
+  assert.ok(landing.includes("l.simSectionBody"), "la sección transparente de simulación se mantiene");
   assert.ok(!landing.includes("{l.simNote}</p>"), "la nota de simulación ya no se duplica en Planes");
 });
 

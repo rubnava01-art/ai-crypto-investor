@@ -23,7 +23,14 @@ from app.core.rate_limit import (
 
 
 @pytest.fixture(autouse=True)
-def _reset_fase1_state():
+def _reset_fase1_state(monkeypatch):
+    # Activación inmediata (2026-12-16): la verificación de correo
+    # solo bloquea el login cuando hay proveedor SMTP configurado.
+    # Esta suite prueba el comportamiento CON proveedor (el de
+    # producción cuando Rubén lo configure).
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "alert_smtp_host", "smtp.test")
     login_limiter.clear()
     login_lockout.clear()
     register_limiter.clear()
@@ -97,10 +104,13 @@ def test_registro_con_correo_encola_verificacion(client):
     r = _register(client, "f1mail1", email="f1mail1@example.com")
     assert r.status_code == 201, r.text
     mails = list_outbox()
-    assert len(mails) == 1
-    assert mails[0].to == "f1mail1@example.com"
-    assert "verific" in mails[0].subject.lower()
-    assert "token=" in mails[0].body
+    # Verificación + bienvenida (la bienvenida se encola al
+    # registrarse desde la activación inmediata, 2026-12-16).
+    assert len(mails) == 2
+    verif = [m for m in mails if "token=" in m.body]
+    assert len(verif) == 1
+    assert verif[0].to == "f1mail1@example.com"
+    assert "verific" in verif[0].subject.lower()
 
 
 def test_registro_sin_correo_no_encola_nada(client):
@@ -152,11 +162,11 @@ def test_reenvio_no_filtra_existencia_y_reemplaza_token(client, admin_headers):
     # Usuario inexistente: mismo 200 genérico, sin correo nuevo.
     r = client.post("/api/auth/resend-verification", json={"username": "nadie-existe"})
     assert r.status_code == 200, r.text
-    assert len(list_outbox()) == 1
+    assert len(list_outbox()) == 2  # verificación + bienvenida del registro
     # Reenvío real: encola un token nuevo e invalida el anterior.
     r = client.post("/api/auth/resend-verification", json={"username": "f1mail6"})
     assert r.status_code == 200, r.text
-    assert len(list_outbox()) == 2
+    assert len(list_outbox()) == 3
     nuevo = _token_from_outbox("f1mail6@example.com")
     assert nuevo != viejo
     assert client.post("/api/auth/verify-email", json={"token": viejo}).status_code == 400
@@ -278,7 +288,7 @@ def test_registro_duplicado_no_filtra_existencia(client, admin_headers):
     assert r.status_code == 201, r.text
     assert r.json()["id"] is None
     assert r.json()["created_at"] is None
-    assert r.json()["status"] == "pending"
+    assert r.json()["status"] == "active"  # genérico idéntico al registro nuevo (activación inmediata)
     # Y solo existe una fila con ese nombre.
     users = client.get("/api/users", headers=admin_headers).json()
     assert len([u for u in users if u["username"] == "f2dup"]) == 1

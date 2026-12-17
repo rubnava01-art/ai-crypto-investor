@@ -84,9 +84,10 @@ def test_token_with_wrong_user_id_is_401(client):
     assert r.status_code == 401
 
 
-def test_pending_user_token_is_403(client, admin_headers):
-    # Registrar (pendiente) + token forjado por nombre: get_current_user
-    # debe bloquear aunque el token sea válido (M1).
+def test_pending_user_token_is_403(client, app, admin_headers):
+    # Cuenta pendiente heredada (fila PendingActivation, como las de
+    # antes de la activación inmediata) + token forjado por nombre:
+    # get_current_user debe bloquear aunque el token sea válido (M1).
     import re
 
     from app.core.rate_limit import login_limiter
@@ -102,6 +103,16 @@ def test_pending_user_token_is_403(client, admin_headers):
               "challenge_id": cid, "answer": int(m.group(1)) + int(m.group(2)), "terms_accepted": True},
     )
     assert r.status_code == 201, r.text
+    # Se recrea el estado pendiente heredado insertando la fila.
+    from app.models.tables import PendingActivation, User
+
+    db, gen = _db(app)
+    try:
+        uid = db.query(User).filter(User.username == username).first().id
+        db.add(PendingActivation(user_id=uid))
+        db.commit()
+    finally:
+        _close(gen)
     token = create_access_token(username)
     r = client.get("/api/system/status", headers={"Authorization": f"Bearer {token}"})
     assert r.status_code == 403
@@ -156,7 +167,8 @@ def test_register_terms_accepted_omitido_o_falso_es_422(client, app):
     assert r.status_code == 422, r.text
     assert _user_row(u2) is None
 
-    # 3) true -> 201, cuenta pendiente con la aceptación estampada.
+    # 3) true -> 201, cuenta activa de inmediato con la aceptación
+    # estampada y su prueba de 14 días (sin fila pendiente).
     u3 = _uid("yesterms")
     cid, answer = _challenge()
     r = client.post(
@@ -171,7 +183,12 @@ def test_register_terms_accepted_omitido_o_falso_es_422(client, app):
     db, gen = _db(app)
     try:
         assert db.query(PendingActivation).filter(
-            PendingActivation.user_id == row.id).first() is not None
+            PendingActivation.user_id == row.id).first() is None
+        from app.models.tables import Suscripcion
+
+        sub = db.query(Suscripcion).filter(
+            Suscripcion.user_id == row.id).first()
+        assert sub is not None and sub.estado == "prueba_activa"
     finally:
         _close(gen)
 

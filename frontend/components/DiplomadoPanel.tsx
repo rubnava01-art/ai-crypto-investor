@@ -26,6 +26,7 @@ import {
   type DiplomadoModulo,
 } from "../lib/diplomado";
 import { useLanguage } from "../lib/i18n";
+import { buildCertificateHtml, certificateDateLine } from "../lib/certificado";
 import { Panel } from "./Panel";
 
 const STORAGE_KEY = "gbp-diplomado-ia-progress-v1";
@@ -39,14 +40,6 @@ function leerProgreso(): Set<string> {
   } catch {
     return new Set();
   }
-}
-
-function escaparHtml(s: string): string {
-  return s
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 }
 
 function BarraProgreso({ porcentaje, aria }: { porcentaje: number; aria: string }) {
@@ -232,23 +225,21 @@ export function DiplomadoPanel() {
   const generarCertificado = () => {
     const nombreLimpio = nombre.trim();
     if (!nombreLimpio || !progreso.completo) return;
-    const fecha = new Date().toLocaleDateString(lang === "en" ? "en-US" : "es-MX", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
+    const html = buildCertificateHtml({
+      lang,
+      name: nombreLimpio,
+      courseTitle: d.panelTitle,
+      detailLine: d.certCompleto.replace("{horas}", String(horas)),
+      items: DIPLOMADO_MODULOS.map((m) => (lang === "en" ? m.en.titulo : m.es.titulo)),
+      dateLine: certificateDateLine(lang, d.certFecha),
+      texts: {
+        title: d.certTitulo,
+        grants: d.certOtorga,
+        completed: t.academy.certCompleted,
+        includesLabel: d.modulosLista,
+        legend: d.certLeyenda,
+      },
     });
-    const modulos = DIPLOMADO_MODULOS.map(
-      (m) => `<li>${escaparHtml(lang === "en" ? m.en.titulo : m.es.titulo)}</li>`,
-    ).join("");
-    const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${escaparHtml(d.certTitulo)}</title>
-<style>body{font-family:Georgia,serif;margin:0;padding:48px;color:#18181b} .cert{border:3px solid #a21caf;border-radius:16px;padding:48px;max-width:760px;margin:0 auto;text-align:center} h1{font-size:32px;margin:0 0 8px} .marca{letter-spacing:2px;text-transform:uppercase;color:#a21caf;font-size:13px} .nombre{font-size:30px;font-weight:bold;margin:20px 0 6px} ul{text-align:left;display:inline-block} .leyenda{margin-top:28px;font-size:12px;color:#52525b;border-top:1px solid #e4e4e7;padding-top:12px} @media print{body{padding:0}}</style></head>
-<body><div class="cert"><p class="marca">Grow Business Platform</p><h1>${escaparHtml(d.certTitulo)}</h1>
-<p>${escaparHtml(d.certOtorga)}</p><p class="nombre">${escaparHtml(nombreLimpio)}</p>
-<p>${escaparHtml(d.certCompleto.replace("{horas}", String(horas)))}</p>
-<p><strong>${escaparHtml(d.modulosLista)}:</strong></p><ul>${modulos}</ul>
-<p>${escaparHtml(d.certFecha.replace("{fecha}", fecha))}</p>
-<p class="leyenda">${escaparHtml(d.certLeyenda)}</p></div>
-<script>window.addEventListener("load",()=>setTimeout(()=>window.print(),300));</script></body></html>`;
     const w = window.open("", "_blank");
     if (!w) return;
     w.document.write(html);

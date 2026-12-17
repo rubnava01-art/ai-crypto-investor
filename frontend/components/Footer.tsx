@@ -23,6 +23,9 @@ export function Footer() {
         <Link href="/contacto" className="font-semibold text-slate-300 underline-offset-2 hover:text-white hover:underline">
           {t.publicNav.contact}
         </Link>
+        <Link href="/sobre-el-fundador" className="font-semibold text-slate-300 underline-offset-2 hover:text-white hover:underline">
+          {t.footer.founder}
+        </Link>
       </nav>
       {/* Fase 2 mejoras-v1, tareas 1 y 3: textos legales públicos
           (borradores): términos, privacidad, cookies y reembolsos. */}

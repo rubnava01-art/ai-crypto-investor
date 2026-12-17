@@ -47,6 +47,9 @@ from app.models.tables import (
     TrendSearch,
     User,
     WebAudit,
+    Suscripcion,
+    EmailEnvio,
+    EmailVerification,
 )
 
 router = APIRouter(prefix="/api/users", tags=["users"])
@@ -196,6 +199,24 @@ def _detach_user_references(db: Session, user: User) -> None:
     # Conexiones de exchange: metadatos propios del usuario, se borran.
     db.query(ExchangeConnection).filter(
         ExchangeConnection.user_id == user.id
+    ).delete(synchronize_session=False)
+    # Suscripción y tokens de verificación: filas propias del usuario.
+    # Sin borrarlas, una fila huérfana de suscripción (UNIQUE user_id)
+    # rompe el registro de una cuenta nueva que reutilice el id, y un
+    # token huérfano podría verificar a la cuenta equivocada
+    # (activación inmediata 2026-12-16: toda cuenta nace con fila de
+    # suscripción de prueba).
+    db.query(Suscripcion).filter(
+        Suscripcion.user_id == user.id
+    ).delete(synchronize_session=False)
+    db.query(EmailVerification).filter(
+        EmailVerification.user_id == user.id
+    ).delete(synchronize_session=False)
+    # Registro de envíos (dedupe diario por usuario): también propio;
+    # huérfano bloquearía la bienvenida de una cuenta que reutilice
+    # el id.
+    db.query(EmailEnvio).filter(
+        EmailEnvio.user_id == user.id
     ).delete(synchronize_session=False)
 
 

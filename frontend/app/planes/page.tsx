@@ -15,7 +15,14 @@ export const metadata: Metadata = {
   title: "Planes — Grow Business Platform",
   description:
     "Esencial $19, Crecimiento $49 y Negocio Total $99 al mes, todos con 14 días de prueba gratis.",
-  alternates: { canonical: "https://crypto-investor-web.onrender.com/planes" },
+  alternates: {
+    canonical: "https://crypto-investor-web.onrender.com/planes",
+    languages: {
+      es: "https://crypto-investor-web.onrender.com/planes",
+      en: "https://crypto-investor-web.onrender.com/planes",
+      "x-default": "https://crypto-investor-web.onrender.com/planes",
+    },
+  },
   openGraph: {
     title: "Planes — Grow Business Platform",
     description:

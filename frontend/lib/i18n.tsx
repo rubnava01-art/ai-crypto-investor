@@ -104,7 +104,7 @@ export function LanguageToggle() {
             key={o.code}
             type="button"
             aria-pressed={active}
-            aria-label={o.code === "es" ? "Español" : "English"}
+            aria-label={o.code === "es" ? "ES — Español" : "EN — English"}
             onClick={() => setLang(o.code)}
             className={`min-h-[44px] px-3 py-2.5 text-xs font-bold ${
               active ? "bg-emerald-700 text-white" : "text-zinc-300 hover:bg-zinc-800"

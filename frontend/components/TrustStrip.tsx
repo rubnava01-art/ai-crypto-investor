@@ -23,7 +23,7 @@ export function TrustStrip({
   if (!items || items.length === 0) return null;
   return (
     <section aria-label={ariaLabel}>
-      <dl className="fintech-card grid grid-cols-2 gap-6 px-6 py-6 sm:grid-cols-3 lg:grid-cols-5">
+      <dl className="fintech-card mx-auto grid max-w-md grid-cols-2 gap-6 px-6 py-6">
         {items.map((item) => (
           <div key={item.label} className="flex min-w-0 flex-col text-center">
             <dt className="order-2 mt-2 block break-words text-xs font-medium leading-relaxed text-slate-400 sm:text-sm">

@@ -35,16 +35,22 @@ test("A: menú de 5 ítems + Entrar único + CTA Crear cuenta gratis", () => {
   assert.ok(footer.includes('href="/recursos"'), "Recursos vive en el pie");
 });
 
-test("B: fondo cálido, Quién está detrás, Método Grow y para quién es/no", () => {
+test("B: fondo cálido, Detrás de GROW, metodología y dos caminos (narrativa 2026-12-16)", () => {
   const hero = readSrc("components/Hero.tsx");
   assert.ok(hero.includes("rgb(245_158_11/0.16)"), "luz cálida ámbar en el héroe");
+  assert.ok(hero.includes("bgImage"), "arte de héroe de Canva integrado");
   const landing = readSrc("components/Landing.tsx");
-  assert.ok(landing.includes("l.securityWhoTitle"), "sección Quién está detrás");
+  // Narrativa de ecosistema: Detrás de GROW con bio corta y enlace a
+  // /fundador; la sección «para quién es/no es» salió de la home
+  // (propuesta aceptada) y la metodología pasó a 4 pasos.
+  assert.ok(landing.includes("l.founderTitle"), "sección Detrás de GROW");
   assert.ok(landing.includes("l.whoStory"), "historia real de Rubén");
-  assert.ok(landing.includes("l.whoMethodTitle"), "Método Grow con nombre propio");
-  assert.ok(landing.includes("forWhoYes") && landing.includes("forWhoNo"), "para quién es / no es");
+  assert.ok(landing.includes('href="/sobre-el-fundador"'), "la home enlaza Sobre el fundador");
+  assert.ok(landing.includes("l.whoMethodTitle"), "metodología Del conocimiento a la acción");
+  assert.ok(!landing.includes("forWhoYes") && !landing.includes("forWhoNo"), "para quién es/no ya no vive en la home");
   assert.ok(landing.includes('href="/aprende"'), "la home enlaza Aprende gratis");
   assert.ok(landing.includes("l.oneTimeTitle") && landing.includes("l.monthlyTitle"), "dos caminos de precio");
+  assert.ok(landing.includes("l.academiaPathTitle") && landing.includes("l.platformPathTitle"), "Academia vs GROW Platform");
 });
 
 test("C: límites en acordeón, guía en acordeones, Recursos sin duplicar herramientas", () => {

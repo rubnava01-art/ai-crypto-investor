@@ -169,17 +169,17 @@ def test_register_with_plan_card_id_stores_canonical_and_admin_sees_it(
         r = _register(client, username, plan="plan-crecimiento")
         assert r.status_code == 201, r.text
         body = r.json()
-        assert body["status"] == "pending"
+        assert body["status"] == "active"  # activación inmediata (2026-12-16)
         assert body["requested_plan"] == "crecimiento"
         listed = _find_user(client, admin_headers, username)
         assert listed is not None
-        assert listed["status"] == "pending"
+        assert listed["status"] == "active"
         assert listed["requested_plan"] == "crecimiento"
     finally:
         listed = _find_user(client, admin_headers, username)
         if listed is not None:
-            rr = client.post(
-                f"/api/users/{listed['id']}/reject", headers=admin_headers
+            rr = client.delete(
+                f"/api/users/{listed['id']}", headers=admin_headers
             )
             assert rr.status_code == 204, rr.text
 
@@ -200,8 +200,8 @@ def test_register_with_short_plan_key_and_none_for_existing(
     finally:
         listed = _find_user(client, admin_headers, username)
         if listed is not None:
-            rr = client.post(
-                f"/api/users/{listed['id']}/reject", headers=admin_headers
+            rr = client.delete(
+                f"/api/users/{listed['id']}", headers=admin_headers
             )
             assert rr.status_code == 204, rr.text
     admin = _find_user(client, admin_headers, "admin")

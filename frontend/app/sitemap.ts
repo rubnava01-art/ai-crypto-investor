@@ -55,6 +55,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    // Sobre el fundador (narrativa 2026-12-16): bio, formación y
+    // publicaciones reales de Rubén Navarrete, página pública.
+    {
+      url: `${base}/sobre-el-fundador`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
     {
       url: `${base}/herramientas/envios`,
       lastModified: new Date(),

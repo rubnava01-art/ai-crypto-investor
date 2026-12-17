@@ -105,27 +105,22 @@ def _mk_user(client, app, admin_headers, email=None):
     return row
 
 
-def test_f8_bienvenida_se_encola_al_aprobar_y_no_antes(client, admin_headers):
+def test_f8_bienvenida_se_encola_al_registrarse(client, admin_headers):
+    # Activación inmediata (2026-12-16): la bienvenida se encola al
+    # registrarse, sin esperar aprobación. Sin proveedor SMTP la
+    # verificación no bloquea el login, así que la bienvenida sí
+    # promete la entrada inmediata.
     clear_outbox()
     username = _uid("f8bienv")
     email = f"{username}@example.com"
     _register(client, username, email=email, plan="esencial")
-    # Antes de aprobar: solo el correo de verificación, nada de bienvenida.
-    assert not [m for m in list_outbox() if "bienvenid" in m.subject.lower()]
-    _approve(client, admin_headers, username)
     mails = [m for m in list_outbox() if "bienvenid" in m.subject.lower()]
     assert len(mails) == 1
     assert mails[0].to == email
-    assert "aprobada" in mails[0].body
+    assert "ya está activa" in mails[0].body
     assert "Esencial" in mails[0].body
     assert "14 días de prueba gratis" in mails[0].body
-    # Sin verificar aún: la bienvenida no promete la entrada, avisa
-    # que falta verificar el correo (H2-1: el login bloquea con 403
-    # a no verificados, así que «Ya puedes iniciar sesión» sería
-    # engañoso aquí).
-    assert "Ya puedes iniciar sesión" not in mails[0].body
-    assert "Cuando verifiques tu correo podrás iniciar sesión" in mails[0].body
-    assert "verifica tu correo" in mails[0].body
+    assert "Ya puedes iniciar sesión" in mails[0].body
     clear_outbox()
 
 
@@ -145,7 +140,6 @@ def test_f8_bienvenida_sin_correo_no_encola_nada(client, admin_headers):
     clear_outbox()
     username = _uid("f8bienv2")
     _register(client, username)
-    _approve(client, admin_headers, username)
     assert list_outbox() == []
     clear_outbox()
 

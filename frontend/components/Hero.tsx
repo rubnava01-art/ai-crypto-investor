@@ -28,6 +28,13 @@ export type HeroProps = {
    * probar el sistema registrándose, con la prueba de 14 días y la
    * opción sin registro. Texto honesto, sin promesas. */
   tryLine?: string;
+  /** Tagline de marca bajo el subtítulo (narrativa 2026-12-16):
+   * «Menos herramientas. Más conocimiento. Mejores decisiones.» */
+  tagline?: string;
+  /** Arte de fondo del héroe (Canva, narrativa 2026-12-16): imagen
+   * decorativa WebP ligera sobre los degradados CSS existentes, con
+   * variante móvil. Sin personas ni texto: el mensaje va en el texto. */
+  bgImage?: { src: string; srcSm: string; alt: string };
   children?: ReactNode;
 };
 
@@ -43,6 +50,8 @@ export function Hero({
   secondaryHref,
   secondaryButton,
   tryLine,
+  tagline,
+  bgImage,
   children,
 }: HeroProps) {
   return (
@@ -60,6 +69,26 @@ export function Hero({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.35] bg-[radial-gradient(rgb(255_255_255/0.05)_1px,transparent_1px)] [background-size:22px_22px]"
       />
+      {bgImage ? (
+        <>
+          {/* Arte de Canva (escalones cálidos ascendentes): decorativo,
+              con velo azul a la izquierda para que el titular conserve
+              contraste AA sobre la zona oscura de la imagen. */}
+          <img
+            src={bgImage.src}
+            srcSet={`${bgImage.srcSm} 800w, ${bgImage.src} 1600w`}
+            sizes="(max-width: 640px) 800px, 1600px"
+            alt={bgImage.alt}
+            aria-hidden="true"
+            fetchPriority="high"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-70"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(7_11_20/0.88)_0%,rgb(7_11_20/0.55)_55%,rgb(7_11_20/0.15)_100%)]"
+          />
+        </>
+      ) : null}
 
       <div
         className={
@@ -87,6 +116,11 @@ export function Hero({
           {subtitle ? (
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
               {subtitle}
+            </p>
+          ) : null}
+          {tagline ? (
+            <p className="mt-3 max-w-2xl text-base font-bold tracking-tight text-amber-300 sm:text-lg">
+              {tagline}
             </p>
           ) : null}
           {/* Doble CTA con el sistema de botones: primario sólido de

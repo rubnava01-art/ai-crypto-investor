@@ -30,7 +30,7 @@ import { useDialogFocus } from "./ui";
  * un dedo torpe pueda borrar y corregir antes del envío. */
 const AUTO_SUBMIT_DELAY_MS = 600;
 
-export function GuestTrialButton() {
+export function GuestTrialButton({ variant = "button" }: { variant?: "button" | "link" } = {}) {
   const { t } = useLanguage();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -167,7 +167,11 @@ export function GuestTrialButton() {
         onClick={openTrial}
         onMouseEnter={prefetchIntent}
         onFocus={prefetchIntent}
-        className="fintech-btn fintech-btn-secondary w-full justify-center sm:w-auto"
+        className={
+          variant === "link"
+            ? "inline-flex min-h-[44px] items-center rounded-lg px-2 py-2 text-sm font-semibold text-slate-300 underline-offset-2 transition-colors hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+            : "fintech-btn fintech-btn-secondary w-full justify-center sm:w-auto"
+        }
       >
         {t.landing.guestCta}
       </button>

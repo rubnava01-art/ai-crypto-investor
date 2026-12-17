@@ -53,9 +53,11 @@ test("la raíz de servidor sirve la bienvenida sin leer cookies", () => {
   assert.ok(!src.includes("cookies()"), "la raíz ya no lee la cookie marcadora");
   assert.ok(!src.includes("serverHasSession"), "la raíz ya no pasa la decisión por cookie");
   assert.ok(
-    src.includes("return <RootGate landing={<Landing />} />;"),
+    src.includes("<RootGate landing={<Landing />} />"),
     "la raíz sirve la Landing dentro de la puerta",
   );
+  assert.ok(src.includes("application/ld+json"), "la raíz trae JSON-LD (SEO 2026-12-16)");
+  assert.ok(!/aggregateRating|reviewCount/.test(src), "JSON-LD sin ratings ni reseñas inventadas");
 });
 
 test("la bienvenida trae marca, titular y ambos CTA en el héroe", () => {
@@ -67,9 +69,16 @@ test("la bienvenida trae marca, titular y ambos CTA en el héroe", () => {
     landing.includes('primaryHref="/login?mode=register"'),
     "el CTA principal lleva a registro",
   );
+  // Narrativa 2026-12-16: un CTA principal y uno secundario
+  // («Explorar la plataforma» → pilares); la prueba sin registro de
+  // 15 min se conserva en la home como acción menor bajo el héroe.
   assert.ok(
-    landing.includes("secondaryButton={<GuestTrialButton />}"),
-    "el CTA secundario es Probar sin registro",
+    landing.includes('secondaryHref="#pilares"'),
+    "el CTA secundario explora la plataforma (pilares)",
+  );
+  assert.ok(
+    landing.includes('<GuestTrialButton variant="link" />'),
+    "la prueba sin registro sigue en la home como enlace de texto",
   );
   assert.ok(landing.includes("tryLine={l.tryLine}"), "la línea de prueba honesta se mantiene");
 });
@@ -106,8 +115,10 @@ test("el copy de bienvenida y prueba es honesto en es/en", () => {
   const en = readSrc("lib/i18n/en.ts");
   assert.ok(es.includes('eyebrow: "Bienvenido a Grow Business Platform"'));
   assert.ok(en.includes('eyebrow: "Welcome to Grow Business Platform"'));
-  assert.ok(es.includes('ctaStartFree: "Regístrate gratis"'));
-  assert.ok(en.includes('ctaStartFree: "Sign up free"'));
-  assert.ok(es.includes("14 días de prueba en cualquier plan, sin cobro automático"));
-  assert.ok(en.includes("a 14-day trial on any plan, with no automatic charge"));
+  assert.ok(es.includes('ctaStartFree: "Empieza 14 días gratis"'));
+  assert.ok(en.includes('ctaStartFree: "Start 14 days free"'));
+  assert.ok(es.includes("Activación inmediata: tu prueba de 14 días empieza al registrarte"));
+  assert.ok(en.includes("Immediate activation: your 14-day trial starts when you sign up"));
+  assert.ok(es.includes("Sin tarjeta · Sin cobro automático · Simulación, sin dinero real"));
+  assert.ok(en.includes("No card · No automatic charge · Simulation, no real money"));
 });

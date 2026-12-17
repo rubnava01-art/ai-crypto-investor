@@ -35,7 +35,16 @@ def is_valid_email(value: str) -> bool:
 def requires_email_verification(user: User) -> bool:
     """True si la cuenta debe verificar el correo antes de entrar:
     tiene correo, aún no lo verificó y no es admin (los admin son
-    operadores de confianza y están exentos)."""
+    operadores de confianza y están exentos).
+
+    Activación inmediata (2026-12-16): la exigencia solo aplica
+    cuando hay un proveedor SMTP real configurado
+    (settings.alert_smtp_host). Sin proveedor, el enlace de
+    verificación nunca llegaría y exigirlo dejaría fuera a toda
+    cuenta nueva con correo; el token se sigue emitiendo y la
+    verificación sigue disponible, pero no bloquea la entrada."""
+    if not settings.alert_smtp_host:
+        return False
     return bool(user.email) and not user.email_verified and not user.is_admin
 
 

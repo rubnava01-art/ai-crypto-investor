@@ -1,8 +1,10 @@
-"""Cuentas nuevas por aprobar (Acceso, 2026-10-30, decisión del dueño):
-el registro público crea la cuenta pendiente; sin aprobación de un
-administrador no puede iniciar sesión ni ver nada. Aprobar la activa,
-rechazar la borra. Las cuentas creadas por un admin nacen activas y las
-viejas no cambian (no tienen fila de pendiente).
+"""Activación de cuentas: inmediata desde 2026-12-16 (decisión del
+dueño, hero de negocio pequeño). El registro público activa la cuenta
+al instante con su prueba de 14 días; ya no nace pendiente. Las
+cuentas pendientes HEREDADAS (fila PendingActivation de antes del
+cambio) siguen bloqueadas hasta que un admin las apruebe o rechace:
+esos caminos se prueban recreando la fila directamente. Las cuentas
+creadas por un admin nacen activas.
 """
 
 import re
@@ -48,6 +50,25 @@ def _token(username):
     return {"Authorization": f"Bearer {create_access_token(username)}"}
 
 
+def _make_legacy_pending(app, username):
+    """Recrea el estado pendiente heredado: fila PendingActivation
+    directa y sin suscripción, como las cuentas de antes de la
+    activación inmediata."""
+    from app.database import get_db
+    from app.models.tables import PendingActivation, Suscripcion, User
+
+    gen = app.dependency_overrides[get_db]()
+    db = next(gen)
+    try:
+        uid = db.query(User).filter(User.username == username).first().id
+        db.query(Suscripcion).filter(Suscripcion.user_id == uid).delete()
+        db.add(PendingActivation(user_id=uid))
+        db.commit()
+        return uid
+    finally:
+        gen.close()
+
+
 def _list_users(client, headers):
     # Fase 8: la suite comparte una BD y ya supera los 100 usuarios
     # del límite por defecto — un usuario creado tarde quedaba fuera
@@ -65,22 +86,39 @@ def _list_users(client, headers):
     return users
 
 
-def test_register_creates_pending_and_login_blocked(client, admin_headers):
+def test_register_activates_immediately_and_login_works(client, admin_headers):
     body = _register(client, "pend1")
     assert body["role"] == "prueba"
-    assert body["status"] == "pending"
+    assert body["status"] == "active"
 
-    # Contraseña correcta pero pendiente: 403, sin token.
+    # Entra de inmediato con su prueba de 14 días, sin aprobación.
     r = client.post("/api/auth/login", json={"username": "pend1", "password": "pass1234abcd"})
+    assert r.status_code == 200, r.text
+    headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    sub = client.get("/api/suscripciones/mia", headers=headers).json()["suscripcion"]
+    assert sub["estado"] == "prueba_activa"
+    assert 13 <= sub["dias_restantes_prueba"] <= 14
+
+    users = _list_users(client, admin_headers)
+    assert users["pend1"]["status"] == "active"
+
+
+def test_legacy_pending_login_blocked(client, app, admin_headers):
+    _register(client, "pendlegacy")
+    _make_legacy_pending(app, "pendlegacy")
+
+    # Contraseña correcta pero pendiente heredada: 403, sin token.
+    r = client.post("/api/auth/login", json={"username": "pendlegacy", "password": "pass1234abcd"})
     assert r.status_code == 403, r.text
     assert "pendiente" in r.json()["detail"]
 
     users = _list_users(client, admin_headers)
-    assert users["pend1"]["status"] == "pending"
+    assert users["pendlegacy"]["status"] == "pending"
 
 
-def test_approve_enables_login(client, admin_headers):
+def test_approve_enables_login(client, app, admin_headers):
     _register(client, "pend2")
+    _make_legacy_pending(app, "pend2")
     # S-1 (corrida 2026-11-24): el registro ya no devuelve el id (null
     # en nuevo y duplicado); el admin lo resuelve por el listado, como
     # en el panel de Control de usuarios.
@@ -94,8 +132,9 @@ def test_approve_enables_login(client, admin_headers):
     assert len(r.json()["access_token"]) > 20
 
 
-def test_reject_deletes_account(client, admin_headers):
+def test_reject_deletes_account(client, app, admin_headers):
     _register(client, "pend3")
+    _make_legacy_pending(app, "pend3")
     # S-1: id por el listado (ver test_approve_enables_login).
     user_id = _list_users(client, admin_headers)["pend3"]["id"]
     r = client.post(f"/api/users/{user_id}/reject", headers=admin_headers)
@@ -107,8 +146,9 @@ def test_reject_deletes_account(client, admin_headers):
     assert r.status_code == 401
 
 
-def test_non_admin_cannot_approve_or_reject(client, admin_headers):
+def test_non_admin_cannot_approve_or_reject(client, app, admin_headers):
     _register(client, "pend4")
+    _make_legacy_pending(app, "pend4")
     # S-1: id por el listado (ver test_approve_enables_login).
     body = _list_users(client, admin_headers)["pend4"]
     # Prueba activa creada por el admin para intentar aprobar/rechazar.

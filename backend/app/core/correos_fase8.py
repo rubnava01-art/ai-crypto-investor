@@ -44,24 +44,26 @@ def plantilla_bienvenida(
 ) -> tuple[str, str]:
     """Asunto y cuerpo del correo de bienvenida (español).
 
-    No promete nada que no exista: habla del acceso aprobado y de los
-    planes reales ($19/$49/$99, 14 días gratis) solo si se pasa el
-    plan elegido al registrarse. Si el correo aún no está verificado,
-    lo dice en claro: la bienvenida llega tras la aprobación, pero
-    entrar exige verificar primero.
+    No promete nada que no exista: la cuenta se activa de inmediato
+    con 14 días de prueba gratis (activación inmediata 2026-12-16) y
+    los planes reales ($19/$49/$99) solo se nombran si se pasa el
+    plan elegido al registrarse. `verificado` indica si la persona ya
+    puede entrar: con proveedor SMTP configurado, un correo sin
+    verificar bloquea el login y la apertura lo dice en claro; sin
+    proveedor la verificación no bloquea y la entrada es inmediata.
     """
     asunto = "Bienvenido a Grow Business Platform"
     if verificado:
         apertura = (
-            "Tu cuenta en Grow Business Platform ha sido aprobada. Ya puedes "
+            "Tu cuenta en Grow Business Platform ya está activa. Ya puedes "
             "iniciar sesión y usar la plataforma."
         )
     else:
-        # Sin verificar no se puede entrar (el login bloquea con 403 a
-        # no verificados): la apertura no promete la entrada, dice que
-        # llegará al verificar el correo.
+        # Verificación exigida y correo sin verificar: el login
+        # bloquea con 403, así que la apertura no promete la entrada
+        # hasta verificar.
         apertura = (
-            "Tu cuenta en Grow Business Platform ha sido aprobada. Cuando "
+            "Tu cuenta en Grow Business Platform ya está activa. Cuando "
             "verifiques tu correo podrás iniciar sesión y usar la "
             "plataforma."
         )
@@ -147,7 +149,10 @@ def encolar_correo_unico(
 
 
 def encolar_bienvenida(db: Session, user: User) -> bool:
-    """Encola la bienvenida tras la aprobación (si tiene correo).
+    """Encola la bienvenida al activarse la cuenta (si tiene correo).
+    Desde la activación inmediata (2026-12-16) se encola al
+    registrarse; las cuentas pendientes heredadas la reciben al
+    aprobarlas.
 
     False si no hay correo o si ya se encoló hoy. El envío real queda
     PENDIENTE de proveedor (cola stub).
@@ -162,7 +167,12 @@ def encolar_bienvenida(db: Session, user: User) -> bool:
             "crecimiento": "Crecimiento",
             "total": "Negocio Total",
         }.get(user.requested_plan)
-    asunto, cuerpo = plantilla_bienvenida(nombre, plan_nombre, user.email_verified)
+    # Puede entrar ya si verificó o si la verificación no se exige
+    # (sin proveedor SMTP el enlace nunca llegaría y no bloquea).
+    from app.core.email_verification import requires_email_verification
+
+    puede_entrar = not requires_email_verification(user)
+    asunto, cuerpo = plantilla_bienvenida(nombre, plan_nombre, puede_entrar)
     return encolar_correo_unico(
         db, user, TIPO_BIENVENIDA, user.email, asunto, cuerpo
     )

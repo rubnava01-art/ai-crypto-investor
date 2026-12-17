@@ -11,6 +11,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const { dictEs } = await import("../../lib/i18n/es");
   const a = dictEs.aprende;
   return {
+    alternates: {
+      canonical: "https://crypto-investor-web.onrender.com/aprende",
+      languages: { es: "https://crypto-investor-web.onrender.com/aprende", en: "https://crypto-investor-web.onrender.com/aprende", "x-default": "https://crypto-investor-web.onrender.com/aprende" },
+    },
     title: a.pageMetaTitle,
     description: a.pageMetaDesc,
   };

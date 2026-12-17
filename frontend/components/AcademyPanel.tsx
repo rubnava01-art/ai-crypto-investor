@@ -14,6 +14,7 @@ import { useLanguage } from "../lib/i18n";
 import { isFreePrice } from "../lib/format";
 import { useCancelled } from "../lib/useLoad";
 import { safeHttpHref } from "../lib/urls";
+import { buildCertificateHtml, certificateDateLine } from "../lib/certificado";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-2 focus-visible:ring-emerald-500/40";
@@ -28,6 +29,132 @@ const kindBadge: Record<string, string> = {
 
 const fmtDate = (iso: string | null, locale: string) =>
   iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : null;
+
+
+/** Certificado de finalización por curso (narrativa 2026-12-16,
+ * orden de Rubén: «que al final sí entregamos certificados»). Cada
+ * curso de la Academia (ebook, guía, Academia, Pack) emite su
+ * certificado imprimible cuando la persona confirma que completó
+ * el contenido; la confirmación y el nombre viven en este
+ * navegador (localStorage), como el progreso del Diplomado. El
+ * Diplomado conserva su propio flujo al 100% de lecciones en
+ * DiplomadoPanel, con el mismo constructor compartido. */
+function CertificateSection({ course }: { course: AcademyCourse }) {
+  const { t, lang } = useLanguage();
+  const storageKey = `gbp-cert-${course.slug}-v1`;
+  const [confirmed, setConfirmed] = useState(false);
+  const [name, setName] = useState("");
+  const [done, setDone] = useState(false);
+  const [includes, setIncludes] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (raw) {
+        const saved = JSON.parse(raw) as { confirmed?: boolean; name?: string };
+        setConfirmed(saved.confirmed === true);
+        if (typeof saved.name === "string") setName(saved.name);
+      }
+    } catch {
+      // Sin almacenamiento (modo privado): el estado vive en sesión.
+    }
+  }, [storageKey]);
+
+  // El Pack lista en el certificado los títulos reales que incluye.
+  useEffect(() => {
+    if (course.kind !== "pack") return;
+    let cancelled = false;
+    api
+      .getCourseDetail(course.id)
+      .then((detail) => {
+        if (!cancelled) setIncludes(detail.includes.map((i) => i.title));
+      })
+      .catch(() => {
+        if (!cancelled) setIncludes([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [course.id, course.kind]);
+
+  const persist = (nextConfirmed: boolean, nextName: string) => {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify({ confirmed: nextConfirmed, name: nextName }));
+    } catch {
+      // Sin almacenamiento: nada que persistir.
+    }
+  };
+
+  const generate = () => {
+    const cleanName = name.trim();
+    if (!confirmed || !cleanName) return;
+    const html = buildCertificateHtml({
+      lang,
+      name: cleanName,
+      courseTitle: course.title,
+      items: includes,
+      dateLine: certificateDateLine(lang, t.academy.certDate),
+      texts: {
+        title: t.academy.certTitle,
+        grants: t.academy.certGrants,
+        completed: t.academy.certCompleted,
+        includesLabel: t.academy.certIncludes,
+        legend: t.academy.certLegend,
+      },
+    });
+    const w = window.open("", "_blank");
+    if (!w) return;
+    w.document.write(html);
+    w.document.close();
+    setDone(true);
+  };
+
+  return (
+    <div className="mt-3 border-t border-zinc-800 pt-3">
+      <p className="text-sm font-semibold text-zinc-100">{t.academy.certSectionTitle}</p>
+      <label className="mt-2 flex min-h-[44px] items-center gap-2.5 text-sm text-zinc-300">
+        <input
+          type="checkbox"
+          checked={confirmed}
+          onChange={(e) => {
+            setConfirmed(e.target.checked);
+            persist(e.target.checked, name);
+          }}
+          className="h-5 w-5 shrink-0 accent-amber-500"
+        />
+        {t.academy.certConfirmLabel}
+      </label>
+      {confirmed ? (
+        <div className="mt-2 flex flex-wrap items-end gap-2">
+          <label className="block min-w-56 flex-1 text-sm font-semibold text-zinc-100">
+            {t.academy.certNameLabel}
+            <input
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                persist(confirmed, e.target.value);
+              }}
+              maxLength={80}
+              className="mt-1 w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 focus:border-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={generate}
+            disabled={name.trim().length === 0}
+            className="min-h-[44px] rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50 motion-safe:active:scale-[0.98]"
+          >
+            {t.academy.certGenerate}
+          </button>
+        </div>
+      ) : (
+        <p className="mt-1 text-sm leading-relaxed text-zinc-400">{t.academy.certPending}</p>
+      )}
+      {done && <p className="mt-2 text-xs leading-relaxed text-emerald-300">{t.academy.certDoneNote}</p>}
+      <p className="mt-2 text-xs leading-relaxed text-zinc-500">{t.academy.certLegend}</p>
+    </div>
+  );
+}
 
 function StudentsSection({ course, isAdmin, contacts }: { course: AcademyCourse; isAdmin: boolean; contacts: CrmContact[] }) {
   const isCancelled = useCancelled();
@@ -361,6 +488,10 @@ export function AcademyPanel() {
           {t.academy.intro}
           {!isAdmin && t.academy.readonly}
         </p>
+        <div className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/[0.07] p-4">
+          <p className="text-sm font-semibold text-amber-200">{t.academy.certInfoTitle}</p>
+          <p className="mt-1 text-sm leading-relaxed text-zinc-300">{t.academy.certInfoBody}</p>
+        </div>
         <div className="mt-3">
           <Field label={t.academy.searchAria}>
             <input className={inputCls} placeholder={t.academy.searchPlaceholder} value={search} onChange={(e) => setSearch(e.target.value)} aria-label={t.academy.searchAria} autoComplete="off" />
@@ -513,6 +644,7 @@ export function AcademyPanel() {
             {detailId === c.id && (
               <DetailSection course={c} onJump={jumpToCourse} />
             )}
+            {c.kind !== "diplomado" && <CertificateSection course={c} />}
             {openId === c.id && (
               <StudentsSection course={c} isAdmin={isAdmin} contacts={contacts} />
             )}

@@ -381,7 +381,7 @@ def test_f7_asistente_vencida_no_sube_el_limite(client, app, admin_headers):
     assert r.json()["limite_diario"] == 10
 
 
-def test_f7_qa_h22_activar_a_pendiente_es_409(client, admin_headers):
+def test_f7_qa_h22_activar_a_pendiente_es_409(client, app, admin_headers):
     """H2-2 (QA Fase 7): el registro público crea un usuario
     pendiente que no puede iniciar sesión; activarle una suscripción
     pondría a correr los 14 días de prueba antes de que pueda entrar.
@@ -405,10 +405,22 @@ def test_f7_qa_h22_activar_a_pendiente_es_409(client, admin_headers):
         },
     )
     assert r.status_code == 201, r.text
-    assert r.json()["status"] == "pending"
+    assert r.json()["status"] == "active"
     r = client.get("/api/users", headers=admin_headers)
     assert r.status_code == 200, r.text
     user_id = next(u["id"] for u in r.json() if u["username"] == username)
+    # Estado pendiente heredado: fila PendingActivation directa (las
+    # cuentas nuevas ya no nacen pendientes desde 2026-12-16) y sin
+    # suscripción, como las de antes.
+    from app.models.tables import PendingActivation
+
+    db, gen = _db(app)
+    try:
+        db.query(Suscripcion).filter(Suscripcion.user_id == user_id).delete()
+        db.add(PendingActivation(user_id=user_id))
+        db.commit()
+    finally:
+        _close(gen)
     r = client.post(
         ADMIN,
         json={"user_id": user_id, "plan": "esencial", "estado": "prueba_activa"},
@@ -423,8 +435,9 @@ def test_f7_qa_h22_activar_a_pendiente_es_409(client, admin_headers):
 
 
 def test_f7_qa_h22_activar_a_aprobado_es_201(client, admin_headers):
-    """H2-2 (QA Fase 7): mismo usuario, una vez aprobado en Control
-    de usuarios, sí acepta la activación por el admin."""
+    """H2-2 (QA Fase 7): con la activación inmediata la cuenta nace
+    con su prueba; el admin puede reactivarla/ajustarla (200, ya
+    existe la fila) y aprobar de nuevo ya no aplica (409)."""
     import re
 
     r = client.get("/api/auth/register-challenge")
@@ -448,13 +461,14 @@ def test_f7_qa_h22_activar_a_aprobado_es_201(client, admin_headers):
     assert r.status_code == 200, r.text
     user_id = next(u["id"] for u in r.json() if u["username"] == username)
     r = client.post(f"/api/users/{user_id}/approve", headers=admin_headers)
-    assert r.status_code == 200, r.text
+    assert r.status_code == 409, r.text  # ya no está pendiente
     r = client.post(
         ADMIN,
         json={"user_id": user_id, "plan": "esencial", "estado": "prueba_activa"},
         headers=admin_headers,
     )
-    assert r.status_code == 201, r.text
+    assert r.status_code == 201, r.text  # actualiza la prueba existente (creada=false)
+    assert r.json()["creada"] is False
     assert r.json()["suscripcion"]["estado"] == "prueba_activa"
 
 

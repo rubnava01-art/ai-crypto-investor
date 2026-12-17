@@ -235,9 +235,14 @@ def test_academy_pdf_materializes_from_base64(client, admin_headers, tmp_path, m
     assert r.status_code == 200, r.text
     assert r.headers["content-type"].startswith("application/pdf")
     assert r.content[:4] == b"%PDF"
-    # The file was materialized on disk and the bytes match the real PDF.
+    # The file was materialized on disk and the bytes match the real
+    # PDF (the decoded .b64: in a fresh checkout the binary may not
+    # exist yet, which is exactly the production scenario).
     assert (tmp_path / "manual-claude.pdf").is_file()
-    assert r.content == (real_dir / "manual-claude.pdf").read_bytes()
+    import base64
+
+    expected = base64.b64decode((real_dir / "manual-claude.pdf.b64").read_bytes())
+    assert r.content == expected
     # Idempotent: a second download serves the now-existing file.
     r2 = client.get(f"/api/academy/courses/{ebook['id']}/download", headers=admin_headers)
     assert r2.status_code == 200 and r2.content == r.content

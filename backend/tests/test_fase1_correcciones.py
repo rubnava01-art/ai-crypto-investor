@@ -31,7 +31,13 @@ from app.models.tables import EmailVerification
 
 
 @pytest.fixture(autouse=True)
-def _reset_fase1_state(app):
+def _reset_fase1_state(app, monkeypatch):
+    # Activación inmediata (2026-12-16): la verificación de correo
+    # solo bloquea con proveedor SMTP configurado; esta suite prueba
+    # el comportamiento con proveedor.
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "alert_smtp_host", "smtp.test")
     login_limiter.clear()
     login_lockout.clear()
     register_limiter.clear()
@@ -54,7 +60,7 @@ def _delete_fx_users(app):
     única BD y GET /api/users pagina a 100: sin limpieza, los 10
     usuarios de este archivo empujaban el total por encima de 100 y
     test_admin_user_crud dejaba de ver al usuario recién creado."""
-    from app.models.tables import EmailVerification, PendingActivation, User
+    from app.models.tables import EmailEnvio, EmailVerification, PendingActivation, Suscripcion, User
 
     gen = app.dependency_overrides[get_db]()
     db = next(gen)
@@ -69,6 +75,15 @@ def _delete_fx_users(app):
             ).delete(synchronize_session=False)
             db.query(PendingActivation).filter(
                 PendingActivation.user_id.in_(ids)
+            ).delete(synchronize_session=False)
+            # Activación inmediata: cada cuenta nace con suscripción;
+            # sin borrarla, la fila huérfana (UNIQUE user_id) rompe
+            # el registro que reutilice el id.
+            db.query(Suscripcion).filter(
+                Suscripcion.user_id.in_(ids)
+            ).delete(synchronize_session=False)
+            db.query(EmailEnvio).filter(
+                EmailEnvio.user_id.in_(ids)
             ).delete(synchronize_session=False)
             db.query(User).filter(User.id.in_(ids)).delete(
                 synchronize_session=False

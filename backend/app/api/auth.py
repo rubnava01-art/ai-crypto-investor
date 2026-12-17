@@ -1,24 +1,27 @@
 """Authentication endpoints: login, public registration, access roles.
 
-Registration (Acceso, 2026-10-26; cuentas por aprobar, 2026-10-30): anyone
-can create an account from the login screen, but only after passing a
-one-time human check (a small math question issued by the server — the
-"no soy una máquina" check). New accounts are always role prueba AND
-stay pending: they cannot log in or see anything until an admin
-approves them from the users panel (approval removes the pending row;
-rejection deletes the account). Only an admin can promote an approved
-account, and only a super admin can grant the super admin tier.
-No third-party CAPTCHA keys are involved: the check stops casual bots,
-it is not a proof against a determined human solver.
+Registration (Acceso, 2026-10-26; activación inmediata
+2026-12-16): anyone can create an account from the login screen, but
+only after passing a one-time human check (a small math question
+issued by the server — the "no soy una máquina" check). New accounts
+activate IMMEDIATELY with a 14-day free trial subscription
+(prueba_activa, no card, no automatic charge) on the plan chosen at
+registration (Esencial by default) and can log in right away; the
+admin keeps full control afterwards (pause, expire, promote or
+delete from the users panel). Legacy PendingActivation rows from
+before this change still block login until an admin approves them.
+Only an admin can promote an account, and only a super admin can
+grant the super admin tier. No third-party CAPTCHA keys are
+involved: the check stops casual bots, it is not a proof against a
+determined human solver.
 
 Fase 2 (M1, M2, 3.6): login now checks the per-account lockout before
 verifying the password, audits failed AND successful logins, and issues
 tokens carrying user_id + credential version; registration creates the
-user and its pending row in ONE transaction (a crash between the two
-used to leave an active, unapproved account). Auth error messages are
-unified in Spanish in this module (login + register); the pending
-message is byte-identical to before.
+user and its trial subscription in ONE transaction. Auth error
+messages are unified in Spanish in this module (login + register).
 """
+import datetime as dt
 import secrets
 import threading
 import time
@@ -59,7 +62,7 @@ from app.core.security import (
     verify_password,
 )
 from app.database import get_db
-from app.models.tables import PendingActivation, User, utcnow
+from app.models.tables import PendingActivation, Suscripcion, User, utcnow
 from app.schemas.api import LoginRequest, TokenResponse
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -477,16 +480,19 @@ def _email_taken(db: Session, email: str) -> bool:
     )
 
 
-def _pending_registration_response(username: str, plan: str | None) -> dict:
-    """Cuerpo genérico del registro pendiente (S-1): idéntico para
-    registro nuevo y duplicado, para no delatar si el nombre existe."""
+def _registration_response(username: str, plan: str | None) -> dict:
+    """Cuerpo genérico del registro (S-1): idéntico para registro
+    nuevo y duplicado, para no delatar si el nombre existe. Con la
+    activación inmediata el estado genérico es "active" con la
+    prueba de 14 días ya corriendo en el registro nuevo; en el
+    duplicado no se crea nada y el cuerpo no lo revela."""
     return {
         "id": None,
         "username": username,
         "role": "prueba",
         "is_admin": False,
         "is_super_admin": False,
-        "status": "pending",
+        "status": "active",
         "requested_plan": plan,
         "created_at": None,
     }
@@ -494,10 +500,12 @@ def _pending_registration_response(username: str, plan: str | None) -> dict:
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 def register(payload: RegisterRequest, request: Request, db: Session = Depends(get_db)):
-    """Public registration. Always creates a prueba account in pending
-    state: it cannot log in until an admin approves it from the users
-    panel. Promotion to admin/super_admin happens only through user
-    management, after approval."""
+    """Public registration with immediate activation (2026-12-16):
+    creates the account AND its 14-day free-trial subscription
+    (prueba_activa, no card, no automatic charge) in one transaction,
+    so the person can log in right away. The trial runs on the plan
+    chosen at registration (Esencial by default). Promotion to
+    admin/super_admin happens only through user management."""
     client_ip = request.client.host if request.client else "unknown"
     if not register_limiter.allow(f"register:{client_ip}"):
         raise HTTPException(
@@ -523,7 +531,7 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
         # responde más rápido y delata que el nombre existe.
         hash_password(payload.password)
         # Sin id ni created_at: no hay fila creada que referenciar.
-        return _pending_registration_response(username, payload.plan)
+        return _registration_response(username, payload.plan)
     # F2 (corrección Fase 1 mejoras-v1): el correo es único entre
     # cuentas. A diferencia del nombre, aquí SÍ se responde 409: el
     # correo lo aporta quien se registra y el error claro evita que
@@ -551,10 +559,31 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
     )
     db.add(user)
     db.flush()  # populate user.id without committing yet
-    # Pendiente de activación, EN LA MISMA transacción (M1): antes eran
-    # dos commits y una caída entre ambos dejaba una cuenta activa sin
-    # fila pending — es decir, aprobada sin aprobación.
-    db.add(PendingActivation(user_id=user.id))
+    # Activación inmediata (2026-12-16), EN LA MISMA transacción: la
+    # suscripción de prueba de 14 días nace con la cuenta, sin
+    # tarjeta y sin cobro automático. Sin fila PendingActivation: la
+    # persona entra de inmediato. El plan es el elegido al
+    # registrarse (normalizado); sin elección, Esencial.
+    from app.api.suscripciones import DIAS_PRUEBA, normalizar_plan, plan_a_requested_plan
+
+    try:
+        plan_prueba = normalizar_plan(payload.plan)
+    except ValueError:
+        plan_prueba = "esencial"
+    user.requested_plan = plan_a_requested_plan(plan_prueba)
+    ahora = utcnow()
+    fin_prueba = ahora + dt.timedelta(days=DIAS_PRUEBA)
+    db.add(
+        Suscripcion(
+            user_id=user.id,
+            plan=plan_prueba,
+            estado="prueba_activa",
+            prueba_inicio=ahora,
+            prueba_fin=fin_prueba,
+            renovacion_en=fin_prueba,
+            acceso_hasta=fin_prueba,
+        )
+    )
     try:
         db.commit()
     except IntegrityError:
@@ -568,12 +597,18 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
                 detail="Ya existe una cuenta con ese correo electrónico.",
             ) from None
         hash_password(payload.password)
-        return _pending_registration_response(username, payload.plan)
+        return _registration_response(username, payload.plan)
     db.refresh(user)
     # Fase 8 mejoras-v1, tarea 3: evento "registro" (una vez por
     # usuario; el camino de nombre duplicado no llega aquí porque no
     # crea fila).
     analitica.registrar_evento(db, analitica.TIPO_REGISTRO, user.id)
+    # Activación inmediata: la bienvenida se encola al registrarse
+    # (antes esperaba a la aprobación del admin). Cola stub: sin
+    # proveedor ningún correo sale real.
+    from app.core import correos_fase8
+
+    correos_fase8.encolar_bienvenida(db, user)
     # Fase 1 mejoras-v1, tarea 1: con correo, se emite el token de
     # verificación y se encola el correo (stub: sin envío real,
     # PENDIENTE proveedor). Sin correo no hay nada que verificar.
@@ -583,7 +618,10 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
     # S-1 (corrida 2026-11-24, A3 H-01): el cuerpo es IDÉNTICO al del
     # duplicado (id null, created_at null en ambos): devolver el id o la
     # fecha solo en el registro nuevo delataba si el nombre ya existía.
-    return _pending_registration_response(user.username, user.requested_plan)
+    # El cuerpo usa payload.plan (no el requested_plan sincronizado
+    # con el defecto Esencial): debe ser idéntico al del duplicado,
+    # que solo conoce payload.plan (anti-enumeración S-1).
+    return _registration_response(user.username, payload.plan)
 
 
 # ------------------------------------------------- verificación de correo --
