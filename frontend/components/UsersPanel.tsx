@@ -326,6 +326,11 @@ export function UsersPanel() {
       [
         u.username,
         u.requested_plan ?? "",
+        // Captación UTM (2026-12-17): buscar "instagram" o el nombre
+        // de campaña filtra los registros de esa campaña.
+        u.utm_source ?? "",
+        u.utm_medium ?? "",
+        u.utm_campaign ?? "",
         u.role,
         u.status,
         u.status === "pending" ? "pendiente" : "activo",
@@ -457,6 +462,15 @@ export function UsersPanel() {
                           "{plan}",
                           planName(u.requested_plan) ?? u.requested_plan,
                         )}
+                      </span>
+                    </p>
+                  )}
+                  {(u.utm_source || u.utm_campaign) && (
+                    <p className="mt-1">
+                      <span className="whitespace-nowrap rounded-full bg-violet-500/15 px-2 py-0.5 text-xs font-semibold text-violet-300">
+                        {t.usuarios.utmOrigin
+                          .replace("{source}", u.utm_source ?? "—")
+                          .replace("{campaign}", u.utm_campaign ?? "—")}
                       </span>
                     </p>
                   )}

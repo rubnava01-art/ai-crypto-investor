@@ -119,7 +119,7 @@ export function PlanesPanel() {
             id={c.id}
             className={
               c.popular
-                ? "relative flex scroll-mt-20 flex-col rounded-xl border-2 border-amber-500 bg-zinc-900/60 p-6 shadow-2xl shadow-amber-500/10 md:scale-[1.02]"
+                ? "ui-border-beam relative flex scroll-mt-20 flex-col rounded-xl border-2 border-amber-500 bg-zinc-900/60 p-6 shadow-2xl shadow-amber-500/10 md:scale-[1.02]"
                 : "flex scroll-mt-20 flex-col rounded-xl border border-zinc-800 bg-zinc-900/40 p-6"
             }
           >

@@ -6,6 +6,7 @@ import { api, ApiError } from "../../lib/api";
 import { expiredLoginUrlFromLocation } from "../../lib/session";
 import { ModuleShell } from "../../components/ModuleShell";
 import { TerminalPanel } from "../../components/TerminalPanel";
+import { SimSeal } from "../../components/SimSeal";
 
 /** Módulo Terminal (2026-11-05): consola de pruebas dentro de la web.
  * Terminal SIMULADA con comandos integrados seguros (help, status,
@@ -45,6 +46,11 @@ export default function TerminalPage() {
 
   return (
     <ModuleShell moduleTitle="Terminal" subtitle="Consola de pruebas con comandos seguros.">
+      {/* Sello de simulación (2026-12-17): la terminal es de pruebas
+          y no ejecuta nada real; el sello lo dice en la superficie. */}
+      <div className="mb-4">
+        <SimSeal />
+      </div>
       <TerminalPanel />
     </ModuleShell>
   );

@@ -1,31 +1,51 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PublicNav } from "../../../components/PublicNav";
 import { TiendaDetail } from "../../../components/TiendaDetail";
 import { Footer } from "../../../components/Footer";
 import { ApiError } from "../../../lib/api/client";
-import { tiendaApi } from "../../../lib/api/tienda";
+import { tiendaApi, TIENDA_REVALIDATE_S } from "../../../lib/api/tienda";
 import type { TiendaProduct } from "../../../lib/api/types";
 import { shareMetadata, OG_IMAGE } from "../../../lib/seo";
 import { DIPLOMADO_OG } from "../../../lib/productImages";
 
-/** Detalle público /tienda/[slug] (2026-12-03). Página de servidor,
- * force-dynamic: los slugs viven en el API (el catálogo lo gestiona el
- * admin), así que no se pueden pre-renderizar en el build ni listar en
- * generateStaticParams. Slug desconocido → notFound() (patrón del repo,
- * rutas/[slug]): se renderiza app/not-found.tsx. Un fallo distinto de
- * 404 (API caída) no se disfraza de 404: sube al error boundary de la
- * app. La metadata SEO usa seo_title/seo_description del producto. */
-export const dynamic = "force-dynamic";
+/** Detalle público /tienda/[slug] (2026-12-03).
+ *
+ * ISR (2026-12-17, tráfico Instagram/ManyChat): antes era
+ * force-dynamic y cada visita pagaba la API (~1,1–1,5 s solo el
+ * HTML). Ahora la ficha se regenera cada 300 s: los slugs conocidos
+ * se pre-renderizan en el build y un slug nuevo se genera en su
+ * primera visita y queda cacheado (dynamicParams por defecto). Si
+ * la API no responde en el build, generateStaticParams devuelve []
+ * y la ruta sigue funcionando bajo demanda — el build nunca depende
+ * de la API. Slug desconocido → notFound(); un fallo distinto de
+ * 404 en la primera generación sube al error boundary (con ISR, una
+ * regeneración fallida conserva la última versión buena). La
+ * metadata SEO usa seo_title/seo_description del producto. */
+export const revalidate = 300;
 
-async function loadProduct(slug: string): Promise<TiendaProduct | null> {
+export async function generateStaticParams(): Promise<{ slug: string }[]> {
   try {
-    return await tiendaApi.getProduct(slug);
+    const products = await tiendaApi.listProducts({
+      revalidate: TIENDA_REVALIDATE_S,
+    });
+    return products.map((p) => ({ slug: p.slug }));
+  } catch {
+    return [];
+  }
+}
+
+// React cache(): metadata y página comparten una sola llamada por
+// petición (antes el producto se pedía dos veces en serie).
+const loadProduct = cache(async (slug: string): Promise<TiendaProduct | null> => {
+  try {
+    return await tiendaApi.getProduct(slug, { revalidate: TIENDA_REVALIDATE_S });
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return null;
     throw err;
   }
-}
+});
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -63,7 +83,10 @@ export default async function TiendaDetailPage({ params }: { params: Promise<{ s
   // detalle sigue: relacionados vacíos, no página rota.
   let related: TiendaProduct[] = [];
   try {
-    const all = await tiendaApi.listProducts({ category: product.category });
+    const all = await tiendaApi.listProducts({
+      category: product.category,
+      revalidate: TIENDA_REVALIDATE_S,
+    });
     related = all.filter((p) => p.slug !== product.slug).slice(0, 4);
   } catch {
     related = [];

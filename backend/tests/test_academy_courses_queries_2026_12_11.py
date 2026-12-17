@@ -91,5 +91,7 @@ def test_list_courses_invitado_consultas_acotadas_y_sin_conteo():
     assert n <= 2, f"invitado: {n} consultas (antes 7 con 9 cursos)"
     # F4-5 intacto: el invitado nunca ve students_count.
     assert all(o.students_count is None for o in out)
+    # PDF solo con sesión (2026-12-17): el invitado tampoco ve los
+    # metadatos de descarga; el admin (test de arriba) sí ve los 6.
     pack = [o for o in out if o.slug == "pack-creador-completo"][0]
-    assert len(pack.downloads) == 6
+    assert pack.downloads == []

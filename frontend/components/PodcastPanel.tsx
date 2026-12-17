@@ -9,6 +9,7 @@
 // se guarda ni se envía a ningún servidor.
 import { useState } from "react";
 import { useLanguage } from "../lib/i18n";
+import { UpsellRegistro } from "./UpsellRegistro";
 import {
   escaletaAMarkdown,
   generarEscaleta,
@@ -279,6 +280,7 @@ export function PodcastPanel() {
         </CajaResultado>
       ) : null}
 
+      <UpsellRegistro toolId="asesor-podcast" ready={escaleta !== null} nextPath="/herramientas/asesor-podcast" />
       <p className="mt-4 text-xs leading-relaxed text-slate-500">{h.podcastHonestidad}</p>
       <p className="mt-1 text-xs text-slate-500">{h.nuevaNotaNavegador}</p>
     </div>

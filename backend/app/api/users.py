@@ -66,6 +66,14 @@ class UserOut(BaseModel):
     # "esencial" | "crecimiento" | "total" | None. El admin lo ve en
     # Control de usuarios junto a la cuenta pendiente, antes de aprobar.
     requested_plan: str | None = None
+    # Origen de captación UTM (2026-12-17): qué campaña trajo el
+    # registro (p. ej. instagram/manychat). Solo lo ve el admin en
+    # Control de usuarios; None = llegó sin UTM.
+    utm_source: str | None = None
+    utm_medium: str | None = None
+    utm_campaign: str | None = None
+    utm_content: str | None = None
+    utm_term: str | None = None
     created_at: str | None = None
 
 
@@ -130,6 +138,11 @@ def _out(
         is_super_admin=super_flag,
         status="pending" if pending else "active",
         requested_plan=u.requested_plan,
+        utm_source=u.utm_source,
+        utm_medium=u.utm_medium,
+        utm_campaign=u.utm_campaign,
+        utm_content=u.utm_content,
+        utm_term=u.utm_term,
         created_at=u.created_at.isoformat() if u.created_at else None,
     )
 

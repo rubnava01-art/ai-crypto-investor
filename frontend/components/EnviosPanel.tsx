@@ -10,6 +10,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "../lib/i18n";
+import { UpsellRegistro } from "./UpsellRegistro";
 import {
   ENVIOS_ENLACES,
   ENVIOS_ESTADOS,
@@ -490,6 +491,8 @@ export function EnviosPanel() {
           </div>
         )}
       </SectionCard>
+
+      <UpsellRegistro toolId="envios" ready={seguimiento !== null} nextPath="/herramientas/envios" />
 
       {/* 4. Avisos legales. */}
       <SectionCard id="envios-legal" title={e.legalTitle}>

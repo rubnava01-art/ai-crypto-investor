@@ -33,6 +33,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    // /start (2026-12-17): landing pública de captación para
+    // Instagram/ManyChat, estática y sin sesión.
+    {
+      url: `${base}/start`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
     {
       url: `${base}/herramientas`,
       lastModified: new Date(),

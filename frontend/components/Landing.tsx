@@ -247,6 +247,8 @@ export function Landing() {
             secondaryLabel={l.ctaExplore}
             secondaryHref="#pilares"
             tryLine={l.tryLine}
+            simNote={l.simNote}
+            simBadge={l.simSeal}
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <GuestTrialButton variant="link" />

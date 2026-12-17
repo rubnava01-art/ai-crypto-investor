@@ -564,6 +564,12 @@ export interface AdminUser {
   is_super_admin: boolean;
   status: "active" | "pending";
   requested_plan: string | null;
+  // Origen de captación UTM (2026-12-17): solo lo ve el admin.
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  utm_content: string | null;
+  utm_term: string | null;
   created_at: string | null;
 }
 

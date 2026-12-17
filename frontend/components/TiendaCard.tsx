@@ -42,7 +42,7 @@ export function tiendaStockKey(p: TiendaProduct): "available" | "count" | "out" 
   return "out";
 }
 
-export function TiendaCard({ p }: { p: TiendaProduct }) {
+export function TiendaCard({ p, priority = false }: { p: TiendaProduct; priority?: boolean }) {
   const { t, lang } = useLanguage();
   const r = t.tienda;
   const locale = lang === "en" ? "en-US" : "es-MX";
@@ -64,7 +64,10 @@ export function TiendaCard({ p }: { p: TiendaProduct }) {
           <img
             src={main}
             alt={r.coverAlt.replace("{name}", p.name)}
-            loading="lazy"
+            // LCP (2026-12-17): la primera tarjeta visible carga eager
+            // con prioridad alta; el resto sigue lazy.
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
             onError={() => setImgError(true)}
             className="aspect-[16/10] w-full object-cover"
           />
@@ -78,7 +81,7 @@ export function TiendaCard({ p }: { p: TiendaProduct }) {
       )}
       <div className="flex min-w-0 flex-1 flex-col p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-zinc-800 px-2.5 py-1 text-xs font-semibold text-zinc-300">{p.category}</span>
+          <span className="max-w-full truncate rounded-full bg-zinc-800 px-2.5 py-1 text-xs font-semibold text-zinc-300">{p.category}</span>
           <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
             {p.type === "servicio" ? r.serviceBadge : r.productBadge}
           </span>
@@ -94,7 +97,7 @@ export function TiendaCard({ p }: { p: TiendaProduct }) {
         {p.description && (
           <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-zinc-400">{p.description}</p>
         )}
-        <p className="mt-2 text-sm text-zinc-400">
+        <p className="mt-2 break-words text-sm text-zinc-400">
           {stock === "available" ? r.stockAvailable : stock === "count" ? r.stockCount.replace("{n}", String(p.stock)) : r.stockOut}
           {p.sku && ` · ${r.skuLabel} ${p.sku}`}
         </p>

@@ -21,14 +21,12 @@
 //   herramienta vive dentro de una página con secciones. Todas las rutas
 //   existen como app/<ruta>/page.tsx y todas las anclas existen en su
 //   página (lo verifica lib/herramientas.test.ts).
-// - free: las 8 de acceso libre (calculadora, educación Bitcoin, Envíos y
-//   las 5 públicas 2026-12-11, 100 % navegador): su CTA es «Pruébala sin
-//   cuenta» con ancla directa, sin
-//   pasar por /login. Ojo: /estudiar vive tras ModuleShell, que redirige
-//   a /login sin token y NO preserva el fragmento (#...): un visitante
-//   sin sesión aterriza en /login y, tras entrar, en /estudiar (arriba).
-//   Es la limitación conocida del gancho en v1; el ancla directa es lo
-//   que decidió el plan conjunto (A-1/A-4).
+// - free: las 9 de acceso libre (calculadora, educación Bitcoin, Envíos,
+//   las 5 públicas 2026-12-11 y el Asesor de podcast 2026-12-14,
+//   100 % navegador). «Pruébala sin cuenta» solo se promete cuando la
+//   herramienta tiene página pública propia (/herramientas/*): bitcoin
+//   vive tras ModuleShell en /estudiar y su CTA entra por /login con
+//   next de vuelta (corrección 2026-12-17).
 
 export const HERRAMIENTA_CATEGORIES = ["invierte", "aprende", "crea", "gestiona"] as const;
 export type HerramientaCategoria = (typeof HERRAMIENTA_CATEGORIES)[number];

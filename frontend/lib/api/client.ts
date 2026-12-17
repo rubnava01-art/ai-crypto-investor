@@ -334,6 +334,12 @@ export async function request<T>(
      * («tu sesión expiró, vuelve a entrar»). Por defecto sigue
      * redirigiendo, como siempre: solo el chat lo desactiva. */
     skipUnauthorizedRedirect?: boolean;
+    /** Caché ISR opt-in (2026-12-17): solo en servidor y solo para
+     * GET públicos sin auth (catálogo de Tienda). Sin esto, el
+     * `cache: "no-store"` de abajo fuerza SSR por petición y anula
+     * el `revalidate` de la ruta. En el navegador se ignora: el
+     * fetch de cliente sigue sin caché HTTP y usa el memo. */
+    nextRevalidate?: number;
   } = {},
 ): Promise<T> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -361,7 +367,16 @@ export async function request<T>(
           method,
           headers,
           body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-          cache: "no-store",
+          // ISR opt-in (2026-12-17): en servidor, un GET público con
+          // nextRevalidate usa la caché de datos de Next (la ruta
+          // /tienda/[slug] regenera cada 300 s sin pagar la API en
+          // cada visita). Todo lo demás sigue no-store, como siempre.
+          ...(opts.nextRevalidate !== undefined &&
+          typeof window === "undefined" &&
+          method === "GET" &&
+          !opts.auth
+            ? { next: { revalidate: opts.nextRevalidate } }
+            : { cache: "no-store" as const }),
         },
         timeoutMs,
         path,

@@ -5,6 +5,7 @@
 // guarda ni se envía a ningún servidor; el enlace solo abre WhatsApp.
 import { useMemo, useState } from "react";
 import { useLanguage } from "../lib/i18n";
+import { UpsellRegistro } from "./UpsellRegistro";
 import { enlaceWhatsApp } from "../lib/herramientasNuevas";
 import { AvisoError, CajaResultado, inputClass } from "./herramientasUi";
 
@@ -96,6 +97,7 @@ export function WhatsAppPanel() {
         </CajaResultado>
       ) : null}
 
+      <UpsellRegistro toolId="whatsapp" ready={Boolean(resultado?.ok)} nextPath="/herramientas/whatsapp" />
       <p className="mt-4 text-xs text-slate-500">{h.nuevaNotaNavegador}</p>
     </div>
   );

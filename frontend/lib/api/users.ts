@@ -46,7 +46,7 @@ export const usersApi = {
       body: { current_password, new_password },
     }),
   registerChallenge: () => request<RegisterChallenge>("/api/auth/register-challenge"),
-  register: (body: { username: string; password: string; challenge_id: string; answer: number; plan?: string; terms_accepted: boolean }) =>
+  register: (body: { username: string; password: string; challenge_id: string; answer: number; plan?: string; terms_accepted: boolean; utm_source?: string; utm_medium?: string; utm_campaign?: string; utm_content?: string; utm_term?: string }) =>
     request<AdminUser>("/api/auth/register", { method: "POST", body }),
   // Verificación de correo (Fase 1 mejoras-v1, correcciones F1): la
   // página pública /verificar-correo usa verifyEmail; el reenvío es

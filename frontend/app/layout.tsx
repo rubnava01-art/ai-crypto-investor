@@ -4,6 +4,7 @@ import "./globals.css";
 import { LanguageProvider } from "../lib/i18n";
 import { Analytics } from "../lib/analytics";
 import { AsistenteChatLazy } from "../components/AsistenteChatLazy";
+import { UtmCapture } from "../components/UtmCapture";
 
 // Gestión SEO 2026-11-03 (reel Peter Lead: servicios + nombre del
 // negocio en los títulos; contenido con términos que la gente busca).
@@ -130,6 +131,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <Analytics />
+        <UtmCapture />
         <LanguageProvider>
           {children}
           <AsistenteChatLazy />

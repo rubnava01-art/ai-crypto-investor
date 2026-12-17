@@ -1389,6 +1389,7 @@ export const dictEsCore = {
   "ctaStartFree": "Empieza 14 días gratis",
   "tryLine": "Activación inmediata: tu prueba de 14 días empieza al registrarte, sin tarjeta. ¿Prefieres mirar primero? Explora la plataforma o entra 15 minutos sin registro.",
   "heroSimBadge": "Simulación — sin dinero real",
+  "simSeal": "Entorno de simulación · Educativo",
   "guestCta": "Probar sin registro",
   "guestCtaLoading": "Creando tu prueba…",
   "guestUnavailable": "La prueba sin registro aún no está disponible. Crea una cuenta gratis para entrar.",
@@ -2271,6 +2272,35 @@ export const dictEsCore = {
   "pageMetaTitle": "Envíos internacionales (simulación) | Grow Business Platform",
   "pageMetaDesc": "Compara vías de envío de EE. UU. a México con cifras de ejemplo: Wise, Remitly y USDC → Bitso → SPEI. Simulación, sin dinero real.",
   "backToTools": "Volver a Herramientas"
+ },
+ "start": {
+  "eyebrow": "Empieza aquí",
+  "title": "Ordena tu negocio y aprende a invertir sin arriesgar un peso",
+  "subtitle": "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual.",
+  "cta": "Crear cuenta gratis",
+  "ctaNote": "14 días gratis · Sin tarjeta · Sin cobro automático",
+  "toolsTitle": "Prueba una herramienta gratis, sin cuenta",
+  "toolPrecioTitle": "Precio de venta",
+  "toolPrecioDesc": "Calcula tu precio con margen y comisión en segundos.",
+  "toolEquilibrioTitle": "Punto de equilibrio",
+  "toolEquilibrioDesc": "Cuántas unidades necesitas vender para no perder.",
+  "toolWhatsappTitle": "Mensajes de WhatsApp",
+  "toolWhatsappDesc": "Plantillas listas para responder y vender.",
+  "toolsCta": "Ver las {n} herramientas",
+  "diplomadoTitle": "Diplomado de Inteligencia Artificial",
+  "diplomadoDesc": "6 módulos y 24 lecciones con certificado de finalización. Pago único de $49.99, sin mensualidad.",
+  "diplomadoCta": "Ver el Diplomado",
+  "simNote": "Invertir aquí es práctica con dinero virtual: el trading real está apagado y nada promete ganancias. No es asesoría financiera.",
+  "plansCta": "Ver planes",
+  "metaTitle": "Empieza gratis | Grow Business Platform",
+  "metaDesc": "Crea tu cuenta gratis: 14 días sin tarjeta para ordenar tu negocio, usar 33 herramientas y aprender a invertir en simulación."
+ },
+ "upsell": {
+  "title": "¿Te sirvió? Guarda tu avance",
+  "body": "Con tu cuenta gratis (14 días, sin tarjeta) desbloqueas las {n} herramientas, guardas tus cálculos y entras a la Academia y al simulador de inversión.",
+  "cta": "Crear cuenta gratis",
+  "dismiss": "Seguir sin cuenta",
+  "aria": "Invitación a crear cuenta"
  }
 };
 

@@ -7,6 +7,7 @@
 // 100 % navegador: el texto no se guarda ni se envía.
 import { useMemo, useState } from "react";
 import { useLanguage } from "../lib/i18n";
+import { UpsellRegistro } from "./UpsellRegistro";
 import { contarTexto } from "../lib/herramientasNuevas";
 import { CajaResultado, fmtNum, inputClass } from "./herramientasUi";
 
@@ -97,6 +98,7 @@ export function ContadorRedesPanel() {
         </p>
       </CajaResultado>
 
+      <UpsellRegistro toolId="contador-redes" ready={texto.trim().length > 0} nextPath="/herramientas/contador-redes" />
       <p className="mt-4 text-xs text-slate-500">{h.nuevaNotaNavegador}</p>
     </div>
   );

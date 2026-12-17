@@ -777,6 +777,7 @@ export const dictEsApp = {
   "noMatch": "Ningún usuario coincide con la búsqueda o el filtro.",
   "pendingBadge": "Pendiente",
   "requestedPlan": "Plan elegido: {plan}",
+  "utmOrigin": "Origen: {source} · {campaign}",
   "rolePending": "Pendiente de activación · entrará como Prueba",
   "roleSuper": "Super admin · control total + gestión de super admins",
   "roleAdmin": "Administrador · control total",

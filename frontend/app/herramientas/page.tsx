@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HerramientasPage() {
-  // FAQPage JSON-LD (pack SEO herramientas, Gemini 2026-11-26): las 26
+  // FAQPage JSON-LD (pack SEO herramientas, Gemini 2026-11-26): las 33
   // preguntas/respuestas del pack, en español (mismo criterio que
   // generateMetadata: el idioma se resuelve en el cliente). Las claves
   // viven en i18n (herramientas.<id>SeoFaqQ/SeoFaqA); los títulos y

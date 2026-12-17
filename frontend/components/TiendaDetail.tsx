@@ -60,6 +60,7 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
             <img
               src={main}
               alt={r.coverAlt.replace("{name}", product.name)}
+              fetchPriority="high"
               onError={() => setImgError(true)}
               className="aspect-[16/10] w-full rounded-xl border border-zinc-800 object-cover"
             />
@@ -91,7 +92,7 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
 
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-zinc-800 px-2.5 py-1 text-xs font-semibold text-zinc-300">{product.category}</span>
+            <span className="max-w-full truncate rounded-full bg-zinc-800 px-2.5 py-1 text-xs font-semibold text-zinc-300">{product.category}</span>
             <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
               {product.type === "servicio" ? r.serviceBadge : r.productBadge}
             </span>
@@ -107,7 +108,7 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
               formatMoney(product.price_cents / 100, "USD", locale)
             )}
           </p>
-          <p className="mt-2 text-sm text-zinc-400">
+          <p className="mt-2 break-words text-sm text-zinc-400">
             {stock === "available" ? r.stockAvailable : stock === "count" ? r.stockCount.replace("{n}", String(product.stock)) : r.stockOut}
             {product.sku && ` · ${r.skuLabel} ${product.sku}`}
           </p>
@@ -165,7 +166,7 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
       {product.description && (
         <section aria-label={r.descriptionTitle} className="fintech-card mt-6 p-5 sm:p-6">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">{r.descriptionTitle}</h2>
-          <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-zinc-300 sm:text-base">{product.description}</p>
+          <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-zinc-300 sm:text-base">{product.description}</p>
         </section>
       )}
 

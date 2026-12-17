@@ -182,13 +182,40 @@ _CACHEABLE_GET_PREFIXES = (
     ("/api/referrals/campaigns/", "/referrals"),
     ("/api/desarrollo/projects/", "/tasks"),
     ("/api/academy/courses/", "/students"),
+    # Detalle de curso (2026-12-17): la respuesta varía por principal
+    # (el invitado no ve metadatos de descarga), así que es private,
+    # nunca public. El sufijo vacío cubre /courses/{id}; la descarga
+    # de PDF (/courses/{id}/download) se excluye en
+    # _is_cacheable_get_path porque lleva su propio no-store.
+    ("/api/academy/courses/", ""),
 )
+
+# Catálogo público de la Tienda (preparación Instagram/ManyChat,
+# 2026-12-17): productos sin datos por usuario y sin auth — la misma
+# respuesta para todo el mundo. Caché pública corta con
+# stale-while-revalidate para absorber picos de tráfico sin pagar
+# los ~0,8 s de la API en cada visita. El prefijo /api/tienda/products
+# no alcanza a /api/tienda/admin/* (rutas distintas).
+PUBLIC_CACHE_CONTROL_VALUE = "public, max-age=60, stale-while-revalidate=300"
+
+
+def _is_public_catalog_path(path: str) -> bool:
+    if path == "/api/tienda/products":
+        return True
+    if path.startswith("/api/tienda/products/"):
+        slug = path[len("/api/tienda/products/"):]
+        return bool(slug) and "/" not in slug
+    return False
 
 
 _BUSINESS_AREAS = frozenset({"marketing", "ventas", "legal", "administrativo"})
 
 
 def _is_cacheable_get_path(path: str) -> bool:
+    # La descarga de PDF lleva su propio `private, no-store`
+    # (academy.py): el middleware nunca debe pisarlo.
+    if path.endswith("/download"):
+        return False
     if path in _CACHEABLE_GET_PATHS:
         return True
     if any(
@@ -216,11 +243,10 @@ class CacheControlMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next):
         response = await call_next(request)
-        if (
-            request.method == "GET"
-            and _is_cacheable_get_path(request.url.path)
-            and response.status_code == 200
-        ):
-            response.headers["Cache-Control"] = CACHE_CONTROL_VALUE
+        if request.method == "GET" and response.status_code == 200:
+            if _is_public_catalog_path(request.url.path):
+                response.headers["Cache-Control"] = PUBLIC_CACHE_CONTROL_VALUE
+            elif _is_cacheable_get_path(request.url.path):
+                response.headers["Cache-Control"] = CACHE_CONTROL_VALUE
         return response
 

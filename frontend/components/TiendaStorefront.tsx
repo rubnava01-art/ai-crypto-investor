@@ -9,7 +9,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, type MeResponse, type TiendaProduct } from "../lib/api";
+import { api, getToken, type MeResponse, type TiendaProduct } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { Skeleton } from "./Skeleton";
@@ -17,12 +17,19 @@ import { EmptyState } from "./badges";
 import { ApiErrorBanner } from "./ui";
 import { TiendaCard } from "./TiendaCard";
 
-export function TiendaStorefront() {
+export function TiendaStorefront({
+  initialItems = null,
+}: {
+  /** Productos ya renderizados en servidor (ISR 2026-12-17): el
+   * primer pintado los trae en el HTML; null = cargar en cliente
+   * como antes (la generación no pudo hablar con la API). */
+  initialItems?: TiendaProduct[] | null;
+}) {
   const isCancelled = useCancelled();
   const { t } = useLanguage();
   const r = t.tienda;
   const [me, setMe] = useState<MeResponse | null>(null);
-  const [items, setItems] = useState<TiendaProduct[] | null>(null);
+  const [items, setItems] = useState<TiendaProduct[] | null>(initialItems);
   const [filter, setFilter] = useState("");
   const [category, setCategory] = useState("");
   const [loadError, setLoadError] = useState<unknown>(null);
@@ -40,7 +47,14 @@ export function TiendaStorefront() {
   }, []);
 
   useEffect(() => {
-    api.me().then((v) => { if (!isCancelled()) setMe(v); }).catch(() => { if (!isCancelled()) setMe(null); });
+    // Sin token no hay /me que pedir (2026-12-17): antes todo el
+    // tráfico de Instagram pagaba un 401 de ~0,4 s solo para decidir
+    // si mostrar «Gestionar tienda». Con token se pide como siempre.
+    if (getToken()) {
+      api.me().then((v) => { if (!isCancelled()) setMe(v); }).catch(() => { if (!isCancelled()) setMe(null); });
+    }
+    // Con initialItems el catálogo ya pintó; se refresca en segundo
+    // plano (memo 60 s) sin skeleton. Sin ellos, carga normal.
     load();
   }, [load]);
 
@@ -158,8 +172,8 @@ export function TiendaStorefront() {
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((p) => (
-            <TiendaCard key={p.id} p={p} />
+          {visible.map((p, i) => (
+            <TiendaCard key={p.id} p={p} priority={i === 0} />
           ))}
         </div>
       )}

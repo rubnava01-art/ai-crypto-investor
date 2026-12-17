@@ -5,6 +5,7 @@
 // cuenta, sin guardar datos; costos reales del usuario, nada inventado.
 import { useMemo, useState } from "react";
 import { useLanguage } from "../lib/i18n";
+import { UpsellRegistro } from "./UpsellRegistro";
 import { puntoEquilibrio } from "../lib/herramientasNuevas";
 import {
   AvisoError,
@@ -64,6 +65,7 @@ export function PuntoEquilibrioPanel() {
         </CajaResultado>
       ) : null}
 
+      <UpsellRegistro toolId="punto-equilibrio" ready={Boolean(resultado?.ok)} nextPath="/herramientas/punto-equilibrio" />
       <p className="mt-4 text-xs text-slate-500">{h.nuevaNotaNavegador}</p>
     </div>
   );

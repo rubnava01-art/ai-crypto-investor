@@ -12,6 +12,12 @@ import { shareMetadata } from "../../lib/seo";
  * servidor con metadata + <PlanesPublic />): ya no pasa por
  * ModuleShell, que redirige a /login sin sesión. El sitemap ya la
  * listaba como pública; ahora lo es de verdad. */
+// Blindaje (2026-12-17): /planes carga siempre — es estática y no
+// depende de la API (los precios viven en i18n); force-static lo
+// hace explícito para que ningún cambio futuro la vuelva dinámica
+// sin darse cuenta.
+export const dynamic = "force-static";
+
 export const metadata: Metadata = shareMetadata({
   title: "Planes — Grow Business Platform",
   description:

@@ -499,19 +499,29 @@ def _course_id(client, headers, slug):
 
 
 def test_h02_invitado_no_descarga_pdf_pago(client, admin_headers):
+    # PDF solo con sesión (orden de Rubén, 2026-12-17): la descarga
+    # exige cuenta registrada (get_current_user). El invitado recibe
+    # 403 "perfil invitado sin acceso"; sin token, 401 (cubierto en
+    # test_academy.py).
     guest_h = _guest_headers(client)
     ebook_id = _course_id(client, admin_headers, "manual-ia-emprendedores")
     r = client.get(f"/api/academy/courses/{ebook_id}/download", headers=guest_h)
     assert r.status_code == 403, r.text
-    assert "pago" in r.json()["detail"]
+    assert "invitado" in r.json()["detail"]
 
 
-def test_h02_invitado_si_descarga_guia_gratuita(client):
+def test_h02_invitado_no_descarga_ni_la_guia_gratuita(client, admin_headers):
+    # Cambio 2026-12-17: antes el invitado sí bajaba la guía
+    # gratuita; con "PDF solo con sesión" también exige registro.
+    # El catálogo sigue visible para el invitado, pero sin metadatos
+    # de descarga.
     guest_h = _guest_headers(client)
-    guia_id = _course_id(client, guest_h, "guia-comandos-prompts-visuales")
+    guia_id = _course_id(client, admin_headers, "guia-comandos-prompts-visuales")
     r = client.get(f"/api/academy/courses/{guia_id}/download", headers=guest_h)
-    assert r.status_code == 200, r.text
-    assert r.headers["content-type"] == "application/pdf"
+    assert r.status_code == 403, r.text
+    cursos = client.get("/api/academy/courses", headers=guest_h).json()
+    guia = next(c for c in cursos if c["slug"] == "guia-comandos-prompts-visuales")
+    assert guia["downloads"] == []
 
 
 def test_h02_cuenta_registrada_si_descarga_pdf_pago(client, viewer_headers):

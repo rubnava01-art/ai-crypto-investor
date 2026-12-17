@@ -557,13 +557,18 @@ def list_courses(
             ec.slug: ec
             for ec in db.query(Course).filter(Course.slug.in_(EBOOK_SLUGS)).all()
         }
+    # PDF solo con sesión (orden de Rubén, 2026-12-17): el invitado
+    # ve el catálogo pero no los metadatos de descarga — el archivo
+    # exige cuenta registrada (ver download_course_pdf), así que
+    # ofrecerle el botón sería un callejón sin salida.
+    es_invitado = isinstance(user, Guest)
     return [
         _course_out(
             db,
             c,
             include_students=es_admin,
             students_count=counts.get(c.id, 0) if es_admin else None,
-            downloads=_downloads_for(db, c, ebooks_by_slug),
+            downloads=[] if es_invitado else _downloads_for(db, c, ebooks_by_slug),
         )
         for c in courses
     ]
@@ -593,7 +598,14 @@ def course_detail(
     if course is None:
         raise HTTPException(status_code=404, detail="Course not found")
     es_admin = isinstance(user, User) and bool(user.is_admin)
-    base = _course_out(db, course, include_students=es_admin)
+    # PDF solo con sesión (2026-12-17): sin metadatos de descarga
+    # para el invitado, igual que en el listado.
+    base = _course_out(
+        db,
+        course,
+        include_students=es_admin,
+        downloads=[] if isinstance(user, Guest) else None,
+    )
 
     ebooks = (
         db.query(Course)
@@ -636,34 +648,29 @@ def course_detail(
 @router.get("/courses/{course_id}/download")
 def download_course_pdf(
     course_id: int,
-    # Fase 1 (2026-11-23): descarga de PDF abierta a invitado
-    # (Estudiar en solo lectura) — SOLO para la guía gratuita
-    # (H-02, Fase 1 mejoras-v1, tarea 5): los PDF de pago exigen
-    # cuenta registrada no-invitado (403 para el invitado).
-    user: Principal = Depends(guest_read_guard),
+    # PDF solo con sesión (orden de Rubén, 2026-12-17): TODOS los
+    # PDF —también la guía gratuita— exigen cuenta registrada.
+    # get_current_user resuelve un User real: sin token o con token
+    # de invitado responde 401. Antes (Fase 1, 2026-11-23) el
+    # invitado podía bajar la guía gratuita; esa puerta se cierra
+    # para que el tráfico de Instagram/ManyChat se registre (y su
+    # UTM quede guardado) antes de descargar.
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Serve the course's real PDF.
+    """Serve the course's real PDF — solo con sesión registrada.
 
-    La guía gratuita (precio 0) se descarga con cualquier principal
-    autenticado, incluido el invitado. Los PDF de pago (ebooks $19.99,
-    Pack, Academia $400) exigen cuenta registrada no-invitado: el
-    invitado recibe 403. Límite conocido (decisión de producto
-    PENDIENTE): cualquier cuenta registrada puede descargarlos; el
-    gating por compra real (Hotmart/PayPal) no existe hoy porque la
-    entrega se verifica a mano con el comprobante.
+    Sin token la respuesta es 401 y como invitado 403, para
+    cualquier PDF, gratuito o de pago. Límite conocido (decisión de producto
+    PENDIENTE de Rubén): cualquier cuenta registrada puede descargar
+    los PDF de pago; el gating por compra real (Hotmart/PayPal/
+    Square) no existe hoy porque la entrega se verifica a mano con
+    el comprobante. El flujo del Diplomado (pago Square + acceso
+    activado con el recibo) no cambia: no tiene PDF único.
     """
     course = db.get(Course, course_id)
     if course is None:
         raise HTTPException(status_code=404, detail="Course not found")
-    if isinstance(user, Guest) and (course.price_usd or 0) > 0:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=(
-                "Este PDF es de pago: inicia sesión con tu cuenta "
-                "para descargarlo."
-            ),
-        )
     filename = PDF_FILES.get(course.slug)
     if not filename:
         raise HTTPException(
@@ -677,6 +684,8 @@ def download_course_pdf(
         path,
         media_type="application/pdf",
         filename=filename,
+        # Contenido tras sesión: nunca cacheable por intermediarios.
+        headers={"Cache-Control": "private, no-store"},
     )
 
 

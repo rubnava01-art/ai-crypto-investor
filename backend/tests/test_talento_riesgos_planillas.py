@@ -317,8 +317,10 @@ def test_migration_single_head_and_new_tables(tmp_path):
     # t20261203a01, que revisa c20261202a01.
     # 2026-12-03 (Nukitch, N2): la cabeza es la migración de la tabla
     # login_lockouts d3c41203a01, que revisa t20261203a01.
-    assert head_rev.revision == "d3c41203a01"
-    assert head_rev.down_revision == "t20261203a01"
+    # 2026-12-17 (UTM Instagram): la cabeza es u20261217a01
+    # (columnas utm_* en users), que revisa d3c41203a01.
+    assert head_rev.revision == "u20261217a01"
+    assert head_rev.down_revision == "d3c41203a01"
 
     # Fresh DB: upgrade head creates the three tables with model columns.
     db_file = tmp_path / "fresh.db"

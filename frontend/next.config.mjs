@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Sin cabecera X-Powered-By (2026-12-17): menos ruido y menos
+  // superficie de fingerprinting; no cambia ningún comportamiento.
+  poweredByHeader: false,
   // Robustez de build en builders con poca memoria (Render free,
   // 2026-12-15): un solo worker de build y optimización de memoria
   // de webpack bajan el pico de RAM sin cambiar el resultado.
@@ -45,6 +48,28 @@ const nextConfig = {
       {
         source: "/sounds/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      },
+      // Assets de public/ (2026-12-17): hero, OG y portadas salían
+      // con max-age=0 y cada visita repetida revalidaba con ETag.
+      // Nombres no hasheados: 1 día + stale-while-revalidate es
+      // seguro (un asset nuevo se ve en ≤1 día o al revalidar).
+      {
+        source: "/:file(.*\\.(?:webp|svg|png|jpg|jpeg|ico))",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
+        source: "/productos/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
       },
       {
         source: "/:path*",

@@ -141,6 +141,9 @@ export type Dictionary = {
   simulacion: Record<string, string>;
   // Landing pública, menú público y página de contacto (2026-11-12).
   landing: Record<string, string>;
+  // Landing /start y upsell tras herramienta libre (2026-12-17).
+  start: Record<string, string>;
+  upsell: Record<string, string>;
   guest: Record<string, string>;
   publicNav: Record<string, string>;
   // Aprende gratis (lote D, 2026-12-16): conocimiento básico

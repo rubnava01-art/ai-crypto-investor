@@ -105,6 +105,15 @@ input[type="file"]::file-selector-button:hover {
   --fintech-blue: #3b82f6;
   --fintech-blue-hover: #60a5fa; /* blue-400 */
   --fintech-blue-deep: #2563eb; /* blue-600 */
+  /* Dorado de marca (2026-12-17): tokeniza el ámbar que ya actuaba
+   * como acento elegante en superficies públicas (filete del hero,
+   * plan recomendado) sin repintar el sitio: azul marino profundo
+   * (#030712/#0f172a) y negro mate ya son la base; el dorado queda
+   * como acento de confianza (sello de simulación, /start). Texto
+   * sobre dorado: usar #030712 (contraste alto); dorado como texto
+   * sobre fondo oscuro también cumple AA. */
+  --fintech-gold: #f59e0b; /* amber-500 */
+  --fintech-gold-soft: #fcd34d; /* amber-300 */
   --fintech-danger: #ef4444; /* red-500 */
   /* Familias por módulo — paleta oficial (H-4 Fase B, 2026-11-14):
    * UN acento por familia, codificado en ModuleNav.tsx:345-378
@@ -432,4 +441,103 @@ input[type="file"]::file-selector-button:hover {
   .fintech-lift:hover {
     transform: none !important;
   }
+}
+
+/* Piezas de interfaz (2026-12-17, búsqueda GitHub): mecanismos de
+ * Magic UI (MIT, github.com/magicuidesign/magicui) reimplementados
+ * en CSS puro — sin la dependencia Motion — con el dorado de la
+ * casa. Shine Border: degradado radial al 300 % recortado al borde
+ * con máscara exclude. Border Beam: degradado cónico girando
+ * (@property) recortado al anillo del borde. Ambos decorativos,
+ * pointer-events:none, y con movimiento reducido quedan como un
+ * borde dorado estático. Ver THIRD-PARTY-NOTICES.md. */
+@property --ui-beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes ui-shine-position {
+  0%,
+  100% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+}
+@keyframes ui-beam-rotate {
+  to {
+    --ui-beam-angle: 360deg;
+  }
+}
+.ui-shine-border,
+.ui-border-beam {
+  position: relative;
+}
+.ui-shine-border::after,
+.ui-border-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+.ui-shine-border::after {
+  background: radial-gradient(
+    transparent,
+    transparent,
+    var(--fintech-gold),
+    var(--fintech-gold-soft),
+    transparent,
+    transparent
+  );
+  background-size: 300% 300%;
+  animation: ui-shine-position 14s linear infinite;
+}
+.ui-border-beam::after {
+  background: conic-gradient(
+    from var(--ui-beam-angle),
+    transparent 0deg,
+    transparent 290deg,
+    var(--fintech-gold) 330deg,
+    var(--fintech-gold-soft) 345deg,
+    transparent 360deg
+  );
+  animation: ui-beam-rotate 7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-shine-border::after,
+  .ui-border-beam::after {
+    animation: none !important;
+    background: linear-gradient(
+      120deg,
+      transparent,
+      var(--fintech-gold),
+      transparent
+    );
+    background-size: 100% 100%;
+  }
+}
+
+/* Fondo de puntos (2026-12-17): patrón Dot Pattern de Magic UI
+ * (MIT) reescrito en CSS puro — radial-gradient repetido, sin
+ * SVG ni JS. Decorativo; se desvanece hacia abajo con máscara. */
+.ui-dot-pattern {
+  background-image: radial-gradient(
+    circle,
+    rgba(245, 158, 11, 0.14) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent);
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
 }

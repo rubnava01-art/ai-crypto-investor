@@ -102,6 +102,19 @@ class User(Base):
     last_login_at: Mapped[dt.datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    # Origen de captación UTM (preparación Instagram/ManyChat,
+    # 2026-12-17): los parámetros utm_* de la URL con la que la
+    # persona llegó (first-touch en el navegador) se guardan SOLO al
+    # crear la cuenta, para que el admin sepa qué campaña trajo cada
+    # registro. NULL = llegó sin UTM (cuentas viejas y registros
+    # directos). Nunca se pisan en registros duplicados ni se usan
+    # para bloquear nada. Llegan por migración Alembic, nunca solo
+    # con create_all, en BD existentes.
+    utm_source: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    utm_medium: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    utm_campaign: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    utm_content: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    utm_term: Mapped[str | None] = mapped_column(String(120), nullable=True)
 
 
 class LoginLockoutRow(Base):

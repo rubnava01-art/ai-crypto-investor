@@ -43,6 +43,7 @@ import {
   type HerramientaId,
 } from "../lib/herramientas";
 import { PLAN_CARD_IDS, PLAN_FEATURE_KEYS, PLAN_KEYS, planNameForKey } from "./PlanesPanel";
+import { SimSeal } from "./SimSeal";
 
 /** Normaliza para el buscador (patrón ModuleNav): minúsculas, sin acentos. */
 function norm(s: string): string {
@@ -76,7 +77,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
   // t.logo / t.mockup para Crear, t.estudiarGestos para las secciones
   // de Estudiar y t.landing.ai6Title para los precios en vivo.
   // Memoizados (2026-11-25, servicios-calc): antes se reconstruían
-  // dos objetos de 27 entradas en CADA render (cada tecla del
+  // dos objetos de 33 entradas en CADA render (cada tecla del
   // buscador); ahora solo cambian con el diccionario.
   const titles: Record<HerramientaId, string> = useMemo(
     () => ({
@@ -280,8 +281,15 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
             }
             const planName = planIdx >= 0 ? planNameForKey(t, PLAN_KEYS[planIdx]) : "";
             const badge = planIdx >= 0 ? h.includedIn.replace("{plan}", planName) : h.freeBadge;
-            const tryHref = tool.free ? tool.href : `/login?next=${encodeURIComponent(tool.href)}`;
-            const tryLabel = tool.free ? h.tryFree : h.tryCta;
+            // "Sin cuenta" solo si la herramienta tiene página pública
+            // propia (2026-12-17): bitcoin es free pero vive tras
+            // ModuleShell en /estudiar — prometer "sin cuenta" y
+            // aterrizar en login era una trampa para el tráfico de
+            // Instagram. Sin página pública, el CTA entra por login
+            // con next de vuelta a la herramienta.
+            const publicNoAccount = Boolean(tool.free) && tool.href.startsWith("/herramientas/");
+            const tryHref = publicNoAccount ? tool.href : `/login?next=${encodeURIComponent(tool.href)}`;
+            const tryLabel = publicNoAccount ? h.tryFree : h.tryCta;
             return (
               <article
                 key={tool.id}
@@ -301,6 +309,11 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
                 </div>
                 <h3 className="mt-3 text-lg font-bold text-slate-50">{titles[tool.id]}</h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-400">{texts[tool.id].desc}</p>
+                {tool.categoria === "invierte" && (
+                  <div className="mt-3">
+                    <SimSeal />
+                  </div>
+                )}
                 {/* Lote C (2026-12-16): el límite honesto va en un
                     acordeón «Ver límite» — sigue a un toque, pero la
                     tarjeta se escanea sin 4 líneas de texto. */}

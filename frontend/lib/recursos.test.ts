@@ -2,7 +2,7 @@
 // runner de Node: `npm test` en frontend (Node 24, sin dependencias:
 // recursos.ts y los diccionarios son módulos TS erasables).
 // Verifica: 4 problemas con herramienta real, catálogo de 42 entradas
-// que enlaza SOLO a cosas reales (27 herramientas, calculadora,
+// que enlaza SOLO a cosas reales (33 herramientas, calculadora,
 // 3 rutas + 1 en preparación, 8 productos de pago con precios reales
 // de los seeds de Tienda, Asistente + /contacto), matemática de la
 // calculadora de publicidad con casos borde, y copy sin contenido de

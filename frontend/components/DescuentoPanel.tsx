@@ -5,6 +5,7 @@
 // 100 % navegador, sin cuenta, sin guardar datos.
 import { useMemo, useState } from "react";
 import { useLanguage } from "../lib/i18n";
+import { UpsellRegistro } from "./UpsellRegistro";
 import { descuento } from "../lib/herramientasNuevas";
 import {
   AvisoError,
@@ -63,6 +64,7 @@ export function DescuentoPanel() {
         </CajaResultado>
       ) : null}
 
+      <UpsellRegistro toolId="descuento" ready={Boolean(resultado?.ok)} nextPath="/herramientas/descuento" />
       <p className="mt-4 text-xs text-slate-500">{h.nuevaNotaNavegador}</p>
     </div>
   );

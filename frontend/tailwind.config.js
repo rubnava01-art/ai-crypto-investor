@@ -37,6 +37,9 @@ module.exports = {
           blue: "#3b82f6",
           "blue-hover": "#60a5fa",
           "blue-deep": "#2563eb",
+          // Dorado de marca (2026-12-17): espejo de --fintech-gold.
+          gold: "#f59e0b",
+          "gold-soft": "#fcd34d",
           danger: "#ef4444",
           text: "#f9fafb",
           "text-muted": "#94a3b8",

@@ -26,7 +26,7 @@
 // cuenta. El enlace de guardar solo se muestra en `compact` (el héroe
 // público): en Clases el usuario ya tiene cuenta.
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 
 const MAX_PRINCIPAL = 1e12;
@@ -54,7 +54,7 @@ function yearlySeries(principal: number, ratePct: number, years: number, monthly
 const clampNum = (v: number, lo: number, hi: number) =>
   Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo;
 
-export function CompoundCalculator({ idPrefix = "calc", compact = false }: { idPrefix?: string; compact?: boolean }) {
+export function CompoundCalculator({ idPrefix = "calc", compact = false, onUsed }: { idPrefix?: string; compact?: boolean; onUsed?: () => void }) {
   const { t, lang } = useLanguage();
   const locale = lang === "en" ? "en-US" : "es-MX";
   const [principal, setPrincipal] = useState("");
@@ -85,6 +85,13 @@ export function CompoundCalculator({ idPrefix = "calc", compact = false }: { idP
     [valid, rateValid, p, r, n, m],
   );
   const result = seriesNo !== null && Number.isFinite(seriesNo[n]) ? seriesNo[n] : null;
+  // Upsell contextual (2026-12-17): avisa al panel público cuando ya
+  // hay un resultado real, para mostrar la invitación a registrarse
+  // solo tras usar la herramienta. Sin onUsed (uso en Clases) no
+  // hace nada.
+  useEffect(() => {
+    if (result !== null) onUsed?.();
+  }, [result, onUsed]);
   const resultWith = seriesWith !== null && Number.isFinite(seriesWith[n]) ? seriesWith[n] : null;
   const resultOverflow =
     seriesNo !== null && !Number.isFinite(seriesNo[n]);

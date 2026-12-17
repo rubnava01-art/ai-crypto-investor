@@ -9,6 +9,7 @@ import { isTokenExpired, safeNext } from "../../lib/session";
 import { setSessionCookie } from "../../lib/sessionCookie";
 import { passwordStrength } from "../../lib/passwordStrength";
 import { isPlanKey, planNameForKey, type PlanKey } from "../../lib/planes";
+import { utmForRegister } from "../../lib/utm";
 import { useLanguage } from "../../lib/i18n";
 import { PublicNav } from "../../components/PublicNav";
 import { GuestTrialButton } from "../../components/GuestTrial";
@@ -438,6 +439,10 @@ function LoginPageInner() {
         // A2: la elección de plan viaja al backend (requested_plan) para
         // que el admin la vea en los pendientes. Sin plan, no se envía.
         ...(plan ? { plan } : {}),
+        // Captación UTM (2026-12-17): los utm_* de la URL de llegada
+        // (Instagram/ManyChat) viajan al backend y quedan en la
+        // cuenta. Sin UTM no se envía nada, como antes.
+        ...utmForRegister(),
       });
       // Cuenta pendiente: NO inicia sesión directa; un administrador la
       // activa desde Control de usuarios y entonces podrá entrar.

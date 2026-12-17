@@ -6,6 +6,7 @@
 // su plataforma: ninguna tasa viene precargada.
 import { useMemo, useState } from "react";
 import { useLanguage } from "../lib/i18n";
+import { UpsellRegistro } from "./UpsellRegistro";
 import { precioVenta } from "../lib/herramientasNuevas";
 import {
   AvisoError,
@@ -70,6 +71,7 @@ export function PrecioVentaPanel() {
         </CajaResultado>
       ) : null}
 
+      <UpsellRegistro toolId="precio-venta" ready={Boolean(resultado?.ok)} nextPath="/herramientas/precio-venta" />
       <p className="mt-4 text-xs text-slate-500">{h.nuevaNotaNavegador}</p>
     </div>
   );

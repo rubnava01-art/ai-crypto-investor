@@ -169,6 +169,28 @@ class RegisterRequest(BaseModel):
     # terms_accepted_at, registrando un consentimiento que nunca
     # ocurrió. Obligatorio: omitirlo es 422 ("Field required").
     terms_accepted: bool
+    # Origen de captación UTM (preparación Instagram/ManyChat,
+    # 2026-12-17): los utm_* de la URL de llegada (first-touch en el
+    # navegador). Opcionales: registrarse sin UTM sigue funcionando
+    # y guarda NULL. El validador los normaliza (strip, minúsculas,
+    # tope 120) y convierte el vacío en None; nunca rechaza el
+    # registro por un UTM raro — un enlace de campaña con un typo no
+    # puede costarle la cuenta a la persona.
+    utm_source: str | None = None
+    utm_medium: str | None = None
+    utm_campaign: str | None = None
+    utm_content: str | None = None
+    utm_term: str | None = None
+
+    @field_validator(
+        "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"
+    )
+    @classmethod
+    def _normalize_utm(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = v.strip().lower()[:120]
+        return v or None
 
     @field_validator("username")
     @classmethod
@@ -573,6 +595,15 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
         # 2026-11-25): la fecha solo se estampa con aceptación real;
         # sin ella sería un consentimiento inventado.
         terms_accepted_at=utcnow() if payload.terms_accepted else None,
+        # UTM de captación (2026-12-17): solo en la creación real de
+        # la cuenta. El camino de nombre duplicado (arriba) devuelve
+        # el 201 genérico sin tocar la fila existente: un registro
+        # repetido nunca pisa el origen de la cuenta original.
+        utm_source=payload.utm_source,
+        utm_medium=payload.utm_medium,
+        utm_campaign=payload.utm_campaign,
+        utm_content=payload.utm_content,
+        utm_term=payload.utm_term,
     )
     db.add(user)
     db.flush()  # populate user.id without committing yet
