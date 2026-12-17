@@ -301,9 +301,15 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
                 </div>
                 <h3 className="mt-3 text-lg font-bold text-slate-50">{titles[tool.id]}</h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-400">{texts[tool.id].desc}</p>
-                <p className="mt-3 border-t border-white/10 pt-3 text-sm leading-relaxed text-amber-300/90">
-                  {texts[tool.id].limit}
-                </p>
+                {/* Lote C (2026-12-16): el límite honesto va en un
+                    acordeón «Ver límite» — sigue a un toque, pero la
+                    tarjeta se escanea sin 4 líneas de texto. */}
+                <details className="mt-3 border-t border-white/10 pt-2">
+                  <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-semibold text-amber-300/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60">
+                    {h.limitToggle}
+                  </summary>
+                  <p className="pb-1 text-sm leading-relaxed text-amber-300/90">{texts[tool.id].limit}</p>
+                </details>
                 <div className="mt-4 flex flex-col gap-2">
                   <Link
                     href={tryHref}

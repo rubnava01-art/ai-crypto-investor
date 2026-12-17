@@ -233,19 +233,27 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
   };
 
   // --- Filtro por tipo + buscador (patrón HerramientasSection). ---
+  // Lote C (2026-12-16): el catálogo de Recursos ya NO repite las 33
+  // herramientas (viven en /herramientas, enlazadas arriba del
+  // catálogo); aquí quedan rutas, productos, calculadora y ayuda.
+  // El picker «Tu ruta» sigue usando las herramientas reales.
+  const catalogoSinHerramientas = useMemo(
+    () => RECURSOS_CATALOGO.filter((c) => c.kind !== "herramienta"),
+    [],
+  );
   const [filter, setFilter] = useState<RecursoKind | "todas">("todas");
   const [query, setQuery] = useState("");
   const q = norm(query.trim());
   const filtered = useMemo(() => {
-    if (!q) return filter === "todas" ? RECURSOS_CATALOGO : RECURSOS_CATALOGO.filter((c) => c.kind === filter);
-    return RECURSOS_CATALOGO.filter((card) => {
+    if (!q) return filter === "todas" ? catalogoSinHerramientas : catalogoSinHerramientas.filter((c) => c.kind === filter);
+    return catalogoSinHerramientas.filter((card) => {
       if (filter !== "todas" && card.kind !== filter) return false;
       const { title, desc } = cardText(card);
       return norm(`${title} ${desc} ${kindLabel[card.kind]}`).includes(q);
     });
     // cardText depende de titles/texts/r/t: se reconstruye con ellos.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, filter, titles, texts, kindLabel, r, t]);
+  }, [q, filter, titles, texts, kindLabel, r, t, catalogoSinHerramientas]);
 
   const openAsistente = () => {
     window.dispatchEvent(new CustomEvent(OPEN_ASISTENTE_EVENT));
@@ -388,9 +396,22 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
         )}
       </div>
 
-      {/* Catálogo: filtro por tipo + buscador. */}
+      {/* Catálogo: filtro por tipo + buscador. Las herramientas ya
+          no se repiten aquí (lote C): viven en /herramientas. */}
       <h2 className="mt-10 text-xl font-bold tracking-tight text-slate-50">{r.catalogTitle}</h2>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">{r.catalogIntro}</p>
+      <div className="fintech-card mt-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-bold text-slate-50">{r.toolsMovedTitle}</p>
+          <p className="mt-0.5 text-sm leading-relaxed text-slate-400">{r.toolsMovedDesc}</p>
+        </div>
+        <Link
+          href="/herramientas"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+        >
+          {r.toolsMovedCta}
+        </Link>
+      </div>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div role="group" aria-label={r.filterAria} className="flex flex-wrap gap-2">
           <button
@@ -405,7 +426,7 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
           >
             {r.filterAll}
           </button>
-          {(["herramienta", "ruta", "producto", "ayuda"] as const).map((kind) => (
+          {(["ruta", "producto", "ayuda"] as const).map((kind) => (
             <button
               key={kind}
               type="button"
@@ -417,7 +438,7 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
                   : "border-white/10 bg-white/[0.03] text-slate-200 hover:border-blue-500/40"
               }`}
             >
-              {kind === "herramienta" ? r.filterTools : kind === "ruta" ? r.filterRoutes : kind === "producto" ? r.filterStore : r.filterHelp}
+              {kind === "ruta" ? r.filterRoutes : kind === "producto" ? r.filterStore : r.filterHelp}
             </button>
           ))}
         </div>

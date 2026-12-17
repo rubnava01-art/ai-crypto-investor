@@ -143,6 +143,9 @@ export type Dictionary = {
   landing: Record<string, string>;
   guest: Record<string, string>;
   publicNav: Record<string, string>;
+  // Aprende gratis (lote D, 2026-12-16): conocimiento básico
+  // gratuito en 3 rutas cortas, página pública /aprende.
+  aprende: Record<string, string>;
   contacto: Record<string, string>;
   // Página pública /verificar-correo (Fase 1 mejoras-v1, corrección F1).
   verifyEmail: Record<string, string>;

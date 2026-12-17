@@ -93,14 +93,23 @@ export function Landing() {
     { id: PLAN_CARD_IDS[1], planKey: PLAN_KEYS[1], name: p.nameCrecimiento, price: p.priceCrecimiento, tag: p.tagCrecimiento },
     { id: PLAN_CARD_IDS[2], planKey: PLAN_KEYS[2], name: p.nameTotal, price: p.priceTotal, tag: p.tagTotal },
   ];
-  // FAQ breve: 3 preguntas cortas de confianza; el FAQ completo
-  // (incluida «¿Qué necesito para registrarme?») vive en
-  // /herramientas#preguntas-frecuentes.
+  // FAQ breve: preguntas cortas de confianza (lote B: se suman
+  // «¿Quién está detrás?» y «¿Pago único o mensual?»); el FAQ
+  // completo vive en /herramientas#preguntas-frecuentes.
   const faqBrief = [
     { q: l.faqQ1, a: l.faqA1 },
-    { q: l.faqQ2, a: l.faqA2 },
-    { q: l.faqQ4, a: l.faqA4 },
+    { q: l.faqQ5, a: l.faqA5 },
+    { q: l.faqQ6, a: l.faqA6 },
   ];
+  // Método Grow en 3 pasos (lote B): nombre propio y pasos
+  // numerados, plantilla pregunta → ejemplo → pasos del análisis.
+  const methodSteps = [
+    { n: "1", title: l.whoStep1Title, desc: l.whoStep1Desc },
+    { n: "2", title: l.whoStep2Title, desc: l.whoStep2Desc },
+    { n: "3", title: l.whoStep3Title, desc: l.whoStep3Desc },
+  ];
+  const forWhoYes = [l.forWhoYes1, l.forWhoYes2, l.forWhoYes3];
+  const forWhoNo = [l.forWhoNo1, l.forWhoNo2, l.forWhoNo3];
   // Aviso de prueba caducada (?guest=expired, tras 15 min de invitado):
   // se lee de la URL en el cliente, sin useSearchParams (sin Suspense).
   const [guestExpired, setGuestExpired] = useState(false);
@@ -150,7 +159,7 @@ export function Landing() {
   ];
 
   return (
-    <div className="min-h-dvh bg-[#030712] text-slate-100 pb-20 sm:pb-0">
+    <div className="min-h-dvh bg-[#070B14] text-slate-100 pb-20 sm:pb-0">
       <PublicNav />
       <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 outline-none sm:px-6">
         <SkipLink label={t.shell.skipLink} />
@@ -191,10 +200,76 @@ export function Landing() {
           >
             {l.priceStripCta}
           </a>
+          {/* Franja Aprende gratis (propuesta visual lote B): lo
+              gratuito primero, antes que los planes. */}
+          <Link
+            href="/aprende"
+            className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-base font-bold text-amber-300 transition-colors hover:text-amber-200 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
+          >
+            {l.learnFirstCta}
+          </Link>
         </p>
 
         {/* Franja de confianza: solo números reales verificables. */}
         <TrustStrip items={trustItems} ariaLabel={l.trustStripAria} />
+
+        {/* Quién está detrás (lote B, 2026-12-16): la historia real
+            de Rubén, antes enterrada en la guía de Herramientas, con
+            el Método Grow en 3 pasos. El círculo con las iniciales
+            es el espacio listo para su foto real cuando él apruebe
+            usarla; nada de fotos de stock ni equipo inventado. */}
+        <section aria-label={l.securityWhoTitle} className="border-t border-slate-800/80 py-12 sm:py-16">
+          <div className="fintech-card relative overflow-hidden p-5 sm:p-6">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_16rem_at_0%_-4rem,rgb(245_158_11/0.12),transparent_60%)]"
+            />
+            <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start">
+              <div
+                aria-hidden="true"
+                className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-rose-400 text-2xl font-extrabold tracking-tight text-[#0B0F19]"
+              >
+                RN
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.securityWhoTitle}</h2>
+                <p className="mt-1 text-sm font-semibold text-amber-300">{l.whoNameLine}</p>
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">{l.whoStory}</p>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">{l.securityWhoBody}</p>
+              </div>
+            </div>
+            <h3 className="relative mt-8 text-lg font-bold text-slate-50">{l.whoMethodTitle}</h3>
+            <ol className="relative mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {methodSteps.map((s) => (
+                <li key={s.n} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-sm font-extrabold tabular-nums text-[#0B0F19]">
+                    {s.n}
+                  </span>
+                  <p className="mt-3 text-base font-bold text-slate-50">{s.title}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-400">{s.desc}</p>
+                </li>
+              ))}
+            </ol>
+            <div className="relative mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <h3 className="text-base font-bold text-emerald-300">{l.forWhoYesTitle}</h3>
+                <ul className="mt-2 space-y-1.5">
+                  {forWhoYes.map((item) => (
+                    <li key={item} className="text-sm leading-relaxed text-slate-300">✓ {item}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-amber-300">{l.forWhoNoTitle}</h3>
+                <ul className="mt-2 space-y-1.5">
+                  {forWhoNo.map((item) => (
+                    <li key={item} className="text-sm leading-relaxed text-slate-300">✕ {item}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Qué incluye el sistema, en breve: 4 áreas con enlace a
             cada una. El detalle con mini-paneles y la lista completa
@@ -231,9 +306,15 @@ export function Landing() {
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
               {l.toolsCardDesc}
             </p>
-            <div className="mt-5">
+            <div className="mt-5 flex flex-wrap gap-3">
               <Link href="/herramientas" className={CTA_CLASS}>
                 {l.toolsCardCta}
+              </Link>
+              <Link
+                href="/aprende"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-amber-400/50 bg-amber-400/10 px-5 py-3 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60 sm:w-auto"
+              >
+                {l.learnCta}
               </Link>
             </div>
           </div>
@@ -247,6 +328,23 @@ export function Landing() {
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
             {l.plansIntro}
           </p>
+          {/* Dos caminos con nombre propio (lote D): pago único para
+              aprender (Diplomado/manuales, es tuyo) y plan mensual
+              para el sistema completo, sin cobro automático. Sin
+              prometer ingresos: el argumento es control. */}
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <article className="rounded-xl border border-amber-400/40 bg-amber-400/[0.06] p-4">
+              <h3 className="text-base font-bold text-amber-200">{l.oneTimeTitle}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-slate-300">{l.oneTimeDesc}</p>
+              <Link href="/tienda/diplomado-inteligencia-artificial" className="mt-3 inline-flex min-h-[44px] items-center rounded-lg px-2 py-2 text-sm font-bold text-amber-200 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60">
+                {l.oneTimeCta}
+              </Link>
+            </article>
+            <article className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+              <h3 className="text-base font-bold text-slate-50">{l.monthlyTitle}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-slate-300">{l.monthlyDesc}</p>
+            </article>
+          </div>
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
             {summaryPlans.map((plan) => (
               <article key={plan.id} id={plan.id} aria-label={plan.name} className="fintech-card flex scroll-mt-20 flex-col p-5 transition-colors duration-200 hover:border-emerald-500/30 sm:p-6">
@@ -256,11 +354,6 @@ export function Landing() {
                   <span className="text-base text-slate-400">{p.perMonth}</span>
                 </p>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-400">{plan.tag}</p>
-                <p className="mt-3">
-                  <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-sm font-bold text-emerald-300">
-                    {p.trialBadge}
-                  </span>
-                </p>
                 <div className="mt-5">
                   <Link href={`/login?mode=register&plan=${plan.planKey}`} className={CTA_CLASS}>
                     {p.startWith.replace("{plan}", plan.name)}
@@ -277,7 +370,6 @@ export function Landing() {
               {l.priceStripCta}
             </Link>
           </p>
-          <p className="mt-4 text-sm leading-relaxed text-slate-400">{l.simNote}</p>
         </section>
 
         {/* Preguntas frecuentes, en breve: 3 cortas; el FAQ completo

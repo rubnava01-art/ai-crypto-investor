@@ -10,6 +10,20 @@ export function Footer() {
       <p className="mx-auto max-w-2xl text-xs leading-relaxed text-slate-400 [text-wrap:balance]">
         {t.footer.disclaimer}
       </p>
+      {/* Lote A (2026-12-16): Contacto salió del menú principal y
+          vive aquí, junto a Aprende gratis y Recursos, para que
+          cada destino siga a un toque sin saturar la navegación. */}
+      <nav aria-label={t.footer.exploreLabel} className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs">
+        <Link href="/aprende" className="font-semibold text-slate-300 underline-offset-2 hover:text-white hover:underline">
+          {t.publicNav.learnFree}
+        </Link>
+        <Link href="/recursos" className="font-semibold text-slate-300 underline-offset-2 hover:text-white hover:underline">
+          {t.publicNav.resources}
+        </Link>
+        <Link href="/contacto" className="font-semibold text-slate-300 underline-offset-2 hover:text-white hover:underline">
+          {t.publicNav.contact}
+        </Link>
+      </nav>
       {/* Fase 2 mejoras-v1, tareas 1 y 3: textos legales públicos
           (borradores): términos, privacidad, cookies y reembolsos. */}
       <nav aria-label={t.footer.legalLabel} className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs">

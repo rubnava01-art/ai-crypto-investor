@@ -43,6 +43,21 @@ function StartFreeCta({ label }: { label: string }) {
   );
 }
 
+/** Acordeón de sección (lote C, 2026-12-16): la guía completa sigue
+ * accesible, pero la página se escanea por títulos sin cargar todo
+ * el texto de golpe. <details> nativo: sin JS extra ni peso. */
+function GuideAccordion({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
+  return (
+    <details className="fintech-card mt-6 p-5 sm:p-6">
+      <summary className="flex min-h-[44px] cursor-pointer items-center text-xl font-bold tracking-tight text-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">
+        {title}
+      </summary>
+      {intro ? <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">{intro}</p> : null}
+      <div className="mt-6">{children}</div>
+    </details>
+  );
+}
+
 export function PlatformGuide() {
   const { t } = useLanguage();
   const l = t.landing;
@@ -81,13 +96,16 @@ export function PlatformGuide() {
     { title: l.securityPurposeTitle, body: l.securityPurposeBody },
     { title: l.securitySimTitle, body: l.securitySimBody },
   ];
-  // FAQ completo: las 4 preguntas (la home breve muestra 3 y enlaza
-  // aquí).
+  // FAQ completo: las preguntas de confianza del lote B se suman a
+  // las 4 originales (la home breve muestra 4 y enlaza aquí).
   const faqItems = [
     { q: l.faqQ1, a: l.faqA1 },
     { q: l.faqQ2, a: l.faqA2 },
     { q: l.faqQ3, a: l.faqA3 },
     { q: l.faqQ4, a: l.faqA4 },
+    { q: l.faqQ5, a: l.faqA5 },
+    { q: l.faqQ6, a: l.faqA6 },
+    { q: l.faqQ7, a: l.faqA7 },
   ];
   // Mini-índice de las 6 herramientas de Clases (mini-panel Estudiar).
   const classTools = [
@@ -215,18 +233,16 @@ export function PlatformGuide() {
 
       {/* Seguridad y Transparencia: solo hechos reales. */}
       <section aria-label={l.securityTitle} className="border-t border-slate-800/80 py-14 sm:py-20">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.securityTitle}</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-          {l.securityIntro}
-        </p>
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {securityItems.map((item) => (
-            <article key={item.title} className="fintech-card p-5">
-              <h3 className="text-base font-bold text-slate-50">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">{item.body}</p>
-            </article>
-          ))}
-        </div>
+        <GuideAccordion title={l.securityTitle} intro={l.securityIntro}>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {securityItems.map((item) => (
+              <article key={item.title} className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
+                <h3 className="text-base font-bold text-slate-50">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">{item.body}</p>
+              </article>
+            ))}
+          </div>
+        </GuideAccordion>
       </section>
 
       {/* Sección IA y Automatización (13 herramientas reales). */}
@@ -234,11 +250,8 @@ export function PlatformGuide() {
 
       {/* Para cada etapa: Empieza / Crece / Escala → su plan en /planes. */}
       <section id="etapas" aria-label={l.stageTitle} className="scroll-mt-20 border-t border-slate-800/80 py-14 sm:py-20">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.stageTitle}</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-          {l.stageIntro}
-        </p>
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <GuideAccordion title={l.stageTitle} intro={l.stageIntro}>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {stages.map((s) => (
             <article key={s.stage} className="fintech-card flex flex-col p-5 transition-colors duration-200 hover:border-emerald-500/30">
               <h3 className="text-lg font-bold text-slate-50">{s.stage}</h3>
@@ -252,39 +265,45 @@ export function PlatformGuide() {
               </Link>
             </article>
           ))}
-        </div>
+          </div>
+        </GuideAccordion>
       </section>
 
       {/* Cómo empezar */}
       <section aria-label={l.howTitle} className="border-t border-slate-800/80 py-14 sm:py-20">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.howTitle}</h2>
-        <ol className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {steps.map((s) => (
-            <li key={s.n} className="fintech-card p-5 transition-colors duration-200 hover:border-emerald-500/30">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-base font-extrabold tabular-nums text-white shadow-lg shadow-blue-600/25">
-                {s.n}
-              </span>
-              <h3 className="mt-4 text-lg font-bold text-slate-50">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">{s.desc}</p>
-            </li>
-          ))}
-        </ol>
+        <GuideAccordion title={l.howTitle}>
+          <ol className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {steps.map((s) => (
+              <li key={s.n} className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-base font-extrabold tabular-nums text-white shadow-lg shadow-blue-600/25">
+                  {s.n}
+                </span>
+                <h3 className="mt-4 text-lg font-bold text-slate-50">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">{s.desc}</p>
+              </li>
+            ))}
+          </ol>
+        </GuideAccordion>
       </section>
 
-      {/* Preguntas frecuentes completas: la home breve enlaza aquí. */}
+      {/* Preguntas frecuentes completas: la home breve enlaza aquí.
+          Cada pregunta es su propio acordeón (lote C): se escanea
+          por pregunta y la respuesta abre a un toque. */}
       <section id="preguntas-frecuentes" aria-label={l.faqTitle} className="scroll-mt-20 border-t border-slate-800/80 py-14 sm:py-20">
         <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.faqTitle}</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
           {l.faqIntro}
         </p>
-        <dl className="mt-8 space-y-4">
+        <div className="mt-8 space-y-4">
           {faqItems.map((item) => (
-            <div key={item.q} className="fintech-card p-5">
-              <dt className="text-base font-bold text-slate-50">{item.q}</dt>
-              <dd className="mt-1.5 text-sm leading-relaxed text-slate-400">{item.a}</dd>
-            </div>
+            <details key={item.q} className="fintech-card p-5">
+              <summary className="flex min-h-[44px] cursor-pointer items-center text-base font-bold text-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">
+                {item.q}
+              </summary>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{item.a}</p>
+            </details>
           ))}
-        </dl>
+        </div>
       </section>
     </>
   );

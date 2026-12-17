@@ -47,6 +47,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    // Aprende gratis (lote D, 2026-12-16): conocimiento básico
+    // gratuito en 3 rutas, página pública sin sesión.
+    {
+      url: `${base}/aprende`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
     {
       url: `${base}/herramientas/envios`,
       lastModified: new Date(),

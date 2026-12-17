@@ -318,9 +318,14 @@ test("copy de recursos: sin Ecuador, sin salud, sin promesas, sin literales del 
 
 test("cableado: PublicNav, sitemap, sección y persistencia del camino", () => {
   const navSrc = readFileSync(path.join(FRONTEND, "components/PublicNav.tsx"), "utf8");
-  assert.ok(navSrc.includes('{ href: "/recursos", label: t.publicNav.resources, key: "resources" }'), "PublicNav debe tener el ítem Recursos tras Herramientas");
-  assert.ok(navSrc.includes('(item.key === "resources" && pathname === "/recursos")'), "PublicNav debe marcar activo /recursos");
-  assert.equal((navSrc.match(/key: "resources"/g) ?? []).length, 2, "Recursos debe estar en visitante y con sesión");
+  // Lote A (2026-12-16): Recursos salió del menú principal (5 ítems);
+  // vive en el pie y Aprende gratis ocupa su lugar en el menú (el
+  // modelo puro vive en lib/publicNav.ts).
+  const navModel = readFileSync(path.join(FRONTEND, "lib/publicNav.ts"), "utf8");
+  assert.ok(navModel.includes('{ key: "learn", href: "/aprende" }'), "el modelo debe tener el ítem Aprende gratis tras Herramientas");
+  assert.ok(!navModel.includes('"/recursos"'), "Recursos ya no es ítem del menú principal");
+  const footerSrc = readFileSync(path.join(FRONTEND, "components/Footer.tsx"), "utf8");
+  assert.ok(footerSrc.includes('href="/recursos"'), "Recursos vive en el pie de página");
   const sitemapSrc = readFileSync(path.join(FRONTEND, "app/sitemap.ts"), "utf8");
   assert.ok(sitemapSrc.includes("`${base}/recursos`"), "sitemap debe listar /recursos");
   assert.ok(sitemapSrc.includes('priority: 0.9'), "sitemap /recursos debe tener prioridad 0.9");

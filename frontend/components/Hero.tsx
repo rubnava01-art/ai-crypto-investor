@@ -46,13 +46,19 @@ export function Hero({
   children,
 }: HeroProps) {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-[#030712] py-8 sm:py-24">
-      {/* Luz de estudio (estética 2026-12-03): UNA luz cenital suave
-          centrada arriba, sin glows de color (el esmeralda + azul
-          anterior era el look genérico IA). */}
+    <section className="relative overflow-hidden rounded-3xl bg-[#0A0E1A] py-8 sm:py-24">
+      {/* Fondo humano (lote B, 2026-12-16, pedido de Rubén: la página
+          se veía "frontend de IA" y le faltaba un fondo que
+          humanice): luz cálida ámbar/rosa sobre la base azul de la
+          escuela de IA + grano fino de puntos, todo en CSS (sin
+          imágenes pesadas, sin bajar el contraste del texto). */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_22rem_at_50%_-6rem,rgb(148_163_184/0.10),transparent_65%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(56rem_24rem_at_12%_-8rem,rgb(245_158_11/0.16),transparent_62%),radial-gradient(48rem_20rem_at_88%_-4rem,rgb(244_114_182/0.10),transparent_60%),radial-gradient(60rem_22rem_at_50%_-6rem,rgb(148_163_184/0.08),transparent_65%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.35] bg-[radial-gradient(rgb(255_255_255/0.05)_1px,transparent_1px)] [background-size:22px_22px]"
       />
 
       <div

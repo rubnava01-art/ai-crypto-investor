@@ -78,6 +78,24 @@ export function TiendaStorefront() {
         )}
       </div>
 
+      {/* Dos caminos con nombre propio (lote D, 2026-12-16): lo de
+          esta Tienda es pago único (pagas una vez, es tuyo); el
+          sistema completo vive en Planes como plan mensual sin
+          cobro automático. Sin prometer ingresos. */}
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <article className="rounded-xl border border-amber-400/40 bg-amber-400/[0.06] p-4">
+          <h2 className="text-base font-bold text-amber-200">{t.landing.oneTimeTitle}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-slate-300">{t.landing.oneTimeDesc}</p>
+        </article>
+        <article className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+          <h2 className="text-base font-bold text-slate-50">{t.landing.monthlyTitle}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-slate-300">{t.landing.monthlyDesc}</p>
+          <Link href="/planes" className="mt-3 inline-flex min-h-[44px] items-center rounded-lg px-2 py-2 text-sm font-bold text-blue-300 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">
+            {t.landing.priceStripCta}
+          </Link>
+        </article>
+      </div>
+
       <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
         <label className="block">
           <span className="sr-only">{r.searchAria}</span>

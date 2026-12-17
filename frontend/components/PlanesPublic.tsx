@@ -33,8 +33,31 @@ export function PlanesPublic() {
             {p.subtitle}
           </p>
         </header>
+        {/* Dos caminos con nombre propio (lote D, 2026-12-16): pago
+            único para aprender (es tuyo) y plan mensual para el
+            sistema completo, sin cobro automático. */}
+        <section aria-label={t.landing.twoPathsTitle} className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <article className="rounded-xl border border-amber-400/40 bg-amber-400/[0.06] p-4">
+            <h2 className="text-base font-bold text-amber-200">{t.landing.oneTimeTitle}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-300">{t.landing.oneTimeDesc}</p>
+            <a href="/tienda/diplomado-inteligencia-artificial" className="mt-3 inline-flex min-h-[44px] items-center rounded-lg px-2 py-2 text-sm font-bold text-amber-200 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60">
+              {t.landing.oneTimeCta}
+            </a>
+          </article>
+          <article className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+            <h2 className="text-base font-bold text-slate-50">{t.landing.monthlyTitle}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-300">{t.landing.monthlyDesc}</p>
+          </article>
+        </section>
         <PlanesPanel />
-        <PlanesCompare />
+        {/* Lote C: la tabla comparativa repite las tarjetas; va en
+            acordeón «Comparar en detalle» sin perder contenido. */}
+        <details className="fintech-card mt-8 p-5 sm:p-6">
+          <summary className="flex min-h-[44px] cursor-pointer items-center text-lg font-bold text-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">
+            {p.compareToggle}
+          </summary>
+          <PlanesCompare />
+        </details>
       </main>
       <Footer />
     </div>

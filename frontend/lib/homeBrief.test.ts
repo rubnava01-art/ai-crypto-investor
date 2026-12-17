@@ -69,9 +69,11 @@ test("la home breve: saludo, registro, 4 áreas, herramientas y planes resumidos
   // FAQ breve (3) + enlace al completo en Tools.
   assert.ok(landing.includes('href="/herramientas#preguntas-frecuentes"'), "la home enlaza al FAQ completo");
   assert.ok(!landing.includes("faqQ3"), "la 4ª pregunta vive solo en el FAQ completo de Tools");
-  // La nota de simulación se mantiene visible.
+  // La nota de simulación se mantiene visible UNA vez (lote C,
+  // 2026-12-16: antes se repetía en el héroe y en Planes; la
+  // repetición se quitó sin perder el aviso).
   assert.ok(landing.includes("simNote={l.simNote}"), "el héroe conserva la nota de simulación");
-  assert.ok(landing.includes("{l.simNote}"), "la sección de planes conserva la nota de simulación");
+  assert.ok(!landing.includes("{l.simNote}</p>"), "la nota de simulación ya no se duplica en Planes");
 });
 
 test("el contenido movido vive en PlatformGuide, montado en /herramientas", () => {
