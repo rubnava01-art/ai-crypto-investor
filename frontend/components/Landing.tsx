@@ -431,8 +431,8 @@ export function Landing() {
 
         {/* Detrás de GROW: bio corta y profesional con credenciales
             reales. La historia completa, formación y publicaciones
-            viven en /fundador. Sin fotos falsas: monograma RN +
-            recorte del arte de Canva (lazy, fuera del héroe). */}
+            viven en /sobre-el-fundador. Retrato real del fundador
+            (foto suya, 2026-12-17) + arte de Canva de fondo. */}
         <section aria-label={l.founderTitle} className="border-t border-slate-800/80 py-12 sm:py-16">
           <div className="fintech-card relative overflow-hidden p-5 sm:p-6">
             <img
@@ -447,12 +447,14 @@ export function Landing() {
               className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(7_11_20/0.92)_0%,rgb(7_11_20/0.72)_60%,rgb(7_11_20/0.35)_100%)]"
             />
             <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start">
-              <div
-                aria-hidden="true"
-                className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-rose-400 text-2xl font-extrabold tracking-tight text-[#0B0F19]"
-              >
-                RN
-              </div>
+              <img
+                src="/fundador-ruben-sm.webp"
+                alt={l.founderPhotoAlt}
+                width={320}
+                height={320}
+                loading="lazy"
+                className="h-24 w-24 shrink-0 rounded-full object-cover shadow-xl shadow-black/50 ring-2 ring-amber-400/60 sm:h-28 sm:w-28"
+              />
               <div className="min-w-0">
                 <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">{l.founderKicker}</p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.founderTitle}</h2>

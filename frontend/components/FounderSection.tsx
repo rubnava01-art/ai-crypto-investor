@@ -9,7 +9,8 @@ import { useLanguage } from "../lib/i18n";
  * 2022. Sin títulos inflados: la Licenciatura en Marketing (UTN) y
  * el Tecnólogo en Sistemas Computacionales son sus títulos; las
  * publicaciones enlazan a las memorias universitarias en Issuu.
- * Sin foto falsa: monograma RN + arte de marca de Canva. */
+ * Foto real del fundador (retrato suyo, 2026-12-17) + arte de
+ * marca de Canva de fondo. */
 
 const PUBLICATIONS = [
   { titleKey: "pub0Title", descKey: "pub0Desc", href: null },
@@ -48,9 +49,8 @@ export function FounderSection() {
   const experience = [f.exp1, f.exp2, f.exp3, f.exp4, f.exp5];
   return (
     <div className="py-10 sm:py-14">
-      {/* Encabezado: arte de marca (Canva) + monograma RN. Sin foto
-          de stock ni retrato falso; su foto real entrará cuando él
-          la apruebe y la mande en alta resolución. */}
+      {/* Encabezado: arte de marca (Canva) de fondo + retrato real
+          del fundador (foto suya en blanco y negro, 2026-12-17). */}
       <div className="fintech-card relative overflow-hidden p-5 sm:p-8">
         <img
           src="/fundador-grow.webp"
@@ -62,12 +62,13 @@ export function FounderSection() {
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(7_11_20/0.94)_0%,rgb(7_11_20/0.75)_60%,rgb(7_11_20/0.35)_100%)]"
         />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start">
-          <div
-            aria-hidden="true"
-            className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-rose-400 text-3xl font-extrabold tracking-tight text-[#0B0F19]"
-          >
-            RN
-          </div>
+          <img
+            src="/fundador-ruben.webp"
+            alt={f.photoAlt}
+            width={640}
+            height={945}
+            className="w-36 shrink-0 rounded-2xl object-cover shadow-2xl shadow-black/60 ring-1 ring-amber-400/50 sm:w-44"
+          />
           <div className="min-w-0">
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">{f.kicker}</p>
             <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-50 sm:text-4xl">{f.title}</h1>

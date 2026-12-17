@@ -1555,6 +1555,7 @@ export const dictEsCore = {
   "platformPathDesc": "Acceso a herramientas y gestión empresarial mediante suscripción.",
   "founderTitle": "Detrás de GROW",
   "founderKicker": "Una idea. Una visión. Una plataforma en construcción.",
+  "founderPhotoAlt": "Rubén Navarrete, fundador de GROW Business Platform",
   "founderRole": "Founder · Entrepreneur · Business & Marketing Strategist",
   "founderCreds": "Licenciatura en Marketing (UTN) · Tecnólogo en Sistemas Computacionales · Autor de «Océano del Marketing Digital» · Coautor científico y ponente internacional (UTN, Columbia University, Portugal) · Fundador de NEST Marketing Digital",
   "founderCta": "Conoce al fundador",
@@ -1642,7 +1643,8 @@ export const dictEsCore = {
   "ctaDesc": "Aprende, crea, experimenta y gestiona tu negocio en un solo lugar. Empieza gratis: 14 días de prueba, sin cobro automático.",
   "ctaPrimary": "Crear cuenta gratis",
   "ctaSecondary": "Explorar la plataforma",
-  "artAlt": "Escalones de luz cálida ascendiendo: la ruta de crecimiento detrás de GROW"
+  "artAlt": "Escalones de luz cálida ascendiendo: la ruta de crecimiento detrás de GROW",
+  "photoAlt": "Rubén Navarrete, fundador de GROW Business Platform, retrato en blanco y negro con traje"
  },
  "publicNav": {
   "home": "Inicio",
