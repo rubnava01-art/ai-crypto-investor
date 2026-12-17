@@ -55,7 +55,13 @@ export function Hero({
   children,
 }: HeroProps) {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-[#0A0E1A] py-8 sm:py-24">
+    <section className="relative overflow-hidden rounded-[2rem] border border-white/[0.06] bg-[#0A0E1A] shadow-[0_24px_80px_-24px_rgb(0_0_0/0.7)] px-5 py-8 sm:py-24 sm:px-10">
+      {/* Filete dorado superior (portada elegante, 2026-12-17): un
+          acento fino de marca sin saturar la composición. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgb(245_158_11/0.55),rgb(244_114_182/0.35),transparent)]"
+      />
       {/* Fondo humano (lote B, 2026-12-16, pedido de Rubén: la página
           se veía "frontend de IA" y le faltaba un fondo que
           humanice): luz cálida ámbar/rosa sobre la base azul de la
@@ -102,25 +108,37 @@ export function Hero({
             y la calculadora después; antes la tarjeta de la calculadora
             empujaba los botones fuera de la primera pantalla. */}
         <div className="order-1 min-w-0">
-          <div className="mb-3 flex flex-wrap items-center gap-2">
+          <div className="mb-5 flex flex-wrap items-center gap-3">
             {eyebrow ? (
-              <p className="fintech-eyebrow">{eyebrow}</p>
+              <>
+                <span aria-hidden="true" className="h-px w-10 bg-amber-400/70" />
+                <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-amber-300">
+                  {eyebrow}
+                </p>
+              </>
             ) : null}
           </div>
-          {/* Titular masivo, móvil primero: 36px a 390px, 48px en sm,
-              60px en escritorio. Sin desbordamiento: tracking ajustado
-              y palabras largas con balanceo. */}
-          <h1 className="max-w-3xl text-balance text-4xl font-extrabold leading-[1.05] tracking-tight text-slate-50 sm:text-5xl lg:text-6xl">
+          {/* Titular elegante (2026-12-17): jerarquía refinada con
+              balanceo y un degradado cálido sutil en el texto, sin
+              bajar el contraste (slate-50 → ámbar claro sobre navy). */}
+          <h1 className="max-w-3xl text-balance bg-[linear-gradient(100deg,#f8fafc_55%,#fcd34d_130%)] bg-clip-text text-[2.35rem] font-extrabold leading-[1.04] tracking-[-0.02em] text-transparent sm:text-6xl lg:text-[4.2rem]">
             {title}
           </h1>
           {subtitle ? (
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
               {subtitle}
             </p>
           ) : null}
           {tagline ? (
-            <p className="mt-3 max-w-2xl text-base font-bold tracking-tight text-amber-300 sm:text-lg">
-              {tagline}
+            <p className="mt-4 flex max-w-xl flex-wrap items-center gap-x-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-slate-300">
+              {tagline.split("·").map((part, i, arr) => (
+                <span key={part} className="inline-flex items-center gap-2">
+                  <span>{part.trim()}</span>
+                  {i < arr.length - 1 ? (
+                    <span aria-hidden="true" className="text-amber-400">·</span>
+                  ) : null}
+                </span>
+              ))}
             </p>
           ) : null}
           {/* Doble CTA con el sistema de botones: primario sólido de
@@ -128,12 +146,12 @@ export function Hero({
               ocupan todo el ancho para un objetivo táctil cómodo; en
               escritorio vuelven a su ancho natural. */}
           <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
-            <Link href={primaryHref} className="fintech-btn fintech-btn-primary w-full justify-center sm:w-auto">
+            <Link href={primaryHref} className="fintech-btn fintech-btn-primary w-full justify-center sm:w-auto px-7 py-3.5 text-[15px] [border-radius:999px]">
               {primaryLabel}
             </Link>
             {secondaryButton ??
               (secondaryLabel && secondaryHref ? (
-                <Link href={secondaryHref} className="fintech-btn fintech-btn-secondary w-full justify-center sm:w-auto">
+                <Link href={secondaryHref} className="fintech-btn fintech-btn-secondary w-full justify-center sm:w-auto px-7 py-3.5 text-[15px] [border-radius:999px]">
                   {secondaryLabel}
                 </Link>
               ) : null)}

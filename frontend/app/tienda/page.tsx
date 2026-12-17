@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PublicNav } from "../../components/PublicNav";
 import { TiendaStorefront } from "../../components/TiendaStorefront";
 import { Footer } from "../../components/Footer";
+import { shareMetadata } from "../../lib/seo";
 
 /** Escaparate público /tienda (2026-12-03). SIN ModuleShell: esa
  * envoltura redirige a /login sin token y mataría la página para
@@ -12,10 +13,11 @@ import { Footer } from "../../components/Footer";
 export async function generateMetadata(): Promise<Metadata> {
   const { dictEs } = await import("../../lib/i18n/es");
   const r = dictEs.tienda;
-  return {
+  return shareMetadata({
     title: r.pageMetaTitle,
     description: r.pageMetaDesc,
-  };
+    path: "/tienda",
+  });
 }
 
 export default function TiendaPage() {

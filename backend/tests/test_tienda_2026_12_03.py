@@ -70,8 +70,14 @@ def test_public_list_only_activo_and_seed_present(client):
     assert ebook["stock"] is None
     assert ebook["available"] is True
     assert ebook["category"] == "Guías digitales"
-    assert ebook["images"] == []
-    assert ebook["main_image"] is None
+    # Portada de marca sincronizada al arrancar (2026-12-17): el
+    # producto ya no sale sin imagen.
+    assert ebook["images"] == [
+        "https://crypto-investor-web.onrender.com/productos/manual-ia-para-emprendedores.svg"
+    ]
+    assert ebook["main_image"] == (
+        "https://crypto-investor-web.onrender.com/productos/manual-ia-para-emprendedores.svg"
+    )
     assert ebook["external_url"] == "https://go.hotmart.com/B107872670I"
     assert ebook["servicio"] is None
     # Services: no price, no external URL, servicio set.

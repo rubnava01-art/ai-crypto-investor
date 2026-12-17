@@ -4,6 +4,7 @@ import { HerramientasSection } from "../../components/HerramientasSection";
 import { PlatformGuide } from "../../components/PlatformGuide";
 import { Footer } from "../../components/Footer";
 import { herramientasFaqJsonLd } from "../../lib/herramientasSeo";
+import { shareMetadata } from "../../lib/seo";
 
 /** Página pública /herramientas (TBT-Herramientas, FASE 2, C-1, 2026-11-24).
  * SIN ModuleShell: esa envoltura redirige a /login sin token y mataría la
@@ -22,18 +23,11 @@ export async function generateMetadata(): Promise<Metadata> {
   // (mismo criterio que el resto de páginas públicas, sin metadata i18n).
   const { dictEs } = await import("../../lib/i18n/es");
   const h = dictEs.herramientas;
-  return {
-    alternates: {
-      canonical: "https://crypto-investor-web.onrender.com/herramientas",
-      languages: {
-        es: "https://crypto-investor-web.onrender.com/herramientas",
-        en: "https://crypto-investor-web.onrender.com/herramientas",
-        "x-default": "https://crypto-investor-web.onrender.com/herramientas",
-      },
-    },
+  return shareMetadata({
     title: h.pageMetaTitle,
     description: h.pageMetaDesc,
-  };
+    path: "/herramientas",
+  });
 }
 
 export default async function HerramientasPage() {

@@ -73,11 +73,11 @@ export const metadata: Metadata = {
     siteName: "Grow Business Platform",
     locale: "es_MX",
     type: "website",
-    // og.png 1200×630 generada desde el logo (Fase 4): título + "Simulación",
+    // og.jpg 1200×630 (2026-12-17): arte Canva de la escalera de luz +
     // sin métricas inventadas.
     images: [
       {
-        url: "/og.png",
+        url: "/og.jpg",
         width: 1200,
         height: 630,
         alt: "Grow Business Platform — Simulación, sin dinero real",
@@ -89,7 +89,7 @@ export const metadata: Metadata = {
     title: "Grow Business Platform — Invierte, estudia y crea",
     description:
       "Grow Business Platform: inversión en cripto en simulación (BTC/ETH), academia, NEST Forge AI (logos, mockups, copies y tendencias), CRM, facturas e inventario.",
-    images: ["/og.png"],
+    images: ["/og.jpg"],
   },
   // Verificación de Search Console: solo se emite si el dueño define
   // NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION con el código de Google.

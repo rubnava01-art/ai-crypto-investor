@@ -111,11 +111,11 @@ test("ninguna capa a pantalla completa tapa la bienvenida antes de hidratar", ()
 });
 
 test("el copy de bienvenida y prueba es honesto en es/en", () => {
-  const es = readSrc("lib/i18n/es.ts");
+  const es = readSrc("lib/i18n/es-core.ts");
   const en = readSrc("lib/i18n/en.ts");
-  assert.ok(es.includes('eyebrow: "Bienvenido a Grow Business Platform"'));
+  assert.ok(es.includes('"eyebrow": "Bienvenido a Grow Business Platform"'));
   assert.ok(en.includes('eyebrow: "Welcome to Grow Business Platform"'));
-  assert.ok(es.includes('ctaStartFree: "Empieza 14 días gratis"'));
+  assert.ok(es.includes('"ctaStartFree": "Empieza 14 días gratis"'));
   assert.ok(en.includes('ctaStartFree: "Start 14 days free"'));
   assert.ok(es.includes("Activación inmediata: tu prueba de 14 días empieza al registrarte"));
   assert.ok(en.includes("Immediate activation: your 14-day trial starts when you sign up"));

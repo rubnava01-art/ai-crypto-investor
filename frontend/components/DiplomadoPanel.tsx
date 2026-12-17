@@ -27,6 +27,7 @@ import {
 } from "../lib/diplomado";
 import { useLanguage } from "../lib/i18n";
 import { buildCertificateHtml, certificateDateLine } from "../lib/certificado";
+import { DIPLOMADO_COVER } from "../lib/productImages";
 import { Panel } from "./Panel";
 
 const STORAGE_KEY = "gbp-diplomado-ia-progress-v1";
@@ -259,6 +260,16 @@ export function DiplomadoPanel() {
           </span>
         }
       >
+        {/* Portada del Diplomado (2026-12-17): arte generado con
+            Canva (escalera de luz hacia una red neuronal, sin texto
+            ni personas), WebP ligero de 40 kB. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={DIPLOMADO_COVER}
+          alt={d.coverAlt.replace("{name}", d.panelTitle)}
+          loading="lazy"
+          className="mb-4 aspect-[16/10] w-full rounded-2xl border border-fuchsia-900/40 object-cover"
+        />
         <p className="text-sm leading-relaxed text-zinc-300">{d.intro}</p>
         <p className="mt-2 text-sm font-semibold text-zinc-100">
           {precio !== null ? d.precioSimbolico.replace("{precio}", precio) : d.precioEnCatalogo}

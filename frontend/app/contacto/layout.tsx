@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     url: "https://crypto-investor-web.onrender.com/contacto",
     locale: "es_MX",
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Grow Business Platform — Simulación, sin dinero real" }],
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Grow Business Platform — Simulación, sin dinero real" }],
   },
 };
 

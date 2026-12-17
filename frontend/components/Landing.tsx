@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import { PublicNav } from "./PublicNav";
-import { HERRAMIENTAS } from "../lib/herramientas";
+import { HERRAMIENTAS_COUNT } from "../lib/herramientas-count";
 import { PLAN_KEYS } from "../lib/planes";
 import { SkipLink } from "./ui";
 import { Footer } from "./Footer";
@@ -13,22 +13,19 @@ import { GuestTrialButton } from "./GuestTrial";
 import { TrustStrip } from "./TrustStrip";
 
 /** Home pública de Grow Business Platform — narrativa de ecosistema
- * (2026-12-16, propuesta aprobada por Rubén con veredictos en
- * analisis-narrativa-home-2026-12-16.md).
+ * (2026-12-16) con recorte puntual (2026-12-17, orden de Rubén:
+ * menos texto, sin sección de Herramientas ni explicación de
+ * metodología en la home).
  *
- * La home ya no vende una colección de herramientas: presenta GROW
- * como un ecosistema para aprender, invertir por simulación, crear y
- * gestionar. Orden: héroe (promesa + tagline + arte de Canva + CTA
- * principal «Regístrate gratis» y secundario «Explorar la
- * plataforma», con la prueba sin registro de 15 min como acción
- * menor) → franja de confianza con cifras reales unificadas (33
- * herramientas derivadas del catálogo, 4 pilares, 14 días, 2
- * idiomas) → 4 pilares una sola vez (INVEST / LEARN / CREATE /
- * MANAGE) → metodología Aprende → Experimenta → Construye →
- * Gestiona → Tecnología para emprendedores + tarjeta de herramientas
- * → UNA sección transparente de simulación → dos caminos (Academia
- * pago único vs GROW Platform planes) → Detrás de GROW (bio corta;
- * la historia completa vive en /fundador) → FAQ breve → cierre.
+ * Orden: héroe elegante (promesa + línea de confianza + arte de
+ * Canva + CTA «Empieza 14 días gratis» y «Explorar la plataforma»,
+ * con la prueba sin registro de 15 min como acción menor) → franja
+ * de confianza (33 herramientas, 14 días) → 4 pilares una sola vez
+ * (INVEST / LEARN / CREATE / MANAGE) con un solo enlace a
+ * /herramientas → capturas reales → UNA sección transparente de
+ * simulación → dos caminos (Academia pago único vs GROW Platform
+ * planes) → Detrás de GROW (bio corta; la historia completa vive en
+ * /sobre-el-fundador) → FAQ breve → cierre.
  *
  * Fuera de la home (propuesta aceptada): «para quién es/no es»,
  * «proyecto unipersonal», repeticiones de 14 días y de dinero-real,
@@ -138,15 +135,6 @@ export function Landing() {
     { id: "pilar-crear", brand: l.pillarCreateBrand, icon: "create" as const, title: l.modCrearTitle, desc: l.modCrearDesc, href: "/login?next=/crear" },
     { id: "pilar-gestionar", brand: l.pillarManageBrand, icon: "manage" as const, title: l.modGestionarTitle, desc: l.modGestionarDesc, href: "/login?next=/crm" },
   ];
-  // Metodología en 4 pasos: Aprende → Experimenta → Construye →
-  // Gestiona (reemplaza el Método Grow de 3 pasos de los lotes A–D).
-  const methodSteps = [
-    { n: "1", title: l.methodStep1Title, desc: l.methodStep1Desc },
-    { n: "2", title: l.methodStep2Title, desc: l.methodStep2Desc },
-    { n: "3", title: l.methodStep3Title, desc: l.methodStep3Desc },
-    { n: "4", title: l.methodStep4Title, desc: l.methodStep4Desc },
-  ];
-  const techBullets = [l.tech1, l.tech2, l.tech3, l.tech4, l.tech5];
   // Planes resumidos: nombre, precio y etiqueta de t.planes (una
   // sola fuente; ningún precio escrito a mano aquí). El detalle con
   // beneficios y la tabla comparativa vive en /planes.
@@ -226,7 +214,7 @@ export function Landing() {
   // 14 días de prueba gratis. «28 módulos», «4 pilares» y «2 idiomas»
   // salieron como cifras del hero. Nada de usuarios ni volumen.
   const trustItems = [
-    { value: String(HERRAMIENTAS.length), label: l.trustModulesLabel },
+    { value: String(HERRAMIENTAS_COUNT), label: l.trustModulesLabel },
     { value: "14", label: l.trustTrialLabel },
   ];
 
@@ -271,19 +259,6 @@ export function Landing() {
           </div>
         </section>
 
-        {/* Atajo visible desde el héroe hacia los planes: prueba
-            gratis prominente + enlace al ancla #planes. */}
-        <p className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center">
-          <span className="rounded-full bg-emerald-500/15 px-3.5 py-1.5 text-sm font-bold text-emerald-300">
-            {p.trialBadge}
-          </span>
-          <a
-            href="#planes"
-            className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-base font-bold text-blue-300 transition-colors hover:text-blue-200 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
-          >
-            {l.priceStripCta}
-          </a>
-        </p>
 
         {/* Franja de confianza: solo cifras reales verificables. */}
         <TrustStrip items={trustItems} ariaLabel={l.trustStripAria} />
@@ -329,28 +304,11 @@ export function Landing() {
           </p>
         </section>
 
-        {/* Metodología: Aprende → Experimenta → Construye → Gestiona. */}
-        <section aria-label={l.whoMethodTitle} className="border-t border-slate-800/80 py-12 sm:py-16">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.whoMethodTitle}</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">{l.methodIntro}</p>
-          <ol className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {methodSteps.map((s) => (
-              <li key={s.n} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-sm font-extrabold tabular-nums text-[#0B0F19]">
-                  {s.n}
-                </span>
-                <p className="mt-3 text-base font-bold text-slate-50">{s.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-slate-400">{s.desc}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
 
         {/* Capturas reales del producto (2026-12-16): tomadas del
             sitio real, sin mockups. Lazy: fuera del héroe. */}
         <section aria-label={l.shotsTitle} className="border-t border-slate-800/80 py-12 sm:py-16">
           <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.shotsTitle}</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">{l.shotsIntro}</p>
           <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
             <img
               src="/shot-home.webp"
@@ -379,34 +337,6 @@ export function Landing() {
           </div>
         </section>
 
-        {/* Tecnología para emprendedores + tarjeta de herramientas
-            (conteo derivado del catálogo, nunca a mano). */}
-        <section aria-label={l.techTitle} className="border-t border-slate-800/80 py-12 sm:py-16">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.techTitle}</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">{l.techIntro}</p>
-          <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {techBullets.map((b) => (
-              <li key={b} className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-semibold text-slate-200">
-                {b}
-              </li>
-            ))}
-            <li className="rounded-xl border border-amber-400/40 bg-amber-400/[0.06] px-4 py-3 text-sm font-bold text-amber-200">
-              {l.toolsCardTitle.replace("{count}", String(HERRAMIENTAS.length))}
-            </li>
-          </ul>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-400">{l.toolsCardDesc}</p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Link href="/herramientas" className={CTA_CLASS}>
-              {l.toolsCardCta}
-            </Link>
-            <Link
-              href="/aprende"
-              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-amber-400/50 bg-amber-400/10 px-5 py-3 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60 sm:w-auto"
-            >
-              {l.learnCta}
-            </Link>
-          </div>
-        </section>
 
         {/* Transparencia de simulación: UNA sección consolidada (antes
             el aviso se repetía en 3–4 bloques). La línea legal del
@@ -528,7 +458,6 @@ export function Landing() {
                 <p className="mt-0.5 text-sm font-medium text-amber-300">{l.founderRole}</p>
                 <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">{l.whoStory}</p>
                 <p className="mt-3 max-w-2xl text-sm font-semibold leading-relaxed text-slate-200">{l.founderCreds}</p>
-                <p className="mt-3 max-w-2xl text-sm italic leading-relaxed text-slate-300">«{l.founderQuote}»</p>
                 <Link
                   href="/sobre-el-fundador"
                   className="mt-4 inline-flex min-h-[44px] items-center rounded-lg px-3 py-2.5 text-sm font-bold text-amber-200 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"

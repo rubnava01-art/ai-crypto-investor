@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PublicNav } from "../../components/PublicNav";
 import { FounderSection } from "../../components/FounderSection";
 import { Footer } from "../../components/Footer";
+import { shareMetadata } from "../../lib/seo";
 
 /** Página pública /sobre-el-fundador (narrativa 2026-12-16): «Sobre el
  * fundador» con la historia completa, formación, publicaciones y
@@ -11,14 +12,11 @@ import { Footer } from "../../components/Footer";
 export async function generateMetadata(): Promise<Metadata> {
   const { dictEs } = await import("../../lib/i18n/es");
   const f = dictEs.fundador;
-  return {
-    alternates: {
-      canonical: "https://crypto-investor-web.onrender.com/sobre-el-fundador",
-      languages: { es: "https://crypto-investor-web.onrender.com/sobre-el-fundador", en: "https://crypto-investor-web.onrender.com/sobre-el-fundador", "x-default": "https://crypto-investor-web.onrender.com/sobre-el-fundador" },
-    },
+  return shareMetadata({
     title: f.pageMetaTitle,
     description: f.pageMetaDesc,
-  };
+    path: "/sobre-el-fundador",
+  });
 }
 
 export default function FundadorPage() {

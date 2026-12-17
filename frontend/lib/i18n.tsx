@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
-import { dictEs } from "./i18n/es";
+import { createContext, useContext, useEffect, useMemo, useState, useCallback, type ReactNode } from "react";
+import { dictEsCore, ES_APP_KEYS } from "./i18n/es-core";
 import type { Dictionary, Lang, NavKey } from "./i18n/types";
 
 export type { Dictionary, Lang, NavKey } from "./i18n/types";
@@ -16,27 +16,53 @@ type LanguageCtx = {
 
 const Ctx = createContext<LanguageCtx | null>(null);
 
-/** Proveedor de idioma (Fase 4): el diccionario español viaja en el bundle
- * principal y el inglés se carga bajo demanda con import() dinámico al
- * elegir EN (o al restaurar una preferencia EN guardada), para no incluir
- * ambos idiomas en cada página. El primer render es siempre español para
- * no romper la hidratación; mientras el diccionario EN carga, se sigue
- * mostrando español. Las cadenas españolas son byte-idénticas a antes.
- * El idioma también se refleja en <html lang> (antes hardcodeado a "es").
+/** Proveedor de idioma (Fase 4 + F-5 con fallback, 2026-12-17).
  *
- * F-5 (2026-11-14, Agente 2) — REVERTIDO: se intentó cargar también el
- * ES con import() dinámico y el build pasó (First Load de / bajó de 176
- * a 137 kB), pero el HTML SSR de / salió vacío: 0 role="status", 0
- * animate-pulse, 0 "Cargando" (antes 8/15/8), porque el provider no
- * renderiza hijos sin diccionario y en SSR el import() no corre. El
- * primer render pasaba de skeleton a página en blanco hasta cargar el
- * chunk ES. Sin fallback embebido no hay forma de diferir el ES sin
- * romper el primer render; queda en backlog (ver registro de ejecución).
- * NO reintentarlo sin un diseño con fallback o Suspense verificado en
- * navegador real. */
+ * El intento F-5 de 2026-11-14 se revirtió porque el provider no
+ * renderizaba hijos sin diccionario y el SSR salía en blanco. Este
+ * diseño lo corrige con fallback embebido: el núcleo público del
+ * diccionario español (shell, landing, login, tienda, planes,
+ * herramientas y demás páginas públicas) viaja en el bundle
+ * principal y cubre el primer pintado SSR completo; los namespaces
+ * de paneles autenticados se cargan con import() tras montar y se
+ * fusionan. Mientras llegan, cada namespace app es un Proxy que
+ * devuelve "" — los paneles solo se montan tras resolver la sesión,
+ * y ningún acceso revienta. El inglés sigue cargando bajo demanda
+ * al elegir EN. Las cadenas son byte-idénticas a antes. */
+const EMPTY_NS: Record<string, string> = new Proxy(
+  {},
+  { get: () => "" },
+);
+
+function buildEsDict(app: Record<string, unknown> | null): Dictionary {
+  const merged: Record<string, unknown> = { ...dictEsCore };
+  for (const key of ES_APP_KEYS) {
+    merged[key] = (app?.[key] as Record<string, string> | undefined) ?? EMPTY_NS;
+  }
+  return merged as Dictionary;
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("es");
   const [dictEn, setDictEn] = useState<Dictionary | null>(null);
+  const [dictEsApp, setDictEsApp] = useState<Record<string, unknown> | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    import("./i18n/es-app")
+      .then((m) => {
+        if (!cancelled) setDictEsApp(m.dictEsApp as Record<string, unknown>);
+      })
+      .catch(() => {
+        // Sin chunk app: los paneles muestran "" hasta el próximo
+        // intento de navegación; el núcleo público nunca se rompe.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const dictEs = useMemo(() => buildEsDict(dictEsApp), [dictEsApp]);
 
   const loadEn = useCallback(async () => {
     if (dictEn) return;

@@ -42,8 +42,8 @@ test("cifras unificadas: 33 herramientas reales, sin «28 módulos»", () => {
   assert.equal(HERRAMIENTAS.length, 33);
   const landing = readSrc("components/Landing.tsx");
   assert.ok(
-    landing.includes('value: String(HERRAMIENTAS.length), label: l.trustModulesLabel'),
-    "la franja de confianza deriva el conteo del catálogo",
+    landing.includes('value: String(HERRAMIENTAS_COUNT), label: l.trustModulesLabel'),
+    "la franja de confianza usa el conteo ligero verificado contra el catálogo",
   );
   assert.ok(!landing.includes("landingModuleKeys"), "la home ya no muestra el conteo de módulos");
   for (const [lang, dict] of [
@@ -169,11 +169,10 @@ test("certificados en toda la Academia: sección por curso + explicación", () =
 test("claves nuevas de la narrativa en es y en, sin promesas de ingresos", () => {
   const banned = /ganar[aá]s|dinero seguro|rentabilidad garantizada|ingresos garantizados|guaranteed (income|profits)/i;
   const keys = [
-    "heroTagline", "ctaExplore", "brandTagline", "pillarsCta", "methodIntro",
-    "methodStep1Title", "methodStep2Title", "methodStep3Title", "methodStep4Title",
-    "techTitle", "techIntro", "simSectionTitle", "simSectionBody",
+    "heroTagline", "ctaExplore", "brandTagline", "pillarsCta",
+    "simSectionTitle", "simSectionBody",
     "academiaPathTitle", "academiaPathDesc", "platformPathTitle", "platformPathDesc",
-    "founderTitle", "founderKicker", "founderRole", "founderCreds", "founderQuote", "founderCta",
+    "founderTitle", "founderKicker", "founderRole", "founderCreds", "founderCta",
     "finalSteps", "finalWelcome", "heroArtAlt",
   ];
   for (const [lang, dict] of [

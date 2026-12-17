@@ -528,7 +528,9 @@ function LoginPageInner() {
           </button>
         </div>
         <label className="mb-4 block">
-          <span className="mb-1.5 block text-sm font-semibold text-slate-200">{t.login.userLabel}</span>
+          <span className="mb-1.5 block text-sm font-semibold text-slate-200">
+            {mode === "login" ? t.login.userOrEmailLabel : t.login.userLabel}
+          </span>
           <span className="relative block">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" strokeWidth={1.5} stroke="currentColor" className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
@@ -546,7 +548,7 @@ function LoginPageInner() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder={t.login.userPlaceholder}
+              placeholder={mode === "login" ? t.login.userOrEmailPlaceholder : t.login.userPlaceholder}
               maxLength={64}
               required
             />

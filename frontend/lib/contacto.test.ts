@@ -81,11 +81,11 @@ test("ContactoForm: ?producto= pre-rellena el mensaje como solicitud de pedido (
   // La plantilla i18n debe decir «solicitud de pedido» y negar la compra
   // completada, en ambos idiomas.
   for (const lang of ["es", "en"] as const) {
-    const dict = readFileSync(new URL(`./i18n/${lang}.ts`, import.meta.url), "utf8");
+    const dict = readFileSync(new URL(lang === "es" ? "./i18n/es-core.ts" : "./i18n/en.ts", import.meta.url), "utf8");
     assert.ok(dict.includes("formProductoOrder"), `falta formProductoOrder en ${lang}.ts`);
     assert.ok(dict.includes("formProductoPrefillNote"), `falta formProductoPrefillNote en ${lang}.ts`);
   }
-  const es = readFileSync(new URL("./i18n/es.ts", import.meta.url), "utf8");
+  const es = readFileSync(new URL("./i18n/es-core.ts", import.meta.url), "utf8");
   assert.ok(es.includes("solicitud de pedido"), "la plantilla ES debe decir «solicitud de pedido»");
   assert.ok(es.includes("no una compra completada"), "la plantilla ES debe negar la compra completada");
 });

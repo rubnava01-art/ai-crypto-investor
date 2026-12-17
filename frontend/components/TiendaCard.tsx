@@ -20,6 +20,7 @@ import type { TiendaProduct } from "../lib/api/types";
 import { SERVICIO_CONTACTO_HREF } from "../lib/contacto";
 import { formatMoney } from "../lib/format";
 import { TIENDA_DIPLOMADO_SLUG, tiendaProductoContactoHref } from "../lib/tienda";
+import { productCover } from "../lib/productImages";
 
 /** CTA de compra/cotización de un artículo (misma regla en tarjeta y
  * detalle): la etiqueta y el destino dependen del tipo y del precio.
@@ -46,7 +47,10 @@ export function TiendaCard({ p }: { p: TiendaProduct }) {
   const r = t.tienda;
   const locale = lang === "en" ? "en-US" : "es-MX";
   const [imgError, setImgError] = useState(false);
-  const main = p.main_image ?? p.images[0] ?? null;
+  // Portada (2026-12-17): imagen del API si existe; si no, la
+  // portada de marca del slug (Canva para el Diplomado, SVG propio
+  // para el resto), nunca un bloque vacío para productos conocidos.
+  const main = p.main_image ?? p.images[0] ?? productCover(p.slug);
   const cta = tiendaCta(p);
   const stock = tiendaStockKey(p);
   // M1: available=false oculta el CTA pero el producto sigue listado;
@@ -59,7 +63,7 @@ export function TiendaCard({ p }: { p: TiendaProduct }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={main}
-            alt=""
+            alt={r.coverAlt.replace("{name}", p.name)}
             loading="lazy"
             onError={() => setImgError(true)}
             className="aspect-[16/10] w-full object-cover"

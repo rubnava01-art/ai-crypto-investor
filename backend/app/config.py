@@ -20,6 +20,16 @@ class Settings(BaseSettings):
     admin_username: str = "admin"
     # Set ADMIN_PASSWORD_HASH (bcrypt) in production. If unset, dev default is used.
     admin_password_hash: str = ""
+    # Recuperación del dueño (2026-12-17): si el admin pierde su clave
+    # no había ninguna vía de vuelta (solo un admin puede resetear
+    # claves y el sembrado nunca sobrescribe la fila existente). Con
+    # ADMIN_RESET_PASSWORD + ADMIN_RESET_NONCE definidos en el
+    # entorno (Render), el arranque aplica el reseteo UNA vez por
+    # nonce: fija la clave nueva, revoca tokens y limpia el bloqueo
+    # de login del admin. Cambiar el nonce permite repetirlo; sin
+    # nonce nuevo, reiniciar no vuelve a tocar la clave.
+    admin_reset_password: str = ""
+    admin_reset_nonce: str = ""
 
     # Trading modes. Real mode is HARD-DISABLED in Phase 1.
     real_trading_enabled: bool = False

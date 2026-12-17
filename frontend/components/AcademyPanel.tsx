@@ -15,6 +15,7 @@ import { isFreePrice } from "../lib/format";
 import { useCancelled } from "../lib/useLoad";
 import { safeHttpHref } from "../lib/urls";
 import { buildCertificateHtml, certificateDateLine } from "../lib/certificado";
+import { productCover } from "../lib/productImages";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-2 focus-visible:ring-emerald-500/40";
@@ -592,6 +593,17 @@ export function AcademyPanel() {
               </span>
             }
           >
+            {productCover(c.slug) && (
+              // Portada del curso (2026-12-17): arte Canva para el
+              // Diplomado, SVG de marca para el resto del catálogo.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={productCover(c.slug) as string}
+                alt={t.academy.coverAlt.replace("{name}", c.title)}
+                loading="lazy"
+                className="mb-3 aspect-[16/10] w-full rounded-xl border border-zinc-800 object-cover sm:max-w-md"
+              />
+            )}
             {c.description && <p className="text-sm leading-relaxed text-zinc-300">{c.description}</p>}
             <p className="mt-2 text-xs leading-relaxed text-zinc-400">{c.delivery_note}</p>
             {c.kind === "diplomado" && (

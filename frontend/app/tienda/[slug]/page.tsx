@@ -6,6 +6,8 @@ import { Footer } from "../../../components/Footer";
 import { ApiError } from "../../../lib/api/client";
 import { tiendaApi } from "../../../lib/api/tienda";
 import type { TiendaProduct } from "../../../lib/api/types";
+import { shareMetadata, OG_IMAGE } from "../../../lib/seo";
+import { DIPLOMADO_OG } from "../../../lib/productImages";
 
 /** Detalle público /tienda/[slug] (2026-12-03). Página de servidor,
  * force-dynamic: los slugs viven en el API (el catálogo lo gestiona el
@@ -37,10 +39,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return fallback;
   }
   if (!product) return fallback;
-  return {
+  // Link compartible (2026-12-17): canonical de la ficha + OG/Twitter
+  // con imagen de marca; el Diplomado comparte su propio arte Canva
+  // 1200×630 para que el enlace corto /diplomado se vea profesional.
+  const isDiplomado = product.slug === "diplomado-inteligencia-artificial";
+  return shareMetadata({
     title: product.seo_title || `${product.name} | Grow Business Platform`,
-    description: product.seo_description || product.description || fallback.description,
-  };
+    description: product.seo_description || product.description || r.pageMetaDesc,
+    path: `/tienda/${product.slug}`,
+    image: isDiplomado ? DIPLOMADO_OG : OG_IMAGE,
+    imageAlt: isDiplomado
+      ? "Diplomado de Inteligencia Artificial — Grow Business Platform"
+      : `${product.name} — Grow Business Platform`,
+  });
 }
 
 export default async function TiendaDetailPage({ params }: { params: Promise<{ slug: string }> }) {

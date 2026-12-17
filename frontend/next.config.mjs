@@ -28,6 +28,18 @@ const nextConfig = {
   // Fase 4 (FE11): headers mínimos. Caché larga solo para los MP3 de
   // meditación (contenido estable, servido con preload="none"); sin CSP
   // restrictiva: rompería scripts en línea del runtime de Next.
+  // Link corto del Diplomado (2026-12-17): /diplomado redirige a
+  // la ficha de la Tienda (la ruta canónica con su checkout Square
+  // y su OG propio), para compartirlo fácil en WhatsApp/Threads.
+  async redirects() {
+    return [
+      {
+        source: "/diplomado",
+        destination: "/tienda/diplomado-inteligencia-artificial",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

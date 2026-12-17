@@ -13,13 +13,24 @@ import { useLanguage } from "../lib/i18n";
 import type { TiendaProduct } from "../lib/api/types";
 import { formatMoney } from "../lib/format";
 import { tiendaExternalKind } from "../lib/tienda";
+import { productCover } from "../lib/productImages";
 import { TiendaCard, tiendaCta, tiendaStockKey } from "./TiendaCard";
 
 export function TiendaDetail({ product, related }: { product: TiendaProduct; related: TiendaProduct[] }) {
   const { t, lang } = useLanguage();
   const r = t.tienda;
   const locale = lang === "en" ? "en-US" : "es-MX";
-  const images = product.images.length > 0 ? product.images : product.main_image ? [product.main_image] : [];
+  // Portada (2026-12-17): sin imágenes del API, la portada de marca
+  // del slug encabeza la ficha (Diplomado: arte Canva en WebP).
+  const cover = productCover(product.slug);
+  const images =
+    product.images.length > 0
+      ? product.images
+      : product.main_image
+        ? [product.main_image]
+        : cover
+          ? [cover]
+          : [];
   const [mainIdx, setMainIdx] = useState(0);
   const [imgError, setImgError] = useState(false);
   const main = images[mainIdx] ?? null;
@@ -48,7 +59,7 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={main}
-              alt={product.name}
+              alt={r.coverAlt.replace("{name}", product.name)}
               onError={() => setImgError(true)}
               className="aspect-[16/10] w-full rounded-xl border border-zinc-800 object-cover"
             />

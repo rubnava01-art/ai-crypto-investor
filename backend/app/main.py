@@ -62,6 +62,51 @@ def seed_demo_data() -> None:
         ):
             db.add(SuperAdminGrant(user_id=owner.id))
             db.commit()
+        # Recuperación del dueño (2026-12-17): reseteo de la clave del
+        # admin por variables de entorno, una vez por nonce. Solo quien
+        # controla el entorno (Render) puede dispararlo; el nonce
+        # aplicado queda registrado como hash en SystemEvent para que
+        # un reinicio no lo repita. Revoca tokens y limpia el bloqueo
+        # de login: la clave nueva entra de inmediato.
+        reset_password = getattr(settings, "admin_reset_password", "") or ""
+        reset_nonce = getattr(settings, "admin_reset_nonce", "") or ""
+        if owner is not None and reset_password and reset_nonce:
+            import hashlib as _hashlib
+
+            from app.core.rate_limit import login_lockout
+            from app.core.security import revoke_user_tokens
+
+            nonce_hash = _hashlib.sha256(
+                reset_nonce.encode("utf-8")
+            ).hexdigest()
+            applied = (
+                db.query(SystemEvent)
+                .filter(
+                    SystemEvent.category == "admin_password_reset",
+                    SystemEvent.message == nonce_hash,
+                )
+                .first()
+            )
+            if applied is None:
+                if len(reset_password) < 12:
+                    logger.error(
+                        "ADMIN_RESET_PASSWORD ignorado: debe tener al menos 12 caracteres."
+                    )
+                else:
+                    owner.password_hash = hash_password(reset_password)
+                    revoke_user_tokens(owner)
+                    db.add(
+                        SystemEvent(
+                            level="warning",
+                            category="admin_password_reset",
+                            message=nonce_hash,
+                        )
+                    )
+                    db.commit()
+                    login_lockout.clear_user(owner.username.lower(), db)
+                    logger.warning(
+                        "Clave del admin restablecida por ADMIN_RESET_NONCE (una vez por nonce)."
+                    )
         # Demo read-only "prueba" account (view + tests only, no controls).
         # Decisión de Rubén 2026-11-02: la siembra ocurre SOLO con el flag
         # explícito SEED_DEMO_ACCOUNTS=true Y fuera de producción. En

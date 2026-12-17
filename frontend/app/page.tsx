@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/og.png",
+        url: "/og.jpg",
         width: 1200,
         height: 630,
         alt: "Grow Business Platform — Simulación, sin dinero real",
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
     title: "Grow Business Platform — Ordena tu negocio y aprende a invertir sin arriesgar un peso",
     description:
       "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual. 14 días gratis, sin tarjeta y sin cobro automático.",
-    images: ["/og.png"],
+    images: ["/og.jpg"],
   },
 };
 

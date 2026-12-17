@@ -55,8 +55,12 @@ test("la home breve: saludo, registro, 4 áreas, herramientas y planes resumidos
     assert.ok(landing.includes(`href: "${href}"`), `falta el enlace de área ${href}`);
   }
   assert.ok(landing.includes('l.pillarEnterCta.replace("{area}", pillar.title)'), "CTA de área con su nombre");
-  // Tarjeta a Herramientas con el conteo derivado del catálogo.
-  assert.ok(landing.includes('l.toolsCardTitle.replace("{count}", String(HERRAMIENTAS.length))'), "conteo de herramientas derivado, nunca a mano");
+  // Recorte 2026-12-17 (orden de Rubén): la home ya no trae sección
+  // de Herramientas ni metodología; solo enlaza al catálogo y la
+  // franja de confianza usa el conteo ligero verificado por test.
+  assert.ok(!landing.includes("toolsCardTitle"), "sin tarjeta de herramientas en la home");
+  assert.ok(!landing.includes("whoMethodTitle") && !landing.includes("methodStep"), "sin sección de metodología en la home");
+  assert.ok(landing.includes("String(HERRAMIENTAS_COUNT)"), "conteo ligero de herramientas en la franja");
   assert.ok(landing.includes('href="/herramientas"'), "la home enlaza al catálogo en Tools");
   assert.equal(HERRAMIENTAS.length, 33, "el catálogo sigue en 33 herramientas");
   // Planes resumidos con precios de t.planes y anclas #plan-*.
@@ -131,12 +135,11 @@ test("las claves nuevas de la home breve existen en es y en, sin promesas", () =
     ["es", dictEs],
     ["en", dictEn],
   ] as const) {
-    for (const key of ["pillarEnterCta", "toolsCardTitle", "toolsCardDesc", "toolsCardCta", "faqMoreLink"]) {
+    for (const key of ["pillarEnterCta", "faqMoreLink"]) {
       const value = dict.landing[key];
       assert.ok(typeof value === "string" && value.trim() !== "", `falta landing.${key} en ${lang}`);
       assert.ok(!banned.test(value), `landing.${key} en ${lang} promete de más`);
     }
-    assert.ok(dict.landing.toolsCardTitle.includes("{count}"), `toolsCardTitle en ${lang} lleva el conteo derivado`);
     assert.ok(dict.landing.pillarEnterCta.includes("{area}"), `pillarEnterCta en ${lang} lleva el área`);
     for (const key of ["calculadoraPageMetaTitle", "calculadoraPageMetaDesc", "calculadoraPageSubtitle", "calculadoraPageToolsCta"]) {
       const value = dict.herramientas[key];

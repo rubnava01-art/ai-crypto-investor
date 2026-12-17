@@ -285,5 +285,13 @@ class LoginLockout:
         except Exception:  # noqa: BLE001 - la memoria ya está limpia
             db.rollback()
 
+    def clear_user(self, username: str, db=None) -> None:
+        """Limpia fallos y bloqueo de UNA cuenta (memoria + BD).
+
+        Lo usa la recuperación del dueño por entorno: tras resetear
+        la clave del admin, un bloqueo por intentos fallidos no debe
+        seguir dejándolo fuera con la clave nueva ya correcta."""
+        self.record_success(username, db)
+
 
 login_lockout = LoginLockout()

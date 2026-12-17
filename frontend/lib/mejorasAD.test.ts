@@ -46,7 +46,7 @@ test("B: fondo cálido, Detrás de GROW, metodología y dos caminos (narrativa 2
   assert.ok(landing.includes("l.founderTitle"), "sección Detrás de GROW");
   assert.ok(landing.includes("l.whoStory"), "historia real de Rubén");
   assert.ok(landing.includes('href="/sobre-el-fundador"'), "la home enlaza Sobre el fundador");
-  assert.ok(landing.includes("l.whoMethodTitle"), "metodología Del conocimiento a la acción");
+  assert.ok(!landing.includes("whoMethodTitle"), "recorte 2026-12-17: la metodología salió de la home");
   assert.ok(!landing.includes("forWhoYes") && !landing.includes("forWhoNo"), "para quién es/no ya no vive en la home");
   assert.ok(landing.includes('href="/aprende"'), "la home enlaza Aprende gratis");
   assert.ok(landing.includes("l.oneTimeTitle") && landing.includes("l.monthlyTitle"), "dos caminos de precio");
@@ -98,7 +98,7 @@ test("claves nuevas A–D en es y en, sin promesas de ingresos", () => {
       assert.ok(dict.publicNav[key].trim() !== "", `publicNav.${key} en ${lang}`);
     }
     for (const key of [
-      "whoNameLine", "whoStory", "whoMethodTitle", "whoStep1Title", "whoStep2Title", "whoStep3Title",
+      "whoNameLine", "whoStory",
       "forWhoYesTitle", "forWhoNoTitle", "faqQ5", "faqA5", "faqQ6", "faqA6", "faqQ7", "faqA7",
       "learnCta", "twoPathsTitle", "oneTimeTitle", "oneTimeDesc", "monthlyTitle", "monthlyDesc",
     ] as const) {

@@ -229,6 +229,21 @@ SEED_PRODUCTS: list[tuple[str, str, str, str, int | None, str, str | None, str |
 ]
 
 
+# Portadas de marca (2026-12-17): el frontend sirve una portada por
+# slug (Diplomado: arte Canva en WebP; resto: SVG propio en
+# /productos/<slug>.svg). La semilla fija main_image con la URL
+# absoluta del sitio público para que el escaparate y la ficha la
+# muestren sin edición manual; el validador de imágenes exige
+# http(s), de ahí la URL completa.
+COVER_BASE_URL = "https://crypto-investor-web.onrender.com"
+
+
+def cover_url_for(slug: str) -> str:
+    if slug == DIPLOMADO_SLUG:
+        return f"{COVER_BASE_URL}/diplomado-cover.webp"
+    return f"{COVER_BASE_URL}/productos/{slug}.svg"
+
+
 def seed_store_products(db: Session) -> int:
     """Insert any seed product that is missing (idempotent by slug).
 
@@ -254,6 +269,15 @@ def seed_store_products(db: Session) -> int:
                     row.external_url = url
                     row.description = desc
                     added += 1
+            # Portada (2026-12-17): las filas nacidas sin imagen
+            # reciben su portada de marca; una imagen puesta por el
+            # admin nunca se sobrescribe.
+            row = db.query(StoreProduct).filter(StoreProduct.slug == slug).one()
+            if not row.main_image:
+                row.main_image = cover_url_for(slug)
+                if not row.images:
+                    row.images = [row.main_image]
+                added += 1
             continue
         db.add(
             StoreProduct(
@@ -267,8 +291,8 @@ def seed_store_products(db: Session) -> int:
                 stock=None,  # digital / servicio: sin control de stock
                 available=True,
                 category=category,
-                images=[],
-                main_image=None,
+                images=[cover_url_for(slug)],
+                main_image=cover_url_for(slug),
                 status="activo",
                 seo_title=name,
                 seo_description=desc,

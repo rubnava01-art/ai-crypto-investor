@@ -226,15 +226,32 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
             # 2026-11-13 (M5): el cliente necesita saber cuánto esperar.
             headers={"Retry-After": "60"},
         )
+    # Identificador flexible (2026-12-17): el campo acepta el usuario
+    # O el correo, sin distinguir mayúsculas. Antes el match era
+    # exacto y sensible a mayúsculas: «Admin» (autocapitalización del
+    # móvil) o el correo en vez del usuario devolvían 401 con la
+    # clave correcta, y el dueño quedaba fuera sin pista. El bloqueo
+    # por cuenta se llavea con el username canónico (minúsculas) para
+    # que cambiar de forma de escribirlo no esquive el lockout.
+    identifier = payload.username.strip().lower()
+    user = (
+        db.query(User).filter(func.lower(User.username) == identifier).first()
+    )
+    if user is None:
+        user = (
+            db.query(User)
+            .filter(func.lower(User.email) == identifier)
+            .first()
+        )
+    lockout_key = user.username.lower() if user is not None else identifier
     # Per-account lockout (M3): checked before verifying, so a locked
     # account cannot be brute-forced even with the right password.
-    if login_lockout.locked(payload.username, db):
+    if login_lockout.locked(lockout_key, db):
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Demasiados intentos fallidos. Espera unos minutos.",
             headers={"Retry-After": str(LoginLockout.LOCKOUT_SECONDS)},
         )
-    user = db.query(User).filter(User.username == payload.username).first()
     # B8: verificar siempre la contraseña, también cuando el usuario
     # no existe (contra el hash ficticio), para igualar el tiempo.
     password_ok = (
@@ -243,7 +260,7 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
         else verify_password(payload.password, _dummy_password_hash())
     )
     if user is None or not password_ok:
-        login_lockout.record_failure(payload.username, db)
+        login_lockout.record_failure(lockout_key, db)
         audit(
             db, user, "auth.login_failed", "auth",
             details={"username": payload.username},
@@ -308,7 +325,7 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
                 detail="Se requiere el código de verificación en dos pasos.",
             )
         if not verify_second_factor(db, user, payload.totp_code):
-            login_lockout.record_failure(payload.username, db)
+            login_lockout.record_failure(lockout_key, db)
             audit(
                 db, user, "auth.login_failed", "auth",
                 details={"username": payload.username, "reason": "2fa_failed"},
@@ -317,7 +334,7 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Código de verificación incorrecto.",
             )
-    login_lockout.record_success(payload.username, db)
+    login_lockout.record_success(lockout_key, db)
     # Fase 8 mejoras-v1, tarea 4: estampa el último acceso (base de
     # la reactivación por inactividad). Lo persiste el commit de
     # audit() justo debajo.
