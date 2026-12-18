@@ -20,6 +20,7 @@ Status (cuentas por aprobar, 2026-10-30, decisión del dueño):
 """
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field, field_validator
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.hardening import audit
@@ -284,7 +285,14 @@ def create_user(
     db: Session = Depends(get_db),
 ):
     username = payload.username.strip()
-    if db.query(User).filter(User.username == username).first() is not None:
+    # Nukitch 2026-12-18: unicidad sin distinguir mayúsculas, en
+    # línea con el login (func.lower) y con el registro público.
+    if (
+        db.query(User)
+        .filter(func.lower(User.username) == username.lower())
+        .first()
+        is not None
+    ):
         raise HTTPException(status_code=409, detail="Username already exists")
     want_super = (payload.role or "").strip().lower() == "super_admin"
     if want_super and not is_super_admin(admin, db):
@@ -332,8 +340,16 @@ def update_user(
     if payload.username is not None:
         new_username = payload.username.strip()
         if new_username != user.username:
+            # Nukitch 2026-12-18: choque sin distinguir mayúsculas y
+            # excluyendo la propia fila (renombrar «Maria» a «maria»
+            # es el mismo usuario, no un duplicado).
             clash = (
-                db.query(User).filter(User.username == new_username).first()
+                db.query(User)
+                .filter(
+                    func.lower(User.username) == new_username.lower(),
+                    User.id != user.id,
+                )
+                .first()
             )
             if clash is not None:
                 raise HTTPException(

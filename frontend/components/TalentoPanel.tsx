@@ -68,6 +68,10 @@ export function TalentoPanel() {
   // del API y su etiqueta localizada), para teclear "inactivo" o
   // "inactive" y ver ese grupo sin tocar los botones de filtro, mismo
   // patrón que Usuarios (2026-12-13). Solo filtra en cliente.
+  // Ampliada de nuevo (2026-12-18, Talento): también por la fecha de
+  // ingreso (la misma ISO que muestra la fila, p. ej. "2026-12" para
+  // ver los ingresos de un mes), mismo patrón que la fecha de alta en
+  // Usuarios (2026-12-16). Solo filtra en cliente.
   const visible = useMemo(() => (rows ?? []).filter((r) => {
     if (estadoFilter !== "todos" && r.estado !== estadoFilter) return false;
     const q = query.trim().toLowerCase();
@@ -79,6 +83,7 @@ export function TalentoPanel() {
       r.notas,
       r.estado,
       r.estado === "activo" ? t.talento.estadoActivo : t.talento.estadoInactivo,
+      r.fecha_ingreso ?? "",
     ].join(" ").toLowerCase().includes(q);
   }), [rows, query, estadoFilter, t]);
   // Conteo filtrado (2026-11-21): con búsqueda o filtro activo el badge

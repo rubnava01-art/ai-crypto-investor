@@ -87,6 +87,7 @@ export function Hero({
             alt={bgImage.alt}
             aria-hidden="true"
             fetchPriority="high"
+            decoding="async"
             className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-70"
           />
           <div

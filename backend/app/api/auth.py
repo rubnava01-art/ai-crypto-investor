@@ -256,9 +256,22 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
     # por cuenta se llavea con el username canónico (minúsculas) para
     # que cambiar de forma de escribirlo no esquive el lockout.
     identifier = payload.username.strip().lower()
+    # Nukitch 2026-12-18: resolución determinista. Primero el username
+    # exacto tal como se escribió; solo si no existe, el match sin
+    # distinguir mayúsculas. Sin esto, dos filas que difieran solo en
+    # mayúsculas (creadas antes del registro insensible a mayúsculas)
+    # se resolverían con un .first() de orden no garantizado: la clave
+    # correcta podría fallar contra la fila equivocada y los fallos
+    # bloquearían la cuenta canónica compartida.
     user = (
-        db.query(User).filter(func.lower(User.username) == identifier).first()
+        db.query(User)
+        .filter(User.username == payload.username.strip())
+        .first()
     )
+    if user is None:
+        user = (
+            db.query(User).filter(func.lower(User.username) == identifier).first()
+        )
     if user is None:
         user = (
             db.query(User)
@@ -561,7 +574,18 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
             detail="Verificación incorrecta o vencida. Pide una pregunta nueva.",
         )
     username = payload.username.strip()
-    if db.query(User).filter(User.username == username).first() is not None:
+    # Nukitch 2026-12-18: el duplicado se detecta sin distinguir
+    # mayúsculas, igual que el login resuelve el identificador. Con
+    # el match exacto anterior, «Admin» y «admin» eran dos cuentas
+    # distintas para el registro pero la misma para el login: la
+    # variante quedaba activa al instante (activación inmediata) y
+    # sus fallos de clave bloqueaban la cuenta canónica real.
+    if (
+        db.query(User)
+        .filter(func.lower(User.username) == username.lower())
+        .first()
+        is not None
+    ):
         # B8 (corrida seguridad 2026-11-23): mismo 201 genérico de
         # éxito pendiente aunque el nombre exista (sin crear
         # duplicado): el 409 anterior permitía enumerar usuarios.

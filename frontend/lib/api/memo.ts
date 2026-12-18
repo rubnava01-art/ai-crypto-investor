@@ -145,6 +145,14 @@
 // perfil" queda cubierta por esa invalidación y por el vaciado al
 // cambiar el token, como en Tendencias y Auditor. getUserProfile
 // (perfil de terceros) NO se memoiza.
+// Excepción desde 2026-12-18: las campañas de marketing en
+// lib/api/marketing.ts — el GET filtra por lector (el vinculado solo
+// ve sus campañas, D-01), así que el backend NO le pone
+// Cache-Control a propósito (como /api/users) y solo aplica este
+// memo, que se vacía al cambiar el token; solo el admin escribe y
+// cada mutación invalida el prefijo
+// /api/business/marketing/campanas. Las campañas del portal
+// (/portal/campanas) NO se memoizan: son por cliente vinculado.
 // Talento y
 // Planillas devuelven [] para prueba y la lista completa para admin,
 // pero el memo vive en el navegador de una sola sesión y se vacía al

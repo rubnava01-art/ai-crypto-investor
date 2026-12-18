@@ -85,6 +85,45 @@ export function FounderSection() {
         </div>
       </div>
 
+      {/* Cofundadora (orden de Rubén 2026-12-18): foto real suya y
+          bio breve solo con lo declarado por Rubén — administración,
+          gestión de talento y logística, estudios en Cerritos
+          College, soporte ES/EN y desarrollo estratégico. Sin
+          títulos ni empleadores inventados. */}
+      <section aria-label={f.cofTitle} className="mt-10">
+        <div className="fintech-card p-5 sm:p-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+            <img
+              src="/cofundadora-betsain.webp"
+              srcSet="/cofundadora-betsain-360.webp 360w, /cofundadora-betsain-480.webp 480w, /cofundadora-betsain.webp 640w"
+              sizes="(max-width: 640px) 144px, 176px"
+              alt={f.cofPhotoAlt}
+              width={640}
+              height={1040}
+              loading="lazy"
+              decoding="async"
+              className="w-36 shrink-0 rounded-2xl object-cover shadow-2xl shadow-black/60 ring-1 ring-amber-400/50 sm:w-44"
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">{f.cofTitle}</p>
+              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-50 sm:text-3xl">{f.cofName}</h2>
+              <p className="mt-1 text-sm font-semibold text-amber-300 sm:text-base">{f.cofRole}</p>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">{f.cofBio}</p>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {[f.cofArea1, f.cofArea2, f.cofArea3, f.cofArea4, f.cofArea5].map((area) => (
+                  <li
+                    key={area}
+                    className="rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200"
+                  >
+                    {area}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section aria-label={f.storyTitle} className="mt-10">
         <h2 className="text-2xl font-bold tracking-tight text-slate-50">{f.storyTitle}</h2>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">{f.story1}</p>

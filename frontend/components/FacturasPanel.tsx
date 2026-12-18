@@ -220,17 +220,27 @@ function InvoiceGenerator({ isAdmin }: { isAdmin: boolean }) {
     () => {
       if (saved === null) return null;
       const q = search.trim().toLowerCase();
-      return saved.filter(
-        (inv) =>
-          (!statusFilter || inv.status === statusFilter) &&
-          // Búsqueda ampliada (2026-12-11): también email, teléfono,
-          // notas y conceptos, no solo cliente/número.
-          (!q ||
-            [inv.client_name, inv.number, inv.client_email, inv.client_phone, inv.notes,
-             ...inv.items.map((it) => it.description)].join(" ").toLowerCase().includes(q)),
-      );
+      return saved.filter((inv) => {
+        if (statusFilter && inv.status !== statusFilter) return false;
+        if (!q) return true;
+        // Búsqueda ampliada (2026-12-11): también email, teléfono,
+        // notas y conceptos, no solo cliente/número.
+        // Ampliada de nuevo (2026-12-18, Facturas): también por
+        // estado (valor del API + etiqueta localizada), por el total
+        // de la factura (crudo y formateado, el mismo que muestra la
+        // fila, calculado una sola vez) y por la fecha de creación
+        // (ISO y formateada, p. ej. "2026-12" para ver las de un
+        // mes), mismo patrón que Planillas (2026-12-16) y Usuarios
+        // (2026-12-16). Solo filtra en cliente.
+        const total = totals(inv.items, inv.tax_rate).total;
+        return [inv.client_name, inv.number, inv.client_email, inv.client_phone, inv.notes,
+          inv.status, STATUS_LABEL[inv.status],
+          String(total), money(total),
+          inv.created_at ?? "", fmtDate(inv.created_at, locale) ?? "",
+          ...inv.items.map((it) => it.description)].join(" ").toLowerCase().includes(q);
+      });
     },
-    [saved, statusFilter, search],
+    [saved, statusFilter, search, tt, locale],
   );
   // Con filtro por estado o búsqueda activos el badge muestra
   // "visibles / total", mismo patrón que Talento, Planillas, Clases y

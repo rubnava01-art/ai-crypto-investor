@@ -64,22 +64,49 @@ export const marketingApi = {
     }),
 
   // ---------- Campañas de marketing ----------
+  // Lista casi estática (2026-12-18, velocidad): memo 60 s en cliente
+  // como las citas de arriba, con la ruta completa (con filtros) como
+  // clave para que cada vista tenga su propia entrada. El GET filtra
+  // por lector (el cliente vinculado solo ve sus campañas, D-01), así
+  // que el backend NO le pone Cache-Control a propósito (como
+  // /api/users): solo aplica este memo, que se vacía al cambiar el
+  // token y vive en el navegador de una sola sesión. Solo el admin
+  // escribe; crear/editar/borrar invalida el prefijo, así que tras
+  // guardar nunca se muestra la lista vieja (el panel además recarga
+  // tras cada mutación). Una edición del admin puede tardar hasta
+  // 60 s en verse en la vista de un vinculado, el mismo margen ya
+  // aceptado en Auditor. La señal del llamador (useAsyncLoad al
+  // desmontar) NO se pasa al fetch memoizado: la petición en vuelo es
+  // compartida y abortarla un consumidor dejaría a los demás sin
+  // datos; el hook ya evita escribir tras desmontar con su guarda
+  // `cancelled`. Las campañas del portal (/portal/campanas) NO se
+  // memoizan: son por cliente vinculado.
   listCampaigns: (
     filters?: { status?: string; channel?: string; contact_id?: number },
     opts?: { signal?: AbortSignal },
-  ) =>
-    request<MarketingCampaign[]>(
-      `/api/business/marketing/campanas${qs({
-        status: filters?.status,
-        channel: filters?.channel,
-        contact_id: filters?.contact_id !== undefined ? String(filters.contact_id) : undefined,
-      })}`,
-      { auth: true, retry: true, signal: opts?.signal },
-    ),
+  ) => {
+    const path = `/api/business/marketing/campanas${qs({
+      status: filters?.status,
+      channel: filters?.channel,
+      contact_id: filters?.contact_id !== undefined ? String(filters.contact_id) : undefined,
+    })}`;
+    return catalogMemo.get<MarketingCampaign[]>(path, () =>
+      request<MarketingCampaign[]>(path, { auth: true, retry: true }),
+    );
+  },
   createCampaign: (body: MarketingCampaignInput) =>
-    request<MarketingCampaign>("/api/business/marketing/campanas", { method: "POST", auth: true, body }),
+    request<MarketingCampaign>("/api/business/marketing/campanas", { method: "POST", auth: true, body }).then((res) => {
+      catalogMemo.invalidate("/api/business/marketing/campanas");
+      return res;
+    }),
   updateCampaign: (id: number, body: MarketingCampaignInput) =>
-    request<MarketingCampaign>(`/api/business/marketing/campanas/${id}`, { method: "PUT", auth: true, body }),
+    request<MarketingCampaign>(`/api/business/marketing/campanas/${id}`, { method: "PUT", auth: true, body }).then((res) => {
+      catalogMemo.invalidate("/api/business/marketing/campanas");
+      return res;
+    }),
   deleteCampaign: (id: number) =>
-    request<void>(`/api/business/marketing/campanas/${id}`, { method: "DELETE", auth: true }),
+    request<void>(`/api/business/marketing/campanas/${id}`, { method: "DELETE", auth: true }).then((res) => {
+      catalogMemo.invalidate("/api/business/marketing/campanas");
+      return res;
+    }),
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import { PublicNav } from "./PublicNav";
@@ -9,8 +10,15 @@ import { PLAN_KEYS } from "../lib/planes";
 import { SkipLink } from "./ui";
 import { Footer } from "./Footer";
 import { Hero } from "./Hero";
-import { GuestTrialButton } from "./GuestTrial";
 import { TrustStrip } from "./TrustStrip";
+
+// Velocidad (ronda 2, 2026-12-18): la prueba sin registro trae su
+// diálogo y el cliente API de invitado; es una acción menor bajo el
+// héroe, así que su JS se difiere fuera del First Load de la home.
+const GuestTrialButton = dynamic(
+  () => import("./GuestTrial").then((m) => m.GuestTrialButton),
+  { ssr: false },
+);
 
 /** Home pública de Grow Business Platform — narrativa de ecosistema
  * (2026-12-16) con recorte puntual (2026-12-17, orden de Rubén:
@@ -143,40 +151,14 @@ export function Landing() {
   // Planes resumidos: nombre, precio y etiqueta de t.planes (una
   // sola fuente; ningún precio escrito a mano aquí). El detalle con
   // beneficios y la tabla comparativa vive en /planes.
+  // Ronda 2 (2026-12-18, «tiene mucho texto aún»): los planes van
+  // en una franja de una línea por plan (nombre + precio + registro
+  // con su plan); beneficios y comparativa viven en /planes. Las
+  // anclas #plan-* se conservan para los enlaces desde Herramientas.
   const summaryPlans = [
-    {
-      id: PLAN_CARD_IDS[0],
-      planKey: PLAN_KEYS[0],
-      name: p.nameEsencial,
-      price: p.priceEsencial,
-      tag: p.tagEsencial,
-      benefits: [p.fCrm, p.fFacturas, p.fInventario, p.fCorreos],
-    },
-    {
-      id: PLAN_CARD_IDS[1],
-      planKey: PLAN_KEYS[1],
-      name: p.nameCrecimiento,
-      price: p.priceCrecimiento,
-      tag: p.tagCrecimiento,
-      recommended: true,
-      benefits: [p.includesEsencial, p.fInvertir, p.fEstudiar, p.fCrear],
-    },
-    {
-      id: PLAN_CARD_IDS[2],
-      planKey: PLAN_KEYS[2],
-      name: p.nameTotal,
-      price: p.priceTotal,
-      tag: p.tagTotal,
-      benefits: [p.includesCrecimiento, p.fTalento, p.fPlanillas, p.fAnalisis],
-    },
-  ];
-  // FAQ breve: 2 preguntas de confianza (dinero real y forma de
-  // pago); «quién está detrás» la responde la sección del fundador
-  // justo arriba y el FAQ completo vive en
-  // /herramientas#preguntas-frecuentes.
-  const faqBrief = [
-    { q: l.faqQ1, a: l.faqA1 },
-    { q: l.faqQ6, a: l.faqA6 },
+    { id: PLAN_CARD_IDS[0], planKey: PLAN_KEYS[0], name: p.nameEsencial, price: p.priceEsencial },
+    { id: PLAN_CARD_IDS[1], planKey: PLAN_KEYS[1], name: p.nameCrecimiento, price: p.priceCrecimiento, recommended: true },
+    { id: PLAN_CARD_IDS[2], planKey: PLAN_KEYS[2], name: p.nameTotal, price: p.priceTotal },
   ];
   // Aviso de prueba caducada (?guest=expired, tras 15 min de invitado):
   // se lee de la URL en el cliente, sin useSearchParams (sin Suspense).
@@ -279,9 +261,6 @@ export function Landing() {
             <span aria-hidden="true" className="h-px w-10 shrink-0 bg-amber-400/70" />
             <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.modulesTitle}</h2>
           </div>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-            {l.modulesIntro}
-          </p>
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {pillars.map((pillar) => (
               <article key={pillar.id} id={pillar.id} aria-label={pillar.title} className="fintech-card flex scroll-mt-20 flex-col p-5 transition-colors duration-200 hover:border-amber-400/40">
@@ -305,10 +284,7 @@ export function Landing() {
               </article>
             ))}
           </div>
-          <p className="mt-6 text-center text-sm font-extrabold uppercase tracking-[0.25em] text-slate-400">
-            {l.brandTagline}
-          </p>
-          <p className="mt-2 text-center">
+          <p className="mt-6 text-center">
             <Link
               href="/herramientas"
               className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2.5 text-base font-bold text-blue-300 transition-colors hover:text-blue-200 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
@@ -316,51 +292,6 @@ export function Landing() {
               {l.pillarsCta}
             </Link>
           </p>
-        </section>
-
-
-        {/* Capturas reales del producto (2026-12-16): tomadas del
-            sitio real, sin mockups. Lazy: fuera del héroe. */}
-        <section aria-label={l.shotsTitle} className="border-t border-slate-800/80 py-10 sm:py-14">
-          <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="h-px w-10 shrink-0 bg-amber-400/70" />
-            <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.shotsTitle}</h2>
-          </div>
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
-            <img
-              src="/shot-home.webp"
-              srcSet="/shot-home-640.webp 640w, /shot-home-800.webp 800w, /shot-home-960.webp 960w, /shot-home.webp 1280w"
-              sizes="(max-width: 640px) calc(100vw - 2rem), 384px"
-              alt={l.shotHomeAlt}
-              loading="lazy"
-              decoding="async"
-              width={1280}
-              height={800}
-              className="w-full rounded-2xl border border-slate-800 object-cover"
-            />
-            <img
-              src="/shot-herramientas.webp"
-              srcSet="/shot-herramientas-640.webp 640w, /shot-herramientas-800.webp 800w, /shot-herramientas-960.webp 960w, /shot-herramientas.webp 1280w"
-              sizes="(max-width: 640px) calc(100vw - 2rem), 384px"
-              alt={l.shotToolsAlt}
-              loading="lazy"
-              decoding="async"
-              width={1280}
-              height={800}
-              className="w-full rounded-2xl border border-slate-800 object-cover"
-            />
-            <img
-              src="/shot-planes.webp"
-              srcSet="/shot-planes-640.webp 640w, /shot-planes-800.webp 800w, /shot-planes-960.webp 960w, /shot-planes.webp 1280w"
-              sizes="(max-width: 640px) calc(100vw - 2rem), 384px"
-              alt={l.shotPlansAlt}
-              loading="lazy"
-              decoding="async"
-              width={1280}
-              height={800}
-              className="w-full rounded-2xl border border-slate-800 object-cover"
-            />
-          </div>
         </section>
 
 
@@ -397,12 +328,8 @@ export function Landing() {
             <article className="rounded-xl border border-amber-400/40 bg-amber-400/[0.06] p-5">
               <h3 className="text-lg font-bold text-amber-200">{l.academiaPathTitle}</h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-300">{l.academiaPathDesc}</p>
-              <p className="mt-3 inline-flex flex-wrap items-center gap-x-2 rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 text-sm font-bold text-amber-100">
-                {l.oneTimeTitle}
-                <span aria-hidden="true" className="text-amber-400">·</span>
-                <span className="font-semibold text-slate-200">{l.oneTimeDesc}</span>
-              </p>
-              <div className="mt-3 flex flex-wrap gap-x-4">
+              <p className="mt-2 inline-block rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-bold text-amber-100">{l.oneTimeTitle}</p>
+              <div className="mt-2 flex flex-wrap gap-x-4">
                 <Link href="/login?next=/estudiar" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-bold text-amber-200 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60">
                   {l.academiaPathCta}
                   <span aria-hidden="true">→</span>
@@ -416,49 +343,38 @@ export function Landing() {
             <article className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
               <h3 className="text-lg font-bold text-slate-50">{l.platformPathTitle}</h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-300">{l.platformPathDesc}</p>
-              <p className="mt-3 inline-flex flex-wrap items-center gap-x-2 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1.5 text-sm font-bold text-slate-100">
-                {l.monthlyTitle}
-                <span aria-hidden="true" className="text-amber-400">·</span>
-                <span className="font-semibold text-slate-300">{l.monthlyDesc}</span>
-              </p>
+              <p className="mt-2 inline-block rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-xs font-bold text-slate-100">{l.monthlyTitle}</p>
             </article>
           </div>
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+          {/* Franja de precios: una línea por plan; el detalle con
+              beneficios y comparativa vive en /planes. */}
+          <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
             {summaryPlans.map((plan) => (
               <article
                 key={plan.id}
                 id={plan.id}
                 aria-label={plan.name}
-                className={`fintech-card relative flex scroll-mt-20 flex-col p-5 transition-colors duration-200 sm:p-6 ${
-                  plan.recommended
-                    ? "border-amber-500/60 shadow-[0_0_0_1px_rgba(245,158,11,0.35)]"
-                    : "hover:border-emerald-500/30"
+                className={`fintech-card relative flex scroll-mt-20 items-center justify-between gap-3 p-4 ${
+                  plan.recommended ? "border-amber-500/60 shadow-[0_0_0_1px_rgba(245,158,11,0.35)]" : ""
                 }`}
               >
-                {plan.recommended && (
-                  <span className="absolute -top-3 left-4 rounded-full bg-amber-500 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-950">
-                    {l.planRecommended}
-                  </span>
-                )}
-                <h3 className="text-lg font-bold text-slate-50">{plan.name}</h3>
-                <p className="mt-3 flex items-baseline gap-1.5">
-                  <span className="text-4xl font-extrabold tabular-nums tracking-tight text-slate-50 sm:text-5xl">{plan.price}</span>
-                  <span className="text-base text-slate-400">{p.perMonth}</span>
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">{plan.tag}</p>
-                <ul className="mt-4 flex-1 space-y-1.5 text-sm text-slate-300">
-                  {plan.benefits.map((b) => (
-                    <li key={b} className="flex gap-2">
-                      <span aria-hidden="true" className="text-emerald-400">✓</span>
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-5">
-                  <Link href={`/login?mode=register&plan=${plan.planKey}`} className={CTA_CLASS}>
-                    {p.startWith.replace("{plan}", plan.name)}
-                  </Link>
+                <div className="min-w-0">
+                  <h3 className="text-base font-bold text-slate-50">
+                    {plan.name}
+                    {plan.recommended && (
+                      <span className="ml-2 rounded-full bg-amber-500 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-slate-950">
+                        {l.planRecommended}
+                      </span>
+                    )}
+                  </h3>
+                  <p className="mt-0.5 text-sm text-slate-400">
+                    <span className="text-xl font-extrabold tabular-nums text-slate-50">{plan.price}</span>
+                    {p.perMonth}
+                  </p>
                 </div>
+                <Link href={`/login?mode=register&plan=${plan.planKey}`} className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">
+                  {p.startWith.replace("{plan}", plan.name)}
+                </Link>
               </article>
             ))}
           </div>
@@ -509,6 +425,24 @@ export function Landing() {
                 <p className="mt-0.5 text-sm font-medium text-amber-300">{l.founderRole}</p>
                 <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">{l.whoStory}</p>
                 <p className="mt-3 max-w-2xl text-sm font-semibold leading-relaxed text-slate-200">{l.founderCreds}</p>
+                {/* Cofundadora: retrato circular + nombre/rol y una
+                    línea corta, sin inflar el texto del home. */}
+                <div className="mt-5 flex items-center gap-4 border-t border-white/10 pt-5">
+                  <img
+                    src="/cofundadora-betsain-sm.webp"
+                    alt={l.cofounderPhotoAlt}
+                    width={320}
+                    height={320}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-16 w-16 shrink-0 rounded-full object-cover shadow-xl shadow-black/50 ring-2 ring-amber-400/60 sm:h-20 sm:w-20"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-50 sm:text-base">{l.cofounderName}</p>
+                    <p className="text-sm font-medium text-amber-300">{l.cofounderRole}</p>
+                    <p className="mt-0.5 max-w-xl text-sm leading-relaxed text-slate-300">{l.cofounderLine}</p>
+                  </div>
+                </div>
                 <Link
                   href="/sobre-el-fundador"
                   className="mt-4 inline-flex min-h-[44px] items-center rounded-lg px-3 py-2.5 text-sm font-bold text-amber-200 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
@@ -520,27 +454,17 @@ export function Landing() {
           </div>
         </section>
 
-        {/* Preguntas frecuentes, en breve: 2 cortas en fila; el FAQ
-            completo vive en /herramientas#preguntas-frecuentes. */}
-        <section aria-label={l.faqTitle} className="border-t border-slate-800/80 py-10 sm:py-14">
-          <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="h-px w-10 shrink-0 bg-amber-400/70" />
-            <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.faqTitle}</h2>
-          </div>
-          <dl className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {faqBrief.map((item) => (
-              <div key={item.q} className="fintech-card p-5">
-                <dt className="text-base font-bold text-slate-50">{item.q}</dt>
-                <dd className="mt-1.5 text-sm leading-relaxed text-slate-400">{item.a}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-5">
+        {/* FAQ: una sola línea con enlace; el FAQ completo vive en
+            /herramientas#preguntas-frecuentes (ronda 2: la home
+            enlaza en vez de explicar). */}
+        <section aria-label={l.faqTitle} className="border-t border-slate-800/80 py-8">
+          <p className="text-center">
             <Link
               href="/herramientas#preguntas-frecuentes"
-              className="inline-flex min-h-[44px] items-center rounded-lg px-2 py-2.5 text-base font-bold text-blue-300 transition-colors hover:text-blue-200 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 py-2.5 text-base font-bold text-blue-300 transition-colors hover:text-blue-200 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
             >
-              {l.faqMoreLink}
+              {l.faqTitle}
+              <span aria-hidden="true">→</span>
             </Link>
           </p>
         </section>
@@ -550,9 +474,6 @@ export function Landing() {
         <section aria-label={l.finalTitle} className="border-t border-slate-800/80 py-10 text-center sm:py-14">
           <span aria-hidden="true" className="mx-auto mb-5 block h-px w-16 bg-[linear-gradient(90deg,transparent,rgb(245_158_11/0.7),transparent)]" />
           <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.finalTitle}</h2>
-          <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-            {l.finalDesc}
-          </p>
           <p className="mt-3 text-base font-bold tracking-tight text-amber-300">{l.finalSteps}</p>
           <p className="mt-1 text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">{l.finalWelcome}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
