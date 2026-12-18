@@ -1562,6 +1562,9 @@ export const dictEsCore = {
   "cofounderRole": "Cofundadora · Administración, talento y logística",
   "cofounderLine": "Talento, logística y soporte ES/EN.",
   "cofounderPhotoAlt": "Betsain Campos, cofundadora de GROW Business Platform",
+  "flagEcuador": "Ecuador",
+  "flagMexico": "México",
+  "flagUsa": "Estados Unidos",
   "founderCta": "Conoce al fundador",
   "finalSteps": "Aprende. Crea. Experimenta. Construye.",
   "finalWelcome": "Bienvenido a GROW.",
@@ -1658,7 +1661,10 @@ export const dictEsCore = {
   "cofArea3": "Logística",
   "cofArea4": "Soporte en español e inglés",
   "cofArea5": "Desarrollo estratégico",
-  "cofPhotoAlt": "Betsain Campos, cofundadora de GROW Business Platform"
+  "cofPhotoAlt": "Betsain Campos, cofundadora de GROW Business Platform",
+  "flagEcuador": "Ecuador",
+  "flagMexico": "México",
+  "flagUsa": "Estados Unidos"
  },
  "publicNav": {
   "home": "Inicio",

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLanguage } from "../lib/i18n";
+import { OriginFlags } from "./OriginFlags";
 
 /** Página «Sobre el fundador» (narrativa 2026-12-16): historia
  * completa, formación, publicaciones y experiencia de Rubén
@@ -78,7 +79,10 @@ export function FounderSection() {
           />
           <div className="min-w-0">
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">{f.kicker}</p>
-            <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-50 sm:text-4xl">{f.title}</h1>
+            <h1 className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-3xl font-extrabold tracking-tight text-slate-50 sm:text-4xl">
+              {f.title}
+              <OriginFlags origin="ecuador" originLabel={f.flagEcuador} usaLabel={f.flagUsa} />
+            </h1>
             <p className="mt-1 text-sm font-semibold text-amber-300 sm:text-base">{f.role}</p>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">{f.intro}</p>
           </div>
@@ -106,7 +110,10 @@ export function FounderSection() {
             />
             <div className="min-w-0">
               <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">{f.cofTitle}</p>
-              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-50 sm:text-3xl">{f.cofName}</h2>
+              <h2 className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-extrabold tracking-tight text-slate-50 sm:text-3xl">
+                {f.cofName}
+                <OriginFlags origin="mexico" originLabel={f.flagMexico} usaLabel={f.flagUsa} />
+              </h2>
               <p className="mt-1 text-sm font-semibold text-amber-300 sm:text-base">{f.cofRole}</p>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">{f.cofBio}</p>
               <ul className="mt-4 flex flex-wrap gap-2">

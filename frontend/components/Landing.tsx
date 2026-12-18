@@ -11,6 +11,7 @@ import { SkipLink } from "./ui";
 import { Footer } from "./Footer";
 import { Hero } from "./Hero";
 import { TrustStrip } from "./TrustStrip";
+import { OriginFlags } from "./OriginFlags";
 
 // Velocidad (ronda 2, 2026-12-18): la prueba sin registro trae su
 // diálogo y el cliente API de invitado; es una acción menor bajo el
@@ -421,7 +422,10 @@ export function Landing() {
               <div className="min-w-0">
                 <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">{l.founderKicker}</p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.founderTitle}</h2>
-                <p className="mt-1 text-sm font-semibold text-slate-200">{l.whoNameLine}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-slate-200">
+                  {l.whoNameLine}
+                  <OriginFlags origin="ecuador" originLabel={l.flagEcuador} usaLabel={l.flagUsa} />
+                </p>
                 <p className="mt-0.5 text-sm font-medium text-amber-300">{l.founderRole}</p>
                 <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">{l.whoStory}</p>
                 <p className="mt-3 max-w-2xl text-sm font-semibold leading-relaxed text-slate-200">{l.founderCreds}</p>
@@ -438,7 +442,10 @@ export function Landing() {
                     className="h-16 w-16 shrink-0 rounded-full object-cover shadow-xl shadow-black/50 ring-2 ring-amber-400/60 sm:h-20 sm:w-20"
                   />
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-50 sm:text-base">{l.cofounderName}</p>
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-slate-50 sm:text-base">
+                      {l.cofounderName}
+                      <OriginFlags origin="mexico" originLabel={l.flagMexico} usaLabel={l.flagUsa} />
+                    </p>
                     <p className="text-sm font-medium text-amber-300">{l.cofounderRole}</p>
                     <p className="mt-0.5 max-w-xl text-sm leading-relaxed text-slate-300">{l.cofounderLine}</p>
                   </div>
