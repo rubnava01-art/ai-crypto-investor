@@ -57,6 +57,10 @@ const CTA_CLASS =
  * los enlaces #plan-* sigan aterrizando en la home. */
 const PLAN_CARD_IDS = ["plan-esencial", "plan-crecimiento", "plan-total"] as const;
 
+/** Retrato circular compartido (fundador y cofundadora, ronda 3). */
+const PORTRAIT_CLASS =
+  "h-24 w-24 shrink-0 rounded-full object-cover shadow-xl shadow-black/50 ring-2 ring-amber-400/60";
+
 function StartFreeCta({ label }: { label: string }) {
   return (
     <Link href="/login?mode=register" className={CTA_CLASS}>
@@ -239,7 +243,7 @@ export function Landing() {
             simNote={l.simNote}
             simBadge={l.simSeal}
           />
-          <div className="mt-3 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
             <GuestTrialButton variant="link" />
             <Link
               href="/aprende"
@@ -257,16 +261,16 @@ export function Landing() {
         {/* Cuatro pilares, una sola vez: marca en inglés + título y
             descripción traducidos + icono SVG + enlace a cada área.
             El detalle con mini-paneles vive en /herramientas. */}
-        <section id="pilares" aria-label={l.modulesTitle} className="scroll-mt-20 border-t border-slate-800/80 py-10 sm:py-14">
+        <section id="pilares" aria-label={l.modulesTitle} className="scroll-mt-20 py-12 sm:py-16">
           <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="h-px w-10 shrink-0 bg-amber-400/70" />
+            <span aria-hidden="true" className="h-px w-8 shrink-0 bg-amber-400/70" />
             <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.modulesTitle}</h2>
           </div>
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {pillars.map((pillar) => (
-              <article key={pillar.id} id={pillar.id} aria-label={pillar.title} className="fintech-card flex scroll-mt-20 flex-col p-5 transition-colors duration-200 hover:border-amber-400/40">
+              <article key={pillar.id} id={pillar.id} aria-label={pillar.title} className="fintech-card group flex scroll-mt-20 flex-col p-6 transition hover:-translate-y-0.5 hover:border-amber-400/40">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/20">
                     <PillarIcon kind={pillar.icon} />
                   </span>
                   <div className="min-w-0">
@@ -274,10 +278,10 @@ export function Landing() {
                     <h3 className="text-lg font-bold leading-tight text-slate-50">{pillar.title}</h3>
                   </div>
                 </div>
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-400">{pillar.desc}</p>
+                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-slate-400">{pillar.desc}</p>
                 <Link
                   href={pillar.href}
-                  className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-blue-400 transition-colors hover:text-blue-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+                  className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-lg px-2 py-2 text-sm font-semibold text-blue-400 transition-colors hover:text-blue-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
                 >
                   {l.pillarEnterCta.replace("{area}", pillar.title)}
                   <span aria-hidden="true">→</span>
@@ -299,17 +303,19 @@ export function Landing() {
         {/* Transparencia de simulación: UNA sección consolidada (antes
             el aviso se repetía en 3–4 bloques). La línea legal del
             pie la respalda; el aviso nunca desaparece. */}
-        <section aria-label={l.simSectionTitle} className="border-t border-slate-800/80 py-10 sm:py-14">
-          <div className="flex items-start gap-4 rounded-xl border border-amber-500/40 bg-amber-500/[0.07] p-5 sm:p-6">
-            <span aria-hidden="true" className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-amber-300">
+        <section aria-label={l.simSectionTitle} className="border-t border-slate-800/80 py-12 sm:py-16">
+          {/* Ronda 3: banda serena integrada (superficie neutra, icono
+              ámbar) — visible sin parecer banner de error. */}
+          <div className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:items-center sm:p-6">
+            <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/25">
               <svg fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="h-5 w-5">
                 <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />
                 <path d="m9 12 2 2 4-4" />
               </svg>
             </span>
             <div className="min-w-0">
-              <h2 className="text-xl font-bold tracking-tight text-amber-200 sm:text-2xl">{l.simSectionTitle}</h2>
-              <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">{l.simSectionBody}</p>
+              <h2 className="text-lg font-bold tracking-tight text-slate-50 sm:text-xl">{l.simSectionTitle}</h2>
+              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-400 sm:text-base">{l.simSectionBody}</p>
             </div>
           </div>
         </section>
@@ -317,20 +323,20 @@ export function Landing() {
         {/* Dos caminos con nombre: Academia (pago único) vs GROW
             Platform (suscripción), con los planes resumidos y las
             anclas #plan-*; el detalle vive en /planes. */}
-        <section id="planes" aria-label={l.plansTitle} className="scroll-mt-20 border-t border-slate-800/80 py-10 sm:py-14">
+        <section id="planes" aria-label={l.plansTitle} className="scroll-mt-20 border-t border-slate-800/80 py-12 sm:py-16">
           <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="h-px w-10 shrink-0 bg-amber-400/70" />
-            <h2 className="text-3xl font-bold tracking-tight text-slate-50 sm:text-4xl">{l.plansTitle}</h2>
+            <span aria-hidden="true" className="h-px w-8 shrink-0 bg-amber-400/70" />
+            <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.plansTitle}</h2>
           </div>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
             {l.plansIntro}
           </p>
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <article className="rounded-xl border border-amber-400/40 bg-amber-400/[0.06] p-5">
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <article className="flex flex-col rounded-2xl border border-amber-400/40 bg-amber-400/[0.06] p-6">
               <h3 className="text-lg font-bold text-amber-200">{l.academiaPathTitle}</h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-300">{l.academiaPathDesc}</p>
-              <p className="mt-2 inline-block rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-bold text-amber-100">{l.oneTimeTitle}</p>
-              <div className="mt-2 flex flex-wrap gap-x-4">
+              <p className="mt-3 self-start rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-bold text-amber-100">{l.oneTimeTitle}</p>
+              <div className="mt-auto flex flex-wrap gap-x-4 pt-2">
                 <Link href="/login?next=/estudiar" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-bold text-amber-200 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60">
                   {l.academiaPathCta}
                   <span aria-hidden="true">→</span>
@@ -341,39 +347,42 @@ export function Landing() {
                 </Link>
               </div>
             </article>
-            <article className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
+            <article className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.03] p-6">
               <h3 className="text-lg font-bold text-slate-50">{l.platformPathTitle}</h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-300">{l.platformPathDesc}</p>
-              <p className="mt-2 inline-block rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-xs font-bold text-slate-100">{l.monthlyTitle}</p>
+              <p className="mt-3 self-start rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-xs font-bold text-slate-100">{l.monthlyTitle}</p>
             </article>
           </div>
           {/* Franja de precios: una línea por plan; el detalle con
               beneficios y comparativa vive en /planes. */}
-          <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
             {summaryPlans.map((plan) => (
               <article
                 key={plan.id}
                 id={plan.id}
                 aria-label={plan.name}
-                className={`fintech-card relative flex scroll-mt-20 items-center justify-between gap-3 p-4 ${
-                  plan.recommended ? "border-amber-500/60 shadow-[0_0_0_1px_rgba(245,158,11,0.35)]" : ""
+                className={`fintech-card relative flex scroll-mt-20 flex-col gap-4 overflow-hidden p-5 ${
+                  plan.recommended ? "border-amber-400/50" : ""
                 }`}
               >
+                {plan.recommended && (
+                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-amber-500/80" />
+                )}
                 <div className="min-w-0">
-                  <h3 className="text-base font-bold text-slate-50">
+                  <h3 className="flex flex-wrap items-center gap-2 text-base font-bold text-slate-50">
                     {plan.name}
                     {plan.recommended && (
-                      <span className="ml-2 rounded-full bg-amber-500 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-slate-950">
+                      <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-950">
                         {l.planRecommended}
                       </span>
                     )}
                   </h3>
-                  <p className="mt-0.5 text-sm text-slate-400">
-                    <span className="text-xl font-extrabold tabular-nums text-slate-50">{plan.price}</span>
+                  <p className="mt-1 text-sm text-slate-400">
+                    <span className="text-2xl font-extrabold tabular-nums tracking-tight text-slate-50">{plan.price}</span>
                     {p.perMonth}
                   </p>
                 </div>
-                <Link href={`/login?mode=register&plan=${plan.planKey}`} className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">
+                <Link href={`/login?mode=register&plan=${plan.planKey}`} className="mt-auto inline-flex min-h-[44px] items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">
                   {p.startWith.replace("{plan}", plan.name)}
                 </Link>
               </article>
@@ -393,8 +402,8 @@ export function Landing() {
             reales. La historia completa, formación y publicaciones
             viven en /sobre-el-fundador. Retrato real del fundador
             (foto suya, 2026-12-17) + arte de Canva de fondo. */}
-        <section aria-label={l.founderTitle} className="border-t border-slate-800/80 py-10 sm:py-14">
-          <div className="fintech-card relative overflow-hidden p-5 sm:p-6">
+        <section aria-label={l.founderTitle} className="border-t border-slate-800/80 py-12 sm:py-16">
+          <div className="fintech-card relative overflow-hidden p-6 sm:p-8">
             <img
               src="/fundador-grow.webp"
               alt=""
@@ -403,35 +412,38 @@ export function Landing() {
               height={600}
               loading="lazy"
               decoding="async"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-15"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(7_11_20/0.92)_0%,rgb(7_11_20/0.72)_60%,rgb(7_11_20/0.35)_100%)]"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070B14]/95 via-[#070B14]/75 to-[#070B14]/40"
             />
-            <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start">
-              <img
-                src="/fundador-ruben-sm.webp"
-                alt={l.founderPhotoAlt}
-                width={320}
-                height={320}
-                loading="lazy"
-                decoding="async"
-                className="h-28 w-28 shrink-0 rounded-full object-cover shadow-xl shadow-black/50 ring-2 ring-amber-400/60 sm:h-32 sm:w-32"
-              />
-              <div className="min-w-0">
-                <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">{l.founderKicker}</p>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.founderTitle}</h2>
-                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-slate-200">
-                  {l.whoNameLine}
-                  <OriginFlags origin="ecuador" originLabel={l.flagEcuador} usaLabel={l.flagUsa} />
-                </p>
-                <p className="mt-0.5 text-sm font-medium text-amber-300">{l.founderRole}</p>
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">{l.whoStory}</p>
-                <p className="mt-3 max-w-2xl text-sm font-semibold leading-relaxed text-slate-200">{l.founderCreds}</p>
-                {/* Cofundadora: retrato circular + nombre/rol y una
-                    línea corta, sin inflar el texto del home. */}
-                <div className="mt-5 flex items-center gap-4 border-t border-white/10 pt-5">
+            <div className="relative">
+              <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">{l.founderKicker}</p>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.founderTitle}</h2>
+              {/* Ronda 3: fundador y cofundadora como dos personas
+                  alineadas (mismo retrato, nombre + banderas, rol y
+                  una línea), sin anidar a Betsain en el texto de Rubén. */}
+              <div className="mt-7 grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6">
+                <div className="min-w-0">
+                  <img
+                    src="/fundador-ruben-sm.webp"
+                    alt={l.founderPhotoAlt}
+                    width={320}
+                    height={320}
+                    loading="lazy"
+                    decoding="async"
+                    className={PORTRAIT_CLASS}
+                  />
+                  <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-bold text-slate-50">
+                    {l.whoNameLine}
+                    <OriginFlags origin="ecuador" originLabel={l.flagEcuador} usaLabel={l.flagUsa} />
+                  </p>
+                  <p className="mt-0.5 text-sm font-medium text-amber-300">{l.founderRole}</p>
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-300 sm:text-base">{l.whoStory}</p>
+                  <p className="mt-2.5 text-sm font-semibold leading-relaxed text-slate-200">{l.founderCreds}</p>
+                </div>
+                <div className="min-w-0">
                   <img
                     src="/cofundadora-betsain-sm.webp"
                     alt={l.cofounderPhotoAlt}
@@ -439,24 +451,23 @@ export function Landing() {
                     height={320}
                     loading="lazy"
                     decoding="async"
-                    className="h-16 w-16 shrink-0 rounded-full object-cover shadow-xl shadow-black/50 ring-2 ring-amber-400/60 sm:h-20 sm:w-20"
+                    className={PORTRAIT_CLASS}
                   />
-                  <div className="min-w-0">
-                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-slate-50 sm:text-base">
-                      {l.cofounderName}
-                      <OriginFlags origin="mexico" originLabel={l.flagMexico} usaLabel={l.flagUsa} />
-                    </p>
-                    <p className="text-sm font-medium text-amber-300">{l.cofounderRole}</p>
-                    <p className="mt-0.5 max-w-xl text-sm leading-relaxed text-slate-300">{l.cofounderLine}</p>
-                  </div>
+                  <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-bold text-slate-50">
+                    {l.cofounderName}
+                    <OriginFlags origin="mexico" originLabel={l.flagMexico} usaLabel={l.flagUsa} />
+                  </p>
+                  <p className="mt-0.5 text-sm font-medium text-amber-300">{l.cofounderRole}</p>
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-300 sm:text-base">{l.cofounderLine}</p>
                 </div>
-                <Link
-                  href="/sobre-el-fundador"
-                  className="mt-4 inline-flex min-h-[44px] items-center rounded-lg px-3 py-2.5 text-sm font-bold text-amber-200 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
-                >
-                  {l.founderCta}
-                </Link>
               </div>
+              <Link
+                href="/sobre-el-fundador"
+                className="mt-7 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2.5 text-sm font-bold text-amber-200 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
+              >
+                {l.founderCta}
+                <span aria-hidden="true">→</span>
+              </Link>
             </div>
           </div>
         </section>
@@ -464,7 +475,7 @@ export function Landing() {
         {/* FAQ: una sola línea con enlace; el FAQ completo vive en
             /herramientas#preguntas-frecuentes (ronda 2: la home
             enlaza en vez de explicar). */}
-        <section aria-label={l.faqTitle} className="border-t border-slate-800/80 py-8">
+        <section aria-label={l.faqTitle} className="border-t border-slate-800/80 py-10">
           <p className="text-center">
             <Link
               href="/herramientas#preguntas-frecuentes"
@@ -478,18 +489,20 @@ export function Landing() {
 
         {/* Cierre: próximo paso + CTA, sin explicaciones de
             activación (viven en el registro y el FAQ). */}
-        <section aria-label={l.finalTitle} className="border-t border-slate-800/80 py-10 text-center sm:py-14">
-          <span aria-hidden="true" className="mx-auto mb-5 block h-px w-16 bg-[linear-gradient(90deg,transparent,rgb(245_158_11/0.7),transparent)]" />
+        <section aria-label={l.finalTitle} className="border-t border-slate-800/80 py-12 text-center sm:py-16">
+          <span aria-hidden="true" className="mx-auto mb-6 block h-px w-16 bg-[linear-gradient(90deg,transparent,rgb(245_158_11/0.7),transparent)]" />
           <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.finalTitle}</h2>
           <p className="mt-3 text-base font-bold tracking-tight text-amber-300">{l.finalSteps}</p>
-          <p className="mt-1 text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">{l.finalWelcome}</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
+          {/* Ronda 3: un solo CTA protagonista; Aprende gratis queda
+              como enlace menor para no competir. */}
+          <div className="mt-7 flex flex-col items-center gap-2">
             <StartFreeCta label={l.ctaStartFree} />
             <Link
               href="/aprende"
-              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-amber-400/50 bg-amber-400/10 px-5 py-3 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60 sm:w-auto"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-bold text-amber-200 underline-offset-2 transition-colors hover:text-amber-100 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
             >
               {l.learnCta}
+              <span aria-hidden="true">→</span>
             </Link>
           </div>
         </section>

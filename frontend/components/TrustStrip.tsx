@@ -22,16 +22,19 @@ export function TrustStrip({
 }) {
   if (!items || items.length === 0) return null;
   return (
-    <section aria-label={ariaLabel}>
-      <dl className="fintech-card mx-auto grid max-w-md grid-cols-2 gap-6 px-6 py-6">
+    <section aria-label={ariaLabel} className="mt-8">
+      {/* Ronda 3 (2026-12-18): franja integrada a todo el ancho con
+          divisor central, en vez de tarjeta flotante — ritmo limpio
+          entre el héroe y los pilares. */}
+      <dl className="grid grid-cols-2 divide-x divide-slate-800/80 border-y border-slate-800/80 py-5">
         {items.map((item) => (
-          <div key={item.label} className="flex min-w-0 flex-col text-center">
-            <dt className="order-2 mt-2 block break-words text-xs font-medium leading-relaxed text-slate-400 sm:text-sm">
-              {item.label}
-            </dt>
-            <dd className="fintech-nums order-1 break-words text-2xl font-extrabold tracking-tight text-slate-50 sm:text-3xl">
+          <div key={item.label} className="flex min-w-0 flex-col items-center px-4 text-center">
+            <dd className="fintech-nums order-1 break-words text-3xl font-extrabold tracking-tight text-amber-300 sm:text-4xl">
               {item.value}
             </dd>
+            <dt className="order-2 mt-1 block break-words text-xs font-medium leading-relaxed text-slate-400 sm:text-sm">
+              {item.label}
+            </dt>
           </div>
         ))}
       </dl>

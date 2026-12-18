@@ -55,7 +55,7 @@ export function Hero({
   children,
 }: HeroProps) {
   return (
-    <section className="relative overflow-hidden rounded-[2rem] border border-white/[0.06] bg-[#0A0E1A] shadow-[0_24px_80px_-24px_rgb(0_0_0/0.7)] px-5 py-7 sm:py-20 sm:px-10">
+    <section className="relative overflow-hidden rounded-[2rem] border border-white/[0.06] bg-[#0A0E1A] shadow-[0_24px_80px_-24px_rgb(0_0_0/0.7)] px-5 py-7 sm:py-16 sm:px-12">
       {/* Filete dorado superior (portada elegante, 2026-12-17): un
           acento fino de marca sin saturar la composición. */}
       <div
@@ -73,7 +73,7 @@ export function Hero({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.35] bg-[radial-gradient(rgb(255_255_255/0.05)_1px,transparent_1px)] [background-size:22px_22px]"
+        className="pointer-events-none absolute inset-0 opacity-[0.2] bg-[radial-gradient(rgb(255_255_255/0.05)_1px,transparent_1px)] [background-size:24px_24px]"
       />
       {bgImage ? (
         <>
@@ -109,11 +109,11 @@ export function Hero({
             y la calculadora después; antes la tarjeta de la calculadora
             empujaba los botones fuera de la primera pantalla. */}
         <div className="order-1 min-w-0">
-          <div className="mb-5 flex flex-wrap items-center gap-3">
+          <div className="mb-4 flex flex-wrap items-center gap-3">
             {eyebrow ? (
               <>
-                <span aria-hidden="true" className="h-px w-10 bg-amber-400/70" />
-                <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-amber-300">
+                <span aria-hidden="true" className="h-px w-8 bg-amber-400/70" />
+                <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-amber-300">
                   {eyebrow}
                 </p>
               </>
@@ -122,16 +122,16 @@ export function Hero({
           {/* Titular elegante (2026-12-17): jerarquía refinada con
               balanceo y un degradado cálido sutil en el texto, sin
               bajar el contraste (slate-50 → ámbar claro sobre navy). */}
-          <h1 className="max-w-3xl text-balance bg-[linear-gradient(100deg,#f8fafc_55%,#fcd34d_130%)] bg-clip-text text-[2.35rem] font-extrabold leading-[1.04] tracking-[-0.02em] text-transparent sm:text-6xl lg:text-[4.2rem]">
+          <h1 className="max-w-3xl text-balance bg-[linear-gradient(100deg,#f8fafc_55%,#fcd34d_130%)] bg-clip-text text-[2.35rem] font-extrabold leading-[1.02] tracking-[-0.02em] text-transparent sm:text-6xl lg:text-[3.9rem]">
             {title}
           </h1>
           {subtitle ? (
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-300 sm:text-lg">
               {subtitle}
             </p>
           ) : null}
           {tagline ? (
-            <p className="mt-4 flex max-w-xl flex-wrap items-center gap-x-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-slate-300">
+            <p className="mt-5 inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-slate-200">
               {tagline.split("·").map((part, i, arr) => (
                 <span key={part} className="inline-flex items-center gap-2">
                   <span>{part.trim()}</span>
@@ -146,7 +146,7 @@ export function Hero({
               marca, secundario glass con borde sutil. En móvil (390 px)
               ocupan todo el ancho para un objetivo táctil cómodo; en
               escritorio vuelven a su ancho natural. */}
-          <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
+          <div className="mt-7 flex flex-wrap gap-3">
             <Link href={primaryHref} className="fintech-btn fintech-btn-primary w-full justify-center sm:w-auto px-7 py-3.5 text-[15px] [border-radius:999px]">
               {primaryLabel}
             </Link>
@@ -157,17 +157,19 @@ export function Hero({
                 </Link>
               ) : null)}
           </div>
-          {tryLine ? (
-            <p className="mt-4 max-w-2xl text-sm font-medium leading-relaxed text-slate-300">
-              {tryLine}
-            </p>
-          ) : null}
-          {simNote || simBadge ? (
-            <p className="mt-4 max-w-2xl text-sm font-medium leading-relaxed text-amber-400">
-              {simNote}
-              {simNote && simBadge ? " " : null}
-              {simBadge ? <span className="font-bold">{simBadge}</span> : null}
-            </p>
+          {tryLine || simNote || simBadge ? (
+            <div className="mt-5 max-w-xl space-y-1.5 border-t border-white/[0.07] pt-4">
+              {tryLine ? (
+                <p className="text-sm font-medium leading-relaxed text-slate-300">{tryLine}</p>
+              ) : null}
+              {simNote || simBadge ? (
+                <p className="text-[13px] font-medium leading-relaxed text-amber-300/90">
+                  {simNote}
+                  {simNote && simBadge ? " " : null}
+                  {simBadge ? <span className="font-bold">{simBadge}</span> : null}
+                </p>
+              ) : null}
+            </div>
           ) : null}
         </div>
 

@@ -86,12 +86,12 @@ test("la bienvenida trae marca, titular y ambos CTA en el héroe", () => {
 test("los CTA del héroe quedan en la primera pantalla móvil (390px)", () => {
   const hero = readSrc("components/Hero.tsx");
   assert.ok(
-    hero.includes("py-7 sm:py-20"),
-    "el héroe reduce su aire superior en móvil para que los CTA entren sin scroll (recorte 2026-12-17: py-8→py-7 sube el CTA)",
+    hero.includes("py-7 sm:py-16"),
+    "el héroe reduce su aire superior en móvil para que los CTA entren sin scroll (recorte 2026-12-17: py-8→py-7 sube el CTA; ronda 3 2026-12-18: escritorio py-20→py-16, composición más limpia sin bajar el CTA móvil)",
   );
   assert.ok(
-    hero.includes("mt-6 flex flex-wrap gap-3 sm:mt-8"),
-    "los CTA suben en móvil sin cambiar el aire de escritorio",
+    hero.includes("mt-7 flex flex-wrap gap-3"),
+    "los CTA mantienen su aire unificado tras la pastilla de confianza (ronda 3 2026-12-18)",
   );
   assert.ok(
     hero.includes("fintech-btn-primary w-full justify-center sm:w-auto"),
