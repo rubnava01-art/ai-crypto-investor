@@ -1414,7 +1414,7 @@ export const dictEsApp = {
   "adjustError": "No se pudo ajustar la cantidad.",
   "deleteConfirm": "¿Borrar \"{nombre}\" del inventario?",
   "searchAria": "Buscar en inventario",
-  "searchPlaceholder": "Buscar por nombre, SKU o descripción…",
+  "searchPlaceholder": "Buscar por nombre, SKU, unidad, precio o stock bajo…",
   "onlyLowStock": "Solo stock bajo",
   "lowStockAlert": "Hay {n} productos con stock bajo.",
   "historyTitle": "Historial de movimientos",

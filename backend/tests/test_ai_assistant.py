@@ -243,6 +243,7 @@ def test_ai_status_and_lessons(client, auth_headers):
     assert r.status_code == 200
     assert r.json()["provider"] == "stub"
     assert r.json()["demo"] is True
+    assert r.headers.get("cache-control") == "private, max-age=60"
 
     r = client.get("/api/ai/lessons", headers=auth_headers)
     assert r.status_code == 200
@@ -264,6 +265,34 @@ def test_ai_ask_rate_limited(client, auth_headers):
 
 def test_get_model_defaults_to_stub():
     assert isinstance(get_model(), StubModel)
+
+
+def test_get_model_memoizes_until_configuration_changes(monkeypatch):
+    from app.ai import models as models_mod
+
+    builds = []
+
+    def fake_build():
+        builds.append(object())
+        return builds[-1]
+
+    models_mod.clear_model_cache()
+    monkeypatch.setattr(models_mod, "_build_model", fake_build)
+    monkeypatch.setattr(models_mod.settings, "ai_provider", "stub")
+    monkeypatch.setattr(models_mod.settings, "ai_api_url", "")
+    monkeypatch.setattr(models_mod.settings, "ai_api_key", "")
+    monkeypatch.setattr(models_mod.settings, "ai_model", "")
+
+    first = models_mod.get_model()
+    second = models_mod.get_model()
+    assert first is second
+    assert len(builds) == 1
+
+    monkeypatch.setattr(models_mod.settings, "ai_model", "otro-modelo")
+    third = models_mod.get_model()
+    assert third is not first
+    assert len(builds) == 2
+    models_mod.clear_model_cache()
 
 
 def test_extract_confidence():

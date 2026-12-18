@@ -145,6 +145,54 @@ def test_public_filters_q_and_category(client):
     assert r.json() == []
 
 
+def test_public_catalog_cache_hits_and_admin_mutation_invalidates(
+    client, app, admin_headers, created_ids
+):
+    # Caché pública de 60 s (2026-12-17): una lectura repetida no vuelve
+    # a la BD, pero cualquier mutación del admin la vacía al instante.
+    r = client.post(
+        ADMIN,
+        json={**BASE_CREATE, "slug": "t-cache-catalogo"},
+        headers=admin_headers,
+    )
+    assert r.status_code == 201, r.text
+    product_id = r.json()["id"]
+    created_ids.append(product_id)
+
+    warm = client.get(f"{PUBLIC}/t-cache-catalogo")
+    assert warm.status_code == 200, warm.text
+    assert warm.json()["description"] == BASE_CREATE["description"]
+
+    db = _seed_session(app)
+    try:
+        row = db.query(StoreProduct).filter(StoreProduct.id == product_id).one()
+        row.description = "Cambio directo en BD"
+        db.commit()
+    finally:
+        db.close()
+
+    cached = client.get(f"{PUBLIC}/t-cache-catalogo")
+    assert cached.json()["description"] == BASE_CREATE["description"]
+
+    updated = client.put(
+        f"{ADMIN}/{product_id}",
+        json={"price_cents": 2600},
+        headers=admin_headers,
+    )
+    assert updated.status_code == 200, updated.text
+    fresh = client.get(f"{PUBLIC}/t-cache-catalogo")
+    assert fresh.json()["price_cents"] == 2600
+    assert fresh.json()["description"] == "Cambio directo en BD"
+
+    hidden = client.put(
+        f"{ADMIN}/{product_id}",
+        json={"status": "borrador"},
+        headers=admin_headers,
+    )
+    assert hidden.status_code == 200, hidden.text
+    assert client.get(f"{PUBLIC}/t-cache-catalogo").status_code == 404
+
+
 def test_admin_crud(client, admin_headers, created_ids):
     # Create without slug: auto-generated from the name.
     r = client.post(ADMIN, json=BASE_CREATE, headers=admin_headers)

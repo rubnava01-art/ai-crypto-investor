@@ -55,7 +55,7 @@ export function Hero({
   children,
 }: HeroProps) {
   return (
-    <section className="relative overflow-hidden rounded-[2rem] border border-white/[0.06] bg-[#0A0E1A] shadow-[0_24px_80px_-24px_rgb(0_0_0/0.7)] px-5 py-8 sm:py-24 sm:px-10">
+    <section className="relative overflow-hidden rounded-[2rem] border border-white/[0.06] bg-[#0A0E1A] shadow-[0_24px_80px_-24px_rgb(0_0_0/0.7)] px-5 py-7 sm:py-20 sm:px-10">
       {/* Filete dorado superior (portada elegante, 2026-12-17): un
           acento fino de marca sin saturar la composición. */}
       <div

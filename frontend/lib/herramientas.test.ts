@@ -1,10 +1,9 @@
 // Tests del catálogo de herramientas (lib/herramientas.ts, TBT-Herramientas
 // FASE 2, 2026-11-24). Se corre con el runner de Node: `npm test` en
 // frontend (Node 24, sin dependencias: herramientas.ts y los diccionarios
-// son módulos TS erasables; PLAN_FEATURE_KEYS se lee del fuente de
-// PlanesPanel.tsx — NO se importa el componente, que depende de
-// next/link — y se replica su cálculo acumulativo, el mismo que
-// PlanesCompare).
+// son módulos TS erasables; PLAN_FEATURE_KEYS se importa de lib/planes
+// — sin JSX ni next/link — y se replica su cálculo acumulativo, el
+// mismo que PlanesCompare).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -14,18 +13,14 @@ import { HERRAMIENTAS } from "./herramientas";
 import { getHerramientasSeo, herramientasFaqJsonLd } from "./herramientasSeo";
 import { dictEs } from "./i18n/es";
 import { dictEn } from "./i18n/en";
+import { PLAN_FEATURE_KEYS as PLAN_FEATURE_KEYS_SOURCE } from "./planes";
 
 const FRONTEND = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-// PLAN_FEATURE_KEYS, leída del fuente (fuente única, sin duplicarla aquí).
-const planesPanelSrc = readFileSync(path.join(FRONTEND, "components/PlanesPanel.tsx"), "utf8");
-const matrixMatch = planesPanelSrc.match(/export const PLAN_FEATURE_KEYS = \[([\s\S]*?)\n\] as const;/);
-assert.ok(matrixMatch, "PLAN_FEATURE_KEYS no encontrada en PlanesPanel.tsx");
-// Las 14 claves, en orden Esencial → Crecimiento → Total; las filas se
-// reconstruyen por su tamaño conocido (4 + 4 + 6).
-const allKeys = [...(matrixMatch?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1] as string);
+// PLAN_FEATURE_KEYS, importada de la fuente única en lib/planes.
+const allKeys = PLAN_FEATURE_KEYS_SOURCE.flat();
 assert.equal(allKeys.length, 14, `PLAN_FEATURE_KEYS debe tener 14 funciones, tiene ${allKeys.length}`);
-const PLAN_FEATURE_KEYS: string[][] = [allKeys.slice(0, 4), allKeys.slice(4, 8), allKeys.slice(8)];
+const PLAN_FEATURE_KEYS: string[][] = PLAN_FEATURE_KEYS_SOURCE.map((keys) => [...keys]);
 const PLAN_KEYS = ["esencial", "crecimiento", "total"];
 const includedByPlan: Set<string>[] = PLAN_FEATURE_KEYS.map((_, i) =>
   new Set(PLAN_FEATURE_KEYS.slice(0, i + 1).flat()),
@@ -193,8 +188,10 @@ test("H-02: Landing reintenta el desplazamiento a #plan-* tras hidratar", () => 
   assert.ok(landingSrc.includes("document.getElementById(id)"), "Landing debe buscar el elemento del plan");
   assert.ok(landingSrc.includes("scrollIntoView()"), "Landing debe desplazar al elemento del plan");
   const planesSrc = readFileSync(path.join(FRONTEND, "components/PlanesPanel.tsx"), "utf8");
+  const planesLibSrc = readFileSync(path.join(FRONTEND, "lib/planes.ts"), "utf8");
+  assert.ok(planesSrc.includes("PLAN_CARD_IDS"), "PlanesPanel debe usar PLAN_CARD_IDS de lib/planes");
   for (const id of ["plan-esencial", "plan-crecimiento", "plan-total"]) {
-    assert.ok(planesSrc.includes(`"${id}"`), `PlanesPanel debe tener el id ${id}`);
+    assert.ok(planesLibSrc.includes(`"${id}"`), `lib/planes debe tener el id ${id}`);
   }
 });
 

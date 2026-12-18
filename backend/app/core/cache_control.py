@@ -116,6 +116,10 @@ invoices list carries client names/contact details, so `private`
   the client memo prefix in lib/api/correos.ts, so the log after
   saving never shows stale rows. Query strings (limit/offset) are
   part of the cache key.)
+- /api/ai/status — provider/configured/demo flags (2026-12-17; same
+  flags for every authenticated reader, no secret in the payload, and
+  the server memo in app/ai/models.py already bounds model selection
+  to one construction per minute unless configuration changes).
 - /api/academy/courses/{course_id}/students — enrolments of one course
   (2026-12-09; same trade-off: require_admin, same rows for every
   admin reader, only the admin enrols/edits/removes, every in-app
@@ -172,6 +176,7 @@ _CACHEABLE_GET_PATHS = frozenset(
         "/api/crear/copies",
         "/api/espacio/revelations",
         "/api/espacio/emotions",
+        "/api/ai/status",
     }
 )
 

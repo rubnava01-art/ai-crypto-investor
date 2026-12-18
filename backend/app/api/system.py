@@ -10,9 +10,11 @@ stale Render deploy is visible instead of guessed.
 """
 import datetime as dt
 import os
+import threading
+import time
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import inspect, text
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app import database
@@ -54,32 +56,76 @@ def _alembic_head() -> str:
 ALEMBIC_HEAD = _alembic_head()
 
 
-def _db_status_and_migrations(head: str) -> tuple[str, str]:
-    """Salud de BD + estado de migraciones en UN solo checkout del
-    pool (B1, 2026-12-02): antes /api/health abría 2 conexiones por
-    sondeo (una para SELECT 1 y otra para alembic_version). Si la
-    conexión falla, database="error" y migraciones="desconocido";
-    si la conexión va pero la consulta de versión falla, la BD
-    sigue siendo "ok" y solo migraciones queda "desconocido".
+_DB_STATUS_CACHE_TTL_S = 30.0
+_db_status_cache: tuple[int, str, float, tuple[str, str]] | None = None
+_db_status_cache_lock = threading.Lock()
+
+
+def _probe_db_status_and_migrations(head: str) -> tuple[str, str]:
+    """Sondea BD + migraciones con una sola consulta en el camino feliz.
+
+    Antes se hacía SELECT 1, se listaban todas las tablas con el
+    inspector y luego se leía alembic_version. Ahora la lectura de la
+    versión prueba también la conexión; solo si esa tabla no existe o
+    la consulta falla se hace un SELECT 1 de reserva para distinguir
+    «BD caída» de «migraciones desconocidas».
     """
     try:
         with database.engine.connect() as conn:
-            conn.execute(text("SELECT 1"))
             if head == "unknown":
+                conn.execute(text("SELECT 1"))
                 return "ok", "desconocido"
-            try:
-                if "alembic_version" not in inspect(conn).get_table_names():
-                    return "ok", "desconocido"
-                row = conn.execute(
-                    text("SELECT version_num FROM alembic_version")
-                ).fetchone()
-            except Exception:
-                return "ok", "desconocido"
+            row = conn.execute(
+                text("SELECT version_num FROM alembic_version LIMIT 1")
+            ).fetchone()
             if row is None:
                 return "ok", "desconocido"
             return "ok", "al_dia" if row[0] == head else "pendientes"
     except Exception:
-        return "error", "desconocido"
+        try:
+            with database.engine.connect() as conn:
+                conn.execute(text("SELECT 1"))
+            return "ok", "desconocido"
+        except Exception:
+            return "error", "desconocido"
+
+
+def clear_db_status_cache() -> None:
+    """Vacía el memo de salud de BD (pruebas)."""
+    global _db_status_cache
+    with _db_status_cache_lock:
+        _db_status_cache = None
+
+
+def _db_status_and_migrations(head: str) -> tuple[str, str]:
+    """Salud de BD memoizada 30 s solo cuando la BD responde.
+
+    El keep-warm y los monitores pueden sondear /api/health muy seguido;
+    reutilizar un «ok» reciente evita abrir conexión y consultar en
+    cada golpe. Un error nunca se cachea: la recuperación se detecta
+    en la siguiente petición.
+    """
+    global _db_status_cache
+    now = time.monotonic()
+    # La identidad del engine forma parte de la clave: si el proceso
+    # cambia de engine (pruebas o reconfiguración), un «ok» anterior
+    # nunca debe tapar el estado del engine nuevo.
+    engine_id = id(database.engine)
+    with _db_status_cache_lock:
+        if _db_status_cache is not None:
+            cached_engine_id, cached_head, expires_at, cached_status = _db_status_cache
+            if cached_engine_id == engine_id and cached_head == head and now < expires_at:
+                return cached_status
+    status = _probe_db_status_and_migrations(head)
+    if status[0] == "ok":
+        with _db_status_cache_lock:
+            _db_status_cache = (
+                engine_id,
+                head,
+                time.monotonic() + _DB_STATUS_CACHE_TTL_S,
+                status,
+            )
+    return status
 
 
 @router.get("/api/health", response_model=HealthResponse)

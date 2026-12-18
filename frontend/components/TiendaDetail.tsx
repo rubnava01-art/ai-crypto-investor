@@ -13,7 +13,7 @@ import { useLanguage } from "../lib/i18n";
 import type { TiendaProduct } from "../lib/api/types";
 import { formatMoney } from "../lib/format";
 import { tiendaExternalKind } from "../lib/tienda";
-import { productCover } from "../lib/productImages";
+import { productCover, productCoverSrcSet } from "../lib/productImages";
 import { TiendaCard, tiendaCta, tiendaStockKey } from "./TiendaCard";
 
 export function TiendaDetail({ product, related }: { product: TiendaProduct; related: TiendaProduct[] }) {
@@ -59,7 +59,12 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={main}
+              srcSet={mainIdx === 0 ? productCoverSrcSet(product.slug) : undefined}
+              sizes="(max-width: 1024px) calc(100vw - 2rem), 640px"
               alt={r.coverAlt.replace("{name}", product.name)}
+              width={1200}
+              height={750}
+              decoding="async"
               fetchPriority="high"
               onError={() => setImgError(true)}
               className="aspect-[16/10] w-full rounded-xl border border-zinc-800 object-cover"
@@ -83,7 +88,7 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
                   className={`overflow-hidden rounded-lg border-2 ${i === mainIdx ? "border-emerald-500" : "border-zinc-700"} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" loading="lazy" className="h-16 w-24 object-cover" />
+                  <img src={src} alt="" width={96} height={64} loading="lazy" decoding="async" className="h-16 w-24 object-cover" />
                 </button>
               ))}
             </div>

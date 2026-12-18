@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, type InventoryItem, type InventoryMovement, type InventoryUnit, type MeResponse } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import { formatMoney } from "../lib/format";
+import { matchesInventorySearch } from "../lib/inventorySearch";
 import { useCancelled } from "../lib/useLoad";
 import { Panel } from "./Panel";
 import { EmptyState } from "./badges";
@@ -79,14 +80,21 @@ export function InventarioPanel() {
   }, [load]);
 
   const visible = useMemo(() => {
-    const q = filter.trim().toLowerCase();
     const rows = items ?? [];
     return rows.filter((it) => {
       if (onlyLowStock && !it.low_stock) return false;
-      if (!q) return true;
-      return [it.name, it.sku, it.description].join(" ").toLowerCase().includes(q);
+      return matchesInventorySearch(it, filter, {
+        unitLabel: unitLabel(it.unit),
+        lowStock: t.inventario.lowStock,
+        onlyLowStock: t.inventario.onlyLowStock,
+        perUnit: t.inventario.perUnit,
+        valueWord: t.inventario.valueWord,
+        minimum: t.inventario.minimum,
+        formattedUnitPrice: formatMoney(it.unit_price, "MXN", locale),
+        formattedTotalValue: formatMoney(it.quantity * it.unit_price, "MXN", locale),
+      });
     });
-  }, [items, filter, onlyLowStock]);
+  }, [items, filter, onlyLowStock, t, locale]);
 
   // Conteo filtrado (2026-12-10): con búsqueda o "solo stock bajo"
   // activos se muestra "visibles / total", mismo patrón que Talento,

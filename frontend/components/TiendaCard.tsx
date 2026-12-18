@@ -20,7 +20,7 @@ import type { TiendaProduct } from "../lib/api/types";
 import { SERVICIO_CONTACTO_HREF } from "../lib/contacto";
 import { formatMoney } from "../lib/format";
 import { TIENDA_DIPLOMADO_SLUG, tiendaProductoContactoHref } from "../lib/tienda";
-import { productCover } from "../lib/productImages";
+import { productCover, productCoverSrcSet } from "../lib/productImages";
 
 /** CTA de compra/cotización de un artículo (misma regla en tarjeta y
  * detalle): la etiqueta y el destino dependen del tipo y del precio.
@@ -63,10 +63,15 @@ export function TiendaCard({ p, priority = false }: { p: TiendaProduct; priority
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={main}
+            srcSet={productCoverSrcSet(p.slug)}
+            sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) 50vw, 384px"
             alt={r.coverAlt.replace("{name}", p.name)}
+            width={1200}
+            height={750}
             // LCP (2026-12-17): la primera tarjeta visible carga eager
             // con prioridad alta; el resto sigue lazy.
             loading={priority ? "eager" : "lazy"}
+            decoding="async"
             fetchPriority={priority ? "high" : undefined}
             onError={() => setImgError(true)}
             className="aspect-[16/10] w-full object-cover"

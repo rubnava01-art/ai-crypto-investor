@@ -1,5 +1,6 @@
 // Dominio system del API (extraído de lib/api.ts en Fase 4, sin cambios de comportamiento).
 import { request, AI_TIMEOUT_MS, fetchMe } from "./client";
+import { catalogMemo } from "./memo";
 import { marketBasePath } from "./market";
 import type { AIAskResponse, AILessonsResponse, AIStatusResponse, BalancesResponse, DashboardResponse, HealthResponse, KillSwitchResponse, LogEntry, MarketPricesResponse, MeResponse, OperationsResponse, OrderOut, PerformanceResponse, RiskLimits, ScannerState, SignalsResponse, SimulationModes, StrategyOut, SystemStatus, TokenResponse } from "./types";
 
@@ -29,7 +30,13 @@ export const systemApi = {
       idempotencyKey,
     }),
   logs: () => request<LogEntry[]>("/api/logs", { auth: true }),
-  aiStatus: () => request<AIStatusResponse>("/api/ai/status", { auth: true }),
+  // Estado IA (2026-12-17): banderas de proveedor sin datos por usuario;
+  // memo de 60 s para que varios paneles montados a la vez no repitan
+  // la misma petición. El memo se limpia al cambiar el token.
+  aiStatus: () =>
+    catalogMemo.get("/api/ai/status", () =>
+      request<AIStatusResponse>("/api/ai/status", { auth: true }),
+    ),
   aiAsk: (question: string, signal_id?: number | null) =>
     request<AIAskResponse>("/api/ai/ask", {
       method: "POST",

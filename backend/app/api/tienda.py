@@ -18,6 +18,8 @@ movements + the "Hoy" low-stock index; mixing storefront publishing
 with internal stock control would pollute both.
 """
 import re
+import threading
+import time
 import unicodedata
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -303,6 +305,7 @@ def seed_store_products(db: Session) -> int:
         added += 1
     if added:
         db.commit()
+        clear_public_catalog_cache()
     return added
 
 
@@ -436,6 +439,79 @@ def _out(p: StoreProduct) -> StoreProductOut:
     )
 
 
+# Caché pública en proceso (2026-12-17): la Tienda es de solo lectura
+# para visitantes y sus respuestas ya llevan Cache-Control público de
+# 60 s. Este memo evita repetir la consulta y la serialización en cada
+# visita directa a la API durante ese mismo minuto. Solo guarda filas
+# `activo` ya convertidas a StoreProductOut; cualquier alta, edición,
+# borrado o cambio de semilla lo vacía al instante, así un borrador
+# nunca se filtra ni un cambio del admin espera al TTL.
+_PUBLIC_CACHE_TTL_S = 60.0
+_public_list_cache: dict[tuple[str | None, str | None], tuple[float, tuple[StoreProductOut, ...]]] = {}
+_public_detail_cache: dict[str, tuple[float, StoreProductOut]] = {}
+_public_cache_lock = threading.Lock()
+
+
+def clear_public_catalog_cache() -> None:
+    """Vacía el memo público de Tienda tras cualquier mutación."""
+    with _public_cache_lock:
+        _public_list_cache.clear()
+        _public_detail_cache.clear()
+
+
+def _public_list_key(category: str | None, q: str | None) -> tuple[str | None, str | None]:
+    return (
+        category.strip() if category else None,
+        q.strip().lower() if q else None,
+    )
+
+
+def _get_cached_public_list(
+    key: tuple[str | None, str | None],
+) -> list[StoreProductOut] | None:
+    now = time.monotonic()
+    with _public_cache_lock:
+        cached = _public_list_cache.get(key)
+        if cached is None:
+            return None
+        expires_at, rows = cached
+        if now >= expires_at:
+            del _public_list_cache[key]
+            return None
+        return [row.model_copy(deep=True) for row in rows]
+
+
+def _set_cached_public_list(
+    key: tuple[str | None, str | None], rows: list[StoreProductOut]
+) -> None:
+    with _public_cache_lock:
+        _public_list_cache[key] = (
+            time.monotonic() + _PUBLIC_CACHE_TTL_S,
+            tuple(row.model_copy(deep=True) for row in rows),
+        )
+
+
+def _get_cached_public_detail(slug: str) -> StoreProductOut | None:
+    now = time.monotonic()
+    with _public_cache_lock:
+        cached = _public_detail_cache.get(slug)
+        if cached is None:
+            return None
+        expires_at, row = cached
+        if now >= expires_at:
+            del _public_detail_cache[slug]
+            return None
+        return row.model_copy(deep=True)
+
+
+def _set_cached_public_detail(slug: str, row: StoreProductOut) -> None:
+    with _public_cache_lock:
+        _public_detail_cache[slug] = (
+            time.monotonic() + _PUBLIC_CACHE_TTL_S,
+            row.model_copy(deep=True),
+        )
+
+
 def _apply_payload(
     db: Session,
     row: StoreProduct,
@@ -497,6 +573,10 @@ def list_products(
     db: Session = Depends(get_db),
 ):
     """Public storefront list: status=activo only, no auth."""
+    cache_key = _public_list_key(category, q)
+    cached = _get_cached_public_list(cache_key)
+    if cached is not None:
+        return cached
     query = db.query(StoreProduct).filter(StoreProduct.status == "activo")
     if category:
         query = query.filter(StoreProduct.category == category.strip())
@@ -508,12 +588,17 @@ def list_products(
             | (StoreProduct.sku.ilike(term))
         )
     rows = query.order_by(StoreProduct.name.asc(), StoreProduct.id.asc()).all()
-    return [_out(r) for r in rows]
+    result = [_out(r) for r in rows]
+    _set_cached_public_list(cache_key, result)
+    return result
 
 
 @router.get("/products/{slug}", response_model=StoreProductOut)
 def get_product(slug: str, db: Session = Depends(get_db)):
     """One activo item, public; 404 if missing or borrador."""
+    cached = _get_cached_public_detail(slug)
+    if cached is not None:
+        return cached
     row = (
         db.query(StoreProduct)
         .filter(StoreProduct.slug == slug, StoreProduct.status == "activo")
@@ -521,7 +606,9 @@ def get_product(slug: str, db: Session = Depends(get_db)):
     )
     if row is None:
         raise HTTPException(status_code=404, detail="Product not found")
-    return _out(row)
+    result = _out(row)
+    _set_cached_public_detail(slug, result)
+    return result
 
 
 # -------------------------------------------------------- admin endpoints --
@@ -565,6 +652,7 @@ def admin_create_product(
         db.rollback()
         raise HTTPException(status_code=409, detail="Slug already exists") from None
     db.refresh(row)
+    clear_public_catalog_cache()
     return _out(row)
 
 
@@ -585,6 +673,7 @@ def admin_update_product(
         db.rollback()
         raise HTTPException(status_code=409, detail="Slug already exists") from None
     db.refresh(row)
+    clear_public_catalog_cache()
     return _out(row)
 
 
@@ -601,4 +690,5 @@ def admin_delete_product(
         raise HTTPException(status_code=404, detail="Product not found")
     db.delete(row)
     db.commit()
+    clear_public_catalog_cache()
     return None

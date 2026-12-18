@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLanguage } from "../lib/i18n";
 import { paymentUrlForPlan } from "../lib/pagos";
-import { PLAN_KEYS } from "../lib/planes";
+import { PLAN_CARD_IDS, PLAN_FEATURE_KEYS, PLAN_KEYS } from "../lib/planes";
 import { safeHttpHref } from "../lib/urls";
 
 /** Icono de verificación (sin emoji): marca de la lista de funciones. */
@@ -34,29 +34,17 @@ export function Check() {
  * `paymentUrlForPlan` (lib/pagos.ts): si el plan ya tiene URL de pago
  * de PayPal, el CTA va directo al pago; si es `null` (hoy, los 3),
  * sigue el flujo actual de registro con plan elegido. */
-/** Funciones propias de cada plan, como claves de t.planes, en orden
- * Esencial → Crecimiento → Negocio Total. FUENTE ÚNICA: las tarjetas de
- * abajo y la tabla comparativa (<PlanesCompare />) se derivan de aquí
- * por código; nunca reescribir las listas a mano en otro sitio. Cada
- * nivel acumula el anterior ("Todo lo de X, más:"). */
-export const PLAN_FEATURE_KEYS = [
-  ["fCrm", "fFacturas", "fInventario", "fCorreos"],
-  ["fInvertir", "fEstudiar", "fCrear", "fEspacio"],
-  ["fTalento", "fRiesgos", "fPlanillas", "fAnalisis", "fReferidos", "fAjustador"],
-] as const;
-
-/** Claves de plan para ?plan= (contrato A2, 2026-11-13): los valores
- * EXACTOS que viajan en /login?mode=register&plan=<clave> y en el
- * payload de registro; el admin los ve en la vista de pendientes.
- * Sufijos de las claves de t.planes (nameEsencial, priceEsencial…).
- * Definidos en lib/planes.ts (2.4, 2026-11-26): /login los importaba
- * desde aquí y arrastraba todo este módulo al chunk de login. Se
- * re-exportan para no romper a los importadores existentes. */
-export { PLAN_KEYS, isPlanKey, planNameForKey, type PlanKey } from "../lib/planes";
-
-/** Ids de ancla de cada tarjeta de plan (para la segmentación por etapa
- * de la landing: #plan-esencial, #plan-crecimiento, #plan-total). */
-export const PLAN_CARD_IDS = ["plan-esencial", "plan-crecimiento", "plan-total"] as const;
+/** Constantes de planes: viven en lib/planes.ts (sin JSX) y se
+ * re-exportan para compatibilidad. Herramientas importa desde lib
+ * para no arrastrar este componente de tarjetas a su chunk. */
+export {
+  PLAN_CARD_IDS,
+  PLAN_FEATURE_KEYS,
+  PLAN_KEYS,
+  isPlanKey,
+  planNameForKey,
+  type PlanKey,
+} from "../lib/planes";
 
 
 export function PlanesPanel() {

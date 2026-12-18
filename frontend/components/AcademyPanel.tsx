@@ -15,7 +15,7 @@ import { isFreePrice } from "../lib/format";
 import { useCancelled } from "../lib/useLoad";
 import { safeHttpHref } from "../lib/urls";
 import { buildCertificateHtml, certificateDateLine } from "../lib/certificado";
-import { productCover } from "../lib/productImages";
+import { productCover, productCoverSrcSet } from "../lib/productImages";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-2 focus-visible:ring-emerald-500/40";
@@ -599,8 +599,13 @@ export function AcademyPanel() {
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={productCover(c.slug) as string}
+                srcSet={productCoverSrcSet(c.slug)}
+                sizes="(max-width: 640px) calc(100vw - 3rem), 448px"
                 alt={t.academy.coverAlt.replace("{name}", c.title)}
+                width={1200}
+                height={750}
                 loading="lazy"
+                decoding="async"
                 className="mb-3 aspect-[16/10] w-full rounded-xl border border-zinc-800 object-cover sm:max-w-md"
               />
             )}

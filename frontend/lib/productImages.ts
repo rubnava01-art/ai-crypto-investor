@@ -9,6 +9,8 @@
 // imagen en el API).
 
 export const DIPLOMADO_COVER = "/diplomado-cover.webp";
+export const DIPLOMADO_COVER_SM = "/diplomado-cover-640.webp";
+export const DIPLOMADO_COVER_MD = "/diplomado-cover-960.webp";
 export const DIPLOMADO_OG = "/diplomado-og.jpg";
 
 const COVERS: Record<string, string> = {
@@ -34,6 +36,15 @@ const COVERS: Record<string, string> = {
 
 export function productCover(slug: string): string | null {
   return COVERS[slug] ?? null;
+}
+
+/**
+ * srcSet responsivo de una portada. Solo el Diplomado es un WebP
+ * rasterizado; las demás portadas son SVG y escalan sin coste extra.
+ */
+export function productCoverSrcSet(slug: string): string | undefined {
+  if (slug !== "diplomado-inteligencia-artificial") return undefined;
+  return `${DIPLOMADO_COVER_SM} 640w, ${DIPLOMADO_COVER_MD} 960w, ${DIPLOMADO_COVER} 1200w`;
 }
 
 export function coverSlugs(): string[] {

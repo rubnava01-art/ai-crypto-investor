@@ -11,6 +11,10 @@
 The model only rephrases/summarizes technical data the assistant gathers
 with read-only tools. It never decides trades and never sees secrets.
 """
+import hashlib
+import threading
+import time
+
 import httpx
 
 from app.config import settings
@@ -182,12 +186,61 @@ class AnthropicModel(AIModel):
             raise AIModelError("model returned an unexpected payload") from e
 
 
-def get_model() -> AIModel:
-    """Select the model from env. Anything unconfigured/misconfigured falls
-    back to the local stub (safe default)."""
+_MODEL_CACHE_TTL_S = 60.0
+_model_cache: tuple[tuple[str, str, str, str], float, AIModel] | None = None
+_model_cache_lock = threading.Lock()
+
+
+def _settings_fingerprint() -> tuple[str, str, str, str]:
+    """Huella de la configuración que selecciona el modelo.
+
+    La API key nunca se guarda en claro en la caché ni se registra: solo
+    participa su SHA-256, de modo que rotarla invalida el modelo en el
+    acto sin exponer el secreto.
+    """
+    key_hash = hashlib.sha256((settings.ai_api_key or "").encode("utf-8")).hexdigest()
+    return (
+        (settings.ai_provider or "stub").strip().lower(),
+        settings.ai_api_url or "",
+        settings.ai_model or "",
+        key_hash,
+    )
+
+
+def _build_model() -> AIModel:
+    """Construye el modelo desde env; sin configurar, stub seguro."""
     provider = (settings.ai_provider or "stub").strip().lower()
     if provider == "anthropic" and settings.ai_api_key and settings.ai_model:
         return AnthropicModel(settings.ai_api_key, settings.ai_model)
     if provider in ("openai-compatible", "openai") and settings.ai_api_url and settings.ai_api_key and settings.ai_model:
         return OpenAICompatibleModel(settings.ai_api_url, settings.ai_api_key, settings.ai_model)
     return StubModel()
+
+
+def clear_model_cache() -> None:
+    """Vacía el memo del modelo (pruebas y cambios de configuración)."""
+    global _model_cache
+    with _model_cache_lock:
+        _model_cache = None
+
+
+def get_model() -> AIModel:
+    """Modelo según la configuración, memoizado 60 s.
+
+    `/api/ai/status` solo necesita proveedor/configurado/demo, pero antes
+    construía un modelo nuevo en cada petición. La huella incluye
+    proveedor, URL, modelo y hash de la key: cualquier cambio de
+    configuración reconstruye al instante; sin cambios, las peticiones
+    repetidas reutilizan la misma instancia durante un minuto.
+    """
+    global _model_cache
+    fingerprint = _settings_fingerprint()
+    now = time.monotonic()
+    with _model_cache_lock:
+        if _model_cache is not None:
+            cached_fingerprint, expires_at, cached_model = _model_cache
+            if cached_fingerprint == fingerprint and now < expires_at:
+                return cached_model
+        model = _build_model()
+        _model_cache = (fingerprint, now + _MODEL_CACHE_TTL_S, model)
+        return model

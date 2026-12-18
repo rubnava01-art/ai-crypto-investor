@@ -86,8 +86,8 @@ test("la bienvenida trae marca, titular y ambos CTA en el héroe", () => {
 test("los CTA del héroe quedan en la primera pantalla móvil (390px)", () => {
   const hero = readSrc("components/Hero.tsx");
   assert.ok(
-    hero.includes("py-8 sm:py-24"),
-    "el héroe reduce su aire superior en móvil para que los CTA entren sin scroll",
+    hero.includes("py-7 sm:py-20"),
+    "el héroe reduce su aire superior en móvil para que los CTA entren sin scroll (recorte 2026-12-17: py-8→py-7 sube el CTA)",
   );
   assert.ok(
     hero.includes("mt-6 flex flex-wrap gap-3 sm:mt-8"),
@@ -113,12 +113,15 @@ test("ninguna capa a pantalla completa tapa la bienvenida antes de hidratar", ()
 test("el copy de bienvenida y prueba es honesto en es/en", () => {
   const es = readSrc("lib/i18n/es-core.ts");
   const en = readSrc("lib/i18n/en.ts");
-  assert.ok(es.includes('"eyebrow": "Bienvenido a Grow Business Platform"'));
-  assert.ok(en.includes('eyebrow: "Welcome to Grow Business Platform"'));
+  // Recorte 2026-12-17 noche («quita mucho texto»): bienvenida y
+  // línea de prueba más cortas, mismo significado honesto (la
+  // prueba empieza al registrarse y existe la opción sin registro).
+  assert.ok(es.includes('"eyebrow": "Bienvenido a GROW"'));
+  assert.ok(en.includes('eyebrow: "Welcome to GROW"'));
   assert.ok(es.includes('"ctaStartFree": "Empieza 14 días gratis"'));
   assert.ok(en.includes('ctaStartFree: "Start 14 days free"'));
-  assert.ok(es.includes("Activación inmediata: tu prueba de 14 días empieza al registrarte"));
-  assert.ok(en.includes("Immediate activation: your 14-day trial starts when you sign up"));
+  assert.ok(es.includes("Empieza al registrarte. O prueba 15 minutos sin registro."));
+  assert.ok(en.includes("Starts when you sign up. Or try 15 minutes without an account."));
   assert.ok(es.includes("Sin tarjeta · Sin cobro automático · Simulación, sin dinero real"));
   assert.ok(en.includes("No card · No automatic charge · Simulation, no real money"));
 });

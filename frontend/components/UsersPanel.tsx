@@ -7,6 +7,7 @@ import { PwToggle } from "./PerfilPanel";
 import { useConfirm, Field, copyTextWithFallback } from "./ui";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
+import { isPlanKey, planNameForKey, planSearchTerms } from "../lib/planes";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
@@ -25,14 +26,10 @@ export function UsersPanel() {
           ? t.usuarios.roleAdmin
           : t.usuarios.roleTrial;
   // P1-1 (2026-11-13): nombre visible del plan elegido en el registro.
+  // La misma fuente alimenta la búsqueda: clave cruda + nombre
+  // localizado (2026-12-17), sin duplicar el mapa en el panel.
   const planName = (key: string | null) =>
-    key === "esencial"
-      ? t.planes.nameEsencial
-      : key === "crecimiento"
-        ? t.planes.nameCrecimiento
-        : key === "total"
-          ? t.planes.nameTotal
-          : key;
+    isPlanKey(key) ? planNameForKey(t, key) : key;
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [roleFilter, setRoleFilter] = useState<"all" | "pending" | "prueba" | "admin" | "super_admin">("all");
   // Búsqueda por nombre de usuario (2026-11-21): el filtro por rol ya
@@ -311,7 +308,9 @@ export function UsersPanel() {
     if (!q) return filtered;
     // Búsqueda ampliada (2026-12-11): también por plan pedido, para
     // encontrar de un vistazo quién pidió cada plan sin abrir cada
-    // cuenta pendiente. Solo filtra en cliente.
+    // cuenta pendiente. Desde 2026-12-17 incluye el nombre localizado
+    // visible («Growth», «Negocio Total»), no solo la clave cruda.
+    // Solo filtra en cliente.
     // Ampliada de nuevo (2026-12-13, Acceso): también por rol y estado
     // (valores del API y sus etiquetas en español), para teclear
     // "pendiente", "prueba" o "admin" y ver ese grupo sin tocar el
@@ -325,7 +324,7 @@ export function UsersPanel() {
     return filtered.filter((u) =>
       [
         u.username,
-        u.requested_plan ?? "",
+        ...planSearchTerms(t, u.requested_plan),
         // Captación UTM (2026-12-17): buscar "instagram" o el nombre
         // de campaña filtra los registros de esa campaña.
         u.utm_source ?? "",

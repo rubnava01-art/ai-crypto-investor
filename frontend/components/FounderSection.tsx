@@ -55,6 +55,9 @@ export function FounderSection() {
         <img
           src="/fundador-grow.webp"
           alt={f.artAlt}
+          width={1200}
+          height={600}
+          decoding="async"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
         />
         <div
@@ -64,9 +67,13 @@ export function FounderSection() {
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start">
           <img
             src="/fundador-ruben.webp"
+            srcSet="/fundador-ruben-360.webp 360w, /fundador-ruben-480.webp 480w, /fundador-ruben.webp 640w"
+            sizes="(max-width: 640px) 144px, 176px"
             alt={f.photoAlt}
             width={640}
             height={945}
+            decoding="async"
+            fetchPriority="high"
             className="w-36 shrink-0 rounded-2xl object-cover shadow-2xl shadow-black/60 ring-1 ring-amber-400/50 sm:w-44"
           />
           <div className="min-w-0">

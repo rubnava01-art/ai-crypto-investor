@@ -25,6 +25,27 @@ def test_f8_health_ampliado(client):
     assert body["migraciones"] == "desconocido"
 
 
+def test_f8_health_memoiza_solo_el_estado_ok(monkeypatch):
+    from app.api import system as system_mod
+
+    probes = []
+
+    def fake_probe(head):
+        probes.append(head)
+        return ("ok", "desconocido") if len(probes) == 1 else ("error", "desconocido")
+
+    system_mod.clear_db_status_cache()
+    monkeypatch.setattr(system_mod, "_probe_db_status_and_migrations", fake_probe)
+    assert system_mod._db_status_and_migrations("head-test") == ("ok", "desconocido")
+    assert system_mod._db_status_and_migrations("head-test") == ("ok", "desconocido")
+    assert probes == ["head-test"]
+
+    system_mod.clear_db_status_cache()
+    assert system_mod._db_status_and_migrations("head-test") == ("error", "desconocido")
+    assert probes == ["head-test", "head-test"]
+    system_mod.clear_db_status_cache()
+
+
 def test_f8_error_500_queda_registrado_sin_datos_sensibles(app, caplog):
     def _romper():
         raise RuntimeError("fallo simulado fase8")

@@ -6,7 +6,8 @@
 // acumula el anterior, así que la tabla nunca se desincroniza de las
 // tarjetas. <table> real con <th scope> y etiquetas accesibles.
 import { useLanguage } from "../lib/i18n";
-import { Check, PLAN_CARD_IDS, PLAN_FEATURE_KEYS } from "./PlanesPanel";
+import { Check } from "./PlanesPanel";
+import { PLAN_CARD_IDS, PLAN_FEATURE_KEYS } from "../lib/planes";
 
 export function PlanesCompare() {
   const { t } = useLanguage();

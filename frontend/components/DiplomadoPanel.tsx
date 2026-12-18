@@ -27,7 +27,7 @@ import {
 } from "../lib/diplomado";
 import { useLanguage } from "../lib/i18n";
 import { buildCertificateHtml, certificateDateLine } from "../lib/certificado";
-import { DIPLOMADO_COVER } from "../lib/productImages";
+import { DIPLOMADO_COVER, productCoverSrcSet } from "../lib/productImages";
 import { Panel } from "./Panel";
 
 const STORAGE_KEY = "gbp-diplomado-ia-progress-v1";
@@ -266,8 +266,13 @@ export function DiplomadoPanel() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={DIPLOMADO_COVER}
+          srcSet={productCoverSrcSet("diplomado-inteligencia-artificial")}
+          sizes="(max-width: 768px) calc(100vw - 3rem), 800px"
           alt={d.coverAlt.replace("{name}", d.panelTitle)}
+          width={1200}
+          height={750}
           loading="lazy"
+          decoding="async"
           className="mb-4 aspect-[16/10] w-full rounded-2xl border border-fuchsia-900/40 object-cover"
         />
         <p className="text-sm leading-relaxed text-zinc-300">{d.intro}</p>

@@ -27,3 +27,33 @@ export function planNameForKey(t: { planes: Record<string, string> }, key: PlanK
   };
   return map[key];
 }
+
+/**
+ * Términos buscables de un plan (2026-12-17): la clave cruda del API y
+ * el nombre localizado visible. Así, en inglés «Growth» encuentra a
+ * quien pidió `crecimiento`, y la clave sigue funcionando en ambos
+ * idiomas. Un valor desconocido se conserva tal cual para no ocultar
+ * registros heredados.
+ */
+export function planSearchTerms(
+  t: { planes: Record<string, string> },
+  key: string | null | undefined,
+): string[] {
+  if (!key) return [];
+  return isPlanKey(key) ? [key, planNameForKey(t, key)] : [key];
+}
+
+/** Funciones propias de cada plan, como claves de t.planes, en orden
+ * Esencial → Crecimiento → Negocio Total. FUENTE ÚNICA: las tarjetas y
+ * la tabla comparativa se derivan de aquí; nunca reescribir las listas
+ * a mano en otro sitio. Cada nivel acumula el anterior. Vive en lib
+ * (2026-12-17) para que Herramientas no arrastre el componente de
+ * tarjetas al importar solo constantes. */
+export const PLAN_FEATURE_KEYS = [
+  ["fCrm", "fFacturas", "fInventario", "fCorreos"],
+  ["fInvertir", "fEstudiar", "fCrear", "fEspacio"],
+  ["fTalento", "fRiesgos", "fPlanillas", "fAnalisis", "fReferidos", "fAjustador"],
+] as const;
+
+/** Ids de ancla de cada tarjeta de plan. */
+export const PLAN_CARD_IDS = ["plan-esencial", "plan-crecimiento", "plan-total"] as const;

@@ -42,7 +42,7 @@ import {
   type HerramientaDef,
   type HerramientaId,
 } from "../lib/herramientas";
-import { PLAN_CARD_IDS, PLAN_FEATURE_KEYS, PLAN_KEYS, planNameForKey } from "./PlanesPanel";
+import { PLAN_CARD_IDS, PLAN_FEATURE_KEYS, PLAN_KEYS, planNameForKey } from "../lib/planes";
 import { SimSeal } from "./SimSeal";
 
 /** Normaliza para el buscador (patrón ModuleNav): minúsculas, sin acentos. */
