@@ -84,7 +84,7 @@ export function Hero({
             src={bgImage.src}
             srcSet={`${bgImage.srcSm} 800w, ${bgImage.src} 1600w`}
             sizes="(max-width: 640px) 800px, 1600px"
-            alt={bgImage.alt}
+            alt=""
             aria-hidden="true"
             fetchPriority="high"
             decoding="async"
@@ -113,7 +113,7 @@ export function Hero({
             {eyebrow ? (
               <>
                 <span aria-hidden="true" className="h-px w-8 bg-amber-400/70" />
-                <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-amber-300">
+                <p className="text-xs font-bold uppercase tracking-[0.24em] text-amber-300">
                   {eyebrow}
                 </p>
               </>

@@ -134,23 +134,29 @@ export function Landing() {
   // que subir a buscar un CTA).
   const heroRef = useRef<HTMLElement | null>(null);
   const [showStickyCta, setShowStickyCta] = useState(false);
+  // Master 2026-12-18: IntersectionObserver en vez de listener de
+  // scroll — el navegador avisa solo cuando el héroe sale de
+  // pantalla, sin re-render por cada evento de desplazamiento.
   useEffect(() => {
-    const onScroll = () => {
-      const bottom = heroRef.current?.getBoundingClientRect().bottom ?? 0;
-      setShowStickyCta(bottom < 0);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => setShowStickyCta(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      { threshold: 0 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
   // Los 4 pilares del ecosistema, una sola vez, con marca en inglés
-  // (INVEST / LEARN / CREATE / MANAGE) y texto traducido. Enlace a
-  // cada área (patrón /login?next=<ruta>: sin sesión se entra por
-  // login y se aterriza en el área; con sesión, login redirige).
+  // (INVEST / LEARN / CREATE / MANAGE) y texto traducido. Master
+  // 2026-12-18 (menos fricción): tres pilares aterrizan en valor
+  // público sin muro de login — calculadora libre, Aprende gratis
+  // y el catálogo de herramientas — y solo Gestionar pide sesión,
+  // porque el CRM guarda datos privados del negocio.
   const pillars = [
-    { id: "pilar-invertir", brand: l.pillarInvestBrand, icon: "invest" as const, title: l.modInvertirTitle, desc: l.modInvertirDesc, href: "/login?next=/" },
-    { id: "pilar-estudiar", brand: l.pillarLearnBrand, icon: "learn" as const, title: l.modEstudiarTitle, desc: l.modEstudiarDesc, href: "/login?next=/estudiar" },
-    { id: "pilar-crear", brand: l.pillarCreateBrand, icon: "create" as const, title: l.modCrearTitle, desc: l.modCrearDesc, href: "/login?next=/crear" },
+    { id: "pilar-invertir", brand: l.pillarInvestBrand, icon: "invest" as const, title: l.modInvertirTitle, desc: l.modInvertirDesc, href: "/herramientas/calculadora-interes-compuesto" },
+    { id: "pilar-estudiar", brand: l.pillarLearnBrand, icon: "learn" as const, title: l.modEstudiarTitle, desc: l.modEstudiarDesc, href: "/aprende" },
+    { id: "pilar-crear", brand: l.pillarCreateBrand, icon: "create" as const, title: l.modCrearTitle, desc: l.modCrearDesc, href: "/herramientas" },
     { id: "pilar-gestionar", brand: l.pillarManageBrand, icon: "manage" as const, title: l.modGestionarTitle, desc: l.modGestionarDesc, href: "/login?next=/crm" },
   ];
   // Planes resumidos: nombre, precio y etiqueta de t.planes (una
@@ -209,13 +215,16 @@ export function Landing() {
   const trustItems = [
     { value: String(HERRAMIENTAS_COUNT), label: l.trustModulesLabel },
     { value: "14", label: l.trustTrialLabel },
+    { value: "2", label: l.trustLanguagesLabel },
   ];
 
   return (
     <div className="min-h-dvh bg-[#070B14] text-slate-100 pb-20 sm:pb-0">
+      {/* Master 2026-12-18: el SkipLink va antes de la navegación
+          para ser el primer elemento enfocable con teclado. */}
+      <SkipLink label={t.shell.skipLink} />
       <PublicNav />
       <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 outline-none sm:px-6">
-        <SkipLink label={t.shell.skipLink} />
         {/* Héroe del ecosistema: promesa, tagline y doble CTA
             (registro protagonista + explorar). La prueba sin registro
             de 15 min se conserva como acción menor junto a la línea
@@ -240,17 +249,10 @@ export function Landing() {
             secondaryLabel={l.ctaExplore}
             secondaryHref="#pilares"
             tryLine={l.tryLine}
-            simNote={l.simNote}
             simBadge={l.simSeal}
           />
           <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
             <GuestTrialButton variant="link" />
-            <Link
-              href="/aprende"
-              className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-bold text-amber-300 transition-colors hover:text-amber-200 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
-            >
-              {l.learnFirstCta}
-            </Link>
           </div>
         </section>
 
@@ -274,7 +276,7 @@ export function Landing() {
                     <PillarIcon kind={pillar.icon} />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-amber-300">{pillar.brand}</p>
+                    <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">{pillar.brand}</p>
                     <h3 className="text-lg font-bold leading-tight text-slate-50">{pillar.title}</h3>
                   </div>
                 </div>
@@ -284,7 +286,7 @@ export function Landing() {
                   className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-lg px-2 py-2 text-sm font-semibold text-blue-400 transition-colors hover:text-blue-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
                 >
                   {l.pillarEnterCta.replace("{area}", pillar.title)}
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true" className="transition-transform motion-safe:group-hover:translate-x-0.5">→</span>
                 </Link>
               </article>
             ))}
@@ -294,7 +296,7 @@ export function Landing() {
               href="/herramientas"
               className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2.5 text-base font-bold text-blue-300 transition-colors hover:text-blue-200 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
             >
-              {l.pillarsCta}
+              {l.pillarsCta.replace("{count}", String(HERRAMIENTAS_COUNT))}
             </Link>
           </p>
         </section>
@@ -335,7 +337,7 @@ export function Landing() {
             <article className="flex flex-col rounded-2xl border border-amber-400/40 bg-amber-400/[0.06] p-6">
               <h3 className="text-lg font-bold text-amber-200">{l.academiaPathTitle}</h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-300">{l.academiaPathDesc}</p>
-              <p className="mt-3 self-start rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-bold text-amber-100">{l.oneTimeTitle}</p>
+              <p className="mt-3 self-start rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-bold text-amber-100">{l.academiaPriceLine}</p>
               <div className="mt-auto flex flex-wrap gap-x-4 pt-2">
                 <Link href="/login?next=/estudiar" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-bold text-amber-200 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60">
                   {l.academiaPathCta}
@@ -350,7 +352,12 @@ export function Landing() {
             <article className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.03] p-6">
               <h3 className="text-lg font-bold text-slate-50">{l.platformPathTitle}</h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-300">{l.platformPathDesc}</p>
-              <p className="mt-3 self-start rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-xs font-bold text-slate-100">{l.monthlyTitle}</p>
+              <div className="mt-auto flex flex-wrap gap-x-4 pt-2">
+                <Link href="/planes" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-bold text-blue-300 underline-offset-2 hover:text-blue-200 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">
+                  {l.priceStripCta}
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </div>
             </article>
           </div>
           {/* Franja de precios: una línea por plan; el detalle con
@@ -362,7 +369,7 @@ export function Landing() {
                 id={plan.id}
                 aria-label={plan.name}
                 className={`fintech-card relative flex scroll-mt-20 flex-col gap-4 overflow-hidden p-5 ${
-                  plan.recommended ? "border-amber-400/50" : ""
+                  plan.recommended ? "border-amber-400/50 shadow-[0_16px_40px_-16px_rgb(245_158_11/0.35)]" : ""
                 }`}
               >
                 {plan.recommended && (
@@ -372,7 +379,7 @@ export function Landing() {
                   <h3 className="flex flex-wrap items-center gap-2 text-base font-bold text-slate-50">
                     {plan.name}
                     {plan.recommended && (
-                      <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-950">
+                      <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-950">
                         {l.planRecommended}
                       </span>
                     )}
@@ -388,14 +395,6 @@ export function Landing() {
               </article>
             ))}
           </div>
-          <p className="mt-6">
-            <Link
-              href="/planes"
-              className="inline-flex min-h-[44px] items-center rounded-lg px-2 py-2.5 text-base font-bold text-blue-300 transition-colors hover:text-blue-200 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
-            >
-              {l.priceStripCta}
-            </Link>
-          </p>
         </section>
 
         {/* Detrás de GROW: bio corta y profesional con credenciales
@@ -419,8 +418,7 @@ export function Landing() {
               className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070B14]/95 via-[#070B14]/75 to-[#070B14]/40"
             />
             <div className="relative">
-              <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">{l.founderKicker}</p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.founderTitle}</h2>
+              <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.founderTitle}</h2>
               {/* Ronda 3: fundador y cofundadora como dos personas
                   alineadas (mismo retrato, nombre + banderas, rol y
                   una línea), sin anidar a Betsain en el texto de Rubén. */}
@@ -492,7 +490,6 @@ export function Landing() {
         <section aria-label={l.finalTitle} className="border-t border-slate-800/80 py-12 text-center sm:py-16">
           <span aria-hidden="true" className="mx-auto mb-6 block h-px w-16 bg-[linear-gradient(90deg,transparent,rgb(245_158_11/0.7),transparent)]" />
           <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.finalTitle}</h2>
-          <p className="mt-3 text-base font-bold tracking-tight text-amber-300">{l.finalSteps}</p>
           {/* Ronda 3: un solo CTA protagonista; Aprende gratis queda
               como enlace menor para no competir. */}
           <div className="mt-7 flex flex-col items-center gap-2">

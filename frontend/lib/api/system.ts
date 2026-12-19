@@ -37,14 +37,30 @@ export const systemApi = {
     catalogMemo.get("/api/ai/status", () =>
       request<AIStatusResponse>("/api/ai/status", { auth: true }),
     ),
-  aiAsk: (question: string, signal_id?: number | null) =>
-    request<AIAskResponse>("/api/ai/ask", {
+  aiAsk: async (question: string, signal_id?: number | null) => {
+    const res = await request<AIAskResponse>("/api/ai/ask", {
       method: "POST",
       auth: true,
       body: { question, signal_id: signal_id ?? null },
       timeoutMs: AI_TIMEOUT_MS,
-    }),
-  aiLessons: () => request<AILessonsResponse>("/api/ai/lessons", { auth: true }),
+    });
+    // Preguntar crea una explicación nueva que las lecciones resuelven
+    // y resumen: invalida el memo de lecciones (2026-12-19) para que
+    // el siguiente montaje del asistente las pida frescas.
+    catalogMemo.invalidate("/api/ai/lessons");
+    return res;
+  },
+  // Lecciones aprendidas (2026-12-19, velocidad): el GET corre el
+  // ciclo de aprendizaje y arma el resumen en el servidor en cada
+  // llamada, y AiAssistant lo pide en cada montaje del panel; memo
+  // 60 s en cliente como Tendencias/Auditor (el backend no le pone
+  // Cache-Control y el memo se vacía al cambiar el token). El ciclo
+  // oportunista puede esperar hasta 60 s entre montajes; preguntar
+  // al asistente invalida el prefijo (arriba).
+  aiLessons: () =>
+    catalogMemo.get<AILessonsResponse>("/api/ai/lessons", () =>
+      request<AILessonsResponse>("/api/ai/lessons", { auth: true }),
+    ),
   me: fetchMe,
   // P0-1 (2026-11-23): como ticker/velas/indicadores, el invitado lee
   // precios por /api/public/market/prices (misma base por perfil).

@@ -81,6 +81,38 @@ def test_crm_search_and_status_filter(client, admin_headers):
     r = client.get("/api/crm/contacts", params={"status": "cliente", "q": "Buscable"}, headers=h)
     assert [x["name"] for x in r.json()] == ["Buscable Dos"]
 
+    # Búsqueda ampliada (2026-12-19): también notas, origen y estado.
+    c = client.post(
+        "/api/crm/contacts",
+        json=_payload(
+            name="Buscable Tres",
+            email="tres@busca.test",
+            phone="555-3333",
+            source="cohley",
+            status="inactivo",
+            notes="Nota zorro19 para localizarlo.",
+        ),
+        headers=h,
+    )
+    assert c.status_code == 201, c.text
+
+    # Por palabra de la nota: solo ese contacto.
+    r = client.get("/api/crm/contacts", params={"q": "zorro19"}, headers=h)
+    assert [x["name"] for x in r.json()] == ["Buscable Tres"]
+
+    # Por origen: entra el de cohley, no los de academia.
+    r = client.get("/api/crm/contacts", params={"q": "cohley"}, headers=h)
+    names = {x["name"] for x in r.json()}
+    assert "Buscable Tres" in names
+    assert "Buscable Uno" not in names
+
+    # Por texto de estado: entra el inactivo, no los demás.
+    r = client.get("/api/crm/contacts", params={"q": "inactivo"}, headers=h)
+    names = {x["name"] for x in r.json()}
+    assert "Buscable Tres" in names
+    assert "Buscable Uno" not in names
+    assert "Buscable Dos" not in names
+
 
 def test_crm_validation(client, admin_headers):
     h = admin_headers

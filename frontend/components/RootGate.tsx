@@ -3,7 +3,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { getToken, isGuest } from "../lib/api/client";
 import { useLanguage } from "../lib/i18n";
 import { MetricCardSkeleton, Skeleton } from "./Skeleton";
 
@@ -73,10 +72,20 @@ export function RootGate({ landing }: { landing: ReactNode }) {
     // caducada). Con token de cuenta se cambia al dashboard; sin
     // token se conserva la bienvenida; el invitado va a /inicio como
     // antes.
-    setShowDashboard(!!getToken() && !isGuest());
-    if (getToken() && isGuest()) {
-      router.replace("/inicio");
-    }
+    // Master 2026-12-18: el cliente API llega diferido; la
+    // bienvenida ya pintó y la confirmación de sesión espera al
+    // chunk (mismo origen, cacheado) sin tapar la pantalla.
+    let cancelled = false;
+    import("../lib/api/client").then(({ getToken, isGuest }) => {
+      if (cancelled) return;
+      setShowDashboard(!!getToken() && !isGuest());
+      if (getToken() && isGuest()) {
+        router.replace("/inicio");
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   if (showDashboard) {

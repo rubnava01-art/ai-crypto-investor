@@ -153,6 +153,14 @@
 // cada mutación invalida el prefijo
 // /api/business/marketing/campanas. Las campañas del portal
 // (/portal/campanas) NO se memoizan: son por cliente vinculado.
+// Excepción desde 2026-12-19: las lecciones del asistente IA en
+// lib/api/system.ts — el GET corre el ciclo de aprendizaje y arma el
+// resumen en el servidor en cada llamada, y el panel lo pide en cada
+// montaje; el resumen es el mismo para todo lector autenticado, el
+// backend NO le pone Cache-Control (como Tendencias) y solo aplica
+// este memo, que se vacía al cambiar el token; preguntar al asistente
+// (aiAsk) invalida el prefijo porque crea una explicación nueva que
+// las lecciones resuelven.
 // Talento y
 // Planillas devuelven [] para prueba y la lista completa para admin,
 // pero el memo vive en el navegador de una sola sesión y se vacía al

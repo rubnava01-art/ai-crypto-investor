@@ -20,6 +20,9 @@ const nextConfig = {
     // contrario; sin esto el valor por defecto es solo WebP. Aplica a
     // las miniaturas de YouTube (i.ytimg.com) servidas con next/image.
     formats: ["image/avif", "image/webp"],
+    // Master 2026-12-18: las miniaturas optimizadas se reutilizan
+    // 1 día en caché en vez de revalidarse en cada visita.
+    minimumCacheTTL: 86400,
     remotePatterns: [
       {
         protocol: "https",

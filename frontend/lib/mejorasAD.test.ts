@@ -49,7 +49,10 @@ test("B: fondo cálido, Detrás de GROW, metodología y dos caminos (narrativa 2
   assert.ok(!landing.includes("whoMethodTitle"), "recorte 2026-12-17: la metodología salió de la home");
   assert.ok(!landing.includes("forWhoYes") && !landing.includes("forWhoNo"), "para quién es/no ya no vive en la home");
   assert.ok(landing.includes('href="/aprende"'), "la home enlaza Aprende gratis");
-  assert.ok(landing.includes("l.oneTimeTitle") && landing.includes("l.monthlyTitle"), "dos caminos de precio");
+  // Master 2026-12-18: los dos caminos se prueban con precio real
+  // (Diplomado $49.99 pago único) y CTA de planes en la tarjeta
+  // de plataforma, en vez de pastillas genéricas.
+  assert.ok(landing.includes("l.academiaPriceLine") && landing.includes("l.priceStripCta"), "dos caminos de precio");
   assert.ok(landing.includes("l.academiaPathTitle") && landing.includes("l.platformPathTitle"), "Academia vs GROW Platform");
 });
 

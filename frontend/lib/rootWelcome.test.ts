@@ -120,8 +120,10 @@ test("el copy de bienvenida y prueba es honesto en es/en", () => {
   assert.ok(en.includes('eyebrow: "Welcome to GROW"'));
   assert.ok(es.includes('"ctaStartFree": "Empieza 14 días gratis"'));
   assert.ok(en.includes('ctaStartFree: "Start 14 days free"'));
-  assert.ok(es.includes("Empieza al registrarte. O prueba 15 minutos sin registro."));
-  assert.ok(en.includes("Starts when you sign up. Or try 15 minutes without an account."));
+  // Master 2026-12-18: misma línea honesta, más corta (la prueba
+  // empieza al registrarse y existe la opción sin registro).
+  assert.ok(es.includes("Al registrarte, o 15 min sin registro."));
+  assert.ok(en.includes("At sign-up, or 15 min with no account."));
   assert.ok(es.includes("Sin tarjeta · Sin cobro automático · Simulación, sin dinero real"));
   assert.ok(en.includes("No card · No automatic charge · Simulation, no real money"));
 });

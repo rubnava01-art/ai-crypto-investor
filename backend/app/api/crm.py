@@ -395,7 +395,7 @@ def crm_resumen(
 
 @router.get("", response_model=list[ContactOut])
 def list_contacts(
-    q: str | None = Query(default=None, description="Search by name, email or phone"),
+    q: str | None = Query(default=None, description="Search by name, email, phone, notes, source or status"),
     status_filter: str | None = Query(default=None, alias="status"),
     stage_filter: str | None = Query(default=None, alias="stage"),
     user: User = Depends(get_current_user),
@@ -414,11 +414,19 @@ def list_contacts(
         term = f"%{raw}%"
         # Búsqueda por teléfono (2026-12-06): el admin suele buscar
         # un cliente por su número; mismo escape M10 que nombre/correo.
+        # Ampliada (2026-12-19, CRM): también notas, origen y estado —
+        # buscar "chat" trae los leads del chat, "cliente" los que ya
+        # compraron y una palabra de la nota encuentra al contacto sin
+        # recordar su nombre. Las etiquetas ya tienen su filtro propio
+        # en la UI, así que no entran aquí. Mismo escape M10.
         query = query.filter(
             or_(
                 Contact.name.ilike(term, escape="\\"),
                 Contact.email.ilike(term, escape="\\"),
                 Contact.phone.ilike(term, escape="\\"),
+                Contact.notes.ilike(term, escape="\\"),
+                Contact.source.ilike(term, escape="\\"),
+                Contact.status.ilike(term, escape="\\"),
             )
         )
     if status_filter:

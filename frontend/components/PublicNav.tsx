@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LanguageToggle, useLanguage } from "../lib/i18n";
-import { getToken } from "../lib/api/client";
 import {
   LOGIN_HREF,
   PUBLIC_MENU_ITEMS,
@@ -36,12 +35,21 @@ export function PublicNav({ variant = "dark" }: { variant?: "dark" | "onBlue" } 
   const [registerMode, setRegisterMode] = useState(false);
 
   useEffect(() => {
-    setAuthed(!!getToken());
+    // Master 2026-12-18: el cliente API se importa diferido tras
+    // montar (la sesión solo cambia los botones de acceso); el
+    // primer pintado público no lo necesita en su bundle.
+    let cancelled = false;
+    import("../lib/api/client").then(({ getToken }) => {
+      if (!cancelled) setAuthed(!!getToken());
+    });
     try {
       setRegisterMode(new URLSearchParams(window.location.search).get("mode") === "register");
     } catch {
       setRegisterMode(false);
     }
+    return () => {
+      cancelled = true;
+    };
   }, [pathname]);
 
   const labels: Record<PublicMenuKey, string> = {
@@ -59,7 +67,7 @@ export function PublicNav({ variant = "dark" }: { variant?: "dark" | "onBlue" } 
       active
         ? onBlue
           ? "bg-white/15 text-white"
-          : "bg-emerald-500/15 text-emerald-300"
+          : "bg-amber-400/15 text-amber-300"
         : onBlue
           ? "text-blue-100 hover:bg-white/10 hover:text-white"
           : "text-slate-300 hover:bg-white/5 hover:text-white"
@@ -68,13 +76,13 @@ export function PublicNav({ variant = "dark" }: { variant?: "dark" | "onBlue" } 
     access === "login"
       ? onBlue
         ? "border-white/50 bg-white/15 text-white"
-        : "border-emerald-500/50 bg-emerald-500/15 text-emerald-300"
+        : "border-amber-400/50 bg-amber-400/15 text-amber-300"
       : onBlue
         ? "border-blue-300/40 text-white hover:bg-white/10"
         : "border-slate-700 text-slate-100 hover:bg-white/5 hover:text-white"
   }`;
   const ctaClass = `fintech-btn fintech-btn-primary flex min-h-[44px] shrink-0 items-center whitespace-nowrap px-4 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 ${
-    access === "register" ? "ring-2 ring-emerald-300/70" : ""
+    access === "register" ? "ring-2 ring-amber-300/70" : ""
   }`;
 
   return (

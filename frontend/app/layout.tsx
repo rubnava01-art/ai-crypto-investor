@@ -54,7 +54,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://crypto-investor-web.onrender.com"),
   title: "Grow Business Platform — Invierte, estudia y crea",
   description:
-    "Grow Business Platform: inversión en cripto en simulación (BTC/ETH), academia, NEST Forge AI (logos, mockups, copies y tendencias), CRM, facturas e inventario.",
+    "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual. 14 días gratis, sin tarjeta y sin cobro automático.",
   alternates: { canonical: "https://crypto-investor-web.onrender.com/" },
   // Favicon derivado del logo del proyecto (Fase 4, 2026-11-23):
   // icon.svg es el propio nest-logo.svg; favicon.png es su raster 180×180.
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Grow Business Platform — Invierte, estudia y crea",
     description:
-      "Grow Business Platform: inversión en cripto en simulación (BTC/ETH), academia, NEST Forge AI (logos, mockups, copies y tendencias), CRM, facturas e inventario.",
+      "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual. 14 días gratis, sin tarjeta y sin cobro automático.",
     url: "https://crypto-investor-web.onrender.com",
     siteName: "Grow Business Platform",
     locale: "es_MX",
@@ -89,7 +89,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Grow Business Platform — Invierte, estudia y crea",
     description:
-      "Grow Business Platform: inversión en cripto en simulación (BTC/ETH), academia, NEST Forge AI (logos, mockups, copies y tendencias), CRM, facturas e inventario.",
+      "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual. 14 días gratis, sin tarjeta y sin cobro automático.",
     images: ["/og.jpg"],
   },
   // Verificación de Search Console: solo se emite si el dueño define

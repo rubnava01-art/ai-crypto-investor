@@ -105,8 +105,17 @@ export function VideosPanel() {
     // Búsqueda por título o URL (2026-12-06): pegar el enlace de
     // YouTube también encuentra el video — mismo patrón que Clases
     // (título o descripción). Solo filtra en cliente.
+    // Ampliada (2026-12-19, Estudiar/Videos): también por fecha de
+    // alta (ISO y formateada en el idioma activo, p. ej. "2026-12"
+    // para ver los de un mes o "dic" en español), mismo patrón que
+    // Talento (fecha de ingreso, 2026-12-18).
     const filtered = q
-      ? rows.filter((v) => [v.titulo, v.url].join(" ").toLowerCase().includes(q))
+      ? rows.filter((v) =>
+          [v.titulo, v.url, v.added_at ?? "", formatAdded(v.added_at, lang) ?? ""]
+            .join(" ")
+            .toLowerCase()
+            .includes(q),
+        )
       : [...rows];
     if (sort === "az") {
       filtered.sort((a, b) => a.titulo.localeCompare(b.titulo, lang === "en" ? "en" : "es"));

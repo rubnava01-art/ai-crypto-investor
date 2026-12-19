@@ -25,7 +25,7 @@ import { RootGate } from "../components/RootGate";
  * dice RECONCILIADO desde 2026-11-26 — el comentario anterior, que
  * decía que sus archivos no existían, quedó obsoleto (F17, 2026-12-02). */
 export const metadata: Metadata = {
-  title: "Grow Business Platform — Ordena tu negocio y aprende a invertir sin arriesgar un peso",
+  title: "Grow Business Platform — Ordena tu negocio, invierte sin riesgo",
   // Hero de negocio pequeño (2026-12-16): la descripción es el
   // subtítulo del hero, sin cifras nuevas.
   description:
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Grow Business Platform — Ordena tu negocio y aprende a invertir sin arriesgar un peso",
+    title: "Grow Business Platform — Ordena tu negocio, invierte sin riesgo",
     description:
       "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual. 14 días gratis, sin tarjeta y sin cobro automático.",
     url: "https://crypto-investor-web.onrender.com",
@@ -60,16 +60,19 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Grow Business Platform — Ordena tu negocio y aprende a invertir sin arriesgar un peso",
+    title: "Grow Business Platform — Ordena tu negocio, invierte sin riesgo",
     description:
       "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual. 14 días gratis, sin tarjeta y sin cobro automático.",
     images: ["/og.jpg"],
   },
 };
 
-/** JSON-LD (2026-12-16): solo datos reales — organización, ofertas
- * con los precios vigentes y las preguntas frecuentes reales de la
- * home. Sin ratings, reseñas ni cifras inventadas. */
+/** JSON-LD (2026-12-16; master 2026-12-18): solo datos reales —
+ * organización (fundador y cofundadora) y ofertas con los precios
+ * vigentes. Sin FAQPage: las preguntas ya no se muestran en la
+ * home (viven en /herramientas con su propio schema visible) y un
+ * FAQ invisible no debe declararse. Sin ratings ni cifras
+ * inventadas. */
 const JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
@@ -78,7 +81,10 @@ const JSON_LD = {
       name: "Grow Business Platform",
       url: "https://crypto-investor-web.onrender.com",
       slogan: "Learn. Create. Invest. Grow.",
-      founder: { "@type": "Person", name: "Rubén Navarrete" },
+      founder: [
+        { "@type": "Person", name: "Rubén Navarrete" },
+        { "@type": "Person", name: "Betsain Campos" },
+      ],
       description:
         "Plataforma educativa para emprendedores: academia, simulación de inversión con dinero virtual y gestión de negocio en un solo lugar.",
     },
@@ -120,35 +126,6 @@ const JSON_LD = {
       url: "https://crypto-investor-web.onrender.com/tienda/diplomado-inteligencia-artificial",
       description:
         "Pago único. Incluye certificado de finalización (no es un título acreditado).",
-    },
-    {
-      "@type": "FAQPage",
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "¿Se usa dinero real?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "No. Invertir es simulación con saldos virtuales y el trading real está apagado.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "¿Quién está detrás de la plataforma?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Rubén Navarrete, emprendedor y estratega de marketing, fundador de Grow Business Platform en Ontario, California.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "¿Pago único o mensual?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Tú eliges: el Diplomado y los manuales son de pago único y quedan tuyos; el sistema es un plan mensual con 14 días gratis y sin cobro automático.",
-          },
-        },
-      ],
     },
   ],
 };
