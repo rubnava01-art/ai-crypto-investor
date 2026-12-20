@@ -83,6 +83,42 @@ class UserOut(BaseModel):
     # campos opcionales del perfil, nunca se inventan.
     email: str | None = None
     display_name: str | None = None
+    # Cuenta de prueba/demo (2026-12-20, orden de Rubén: el admin ve
+    # las pruebas marcadas, sin mezclarlas con cuentas reales). Es la
+    # cuenta demo sembrada "prueba" — el ROL prueba es el rol normal
+    # de cualquier usuario sin admin y NO marca prueba por sí solo.
+    es_cuenta_prueba: bool = False
+
+
+class UserSuscripcionOut(BaseModel):
+    estado: str  # estado efectivo (con fecha aplicada)
+    plan: str
+    acceso_activo: bool
+
+
+class UserContactoOut(BaseModel):
+    id: int
+    name: str
+    email: str | None = None
+
+
+class UserCursoOut(BaseModel):
+    course_title: str
+    purchased: bool
+    delivered: bool
+
+
+class UserDetailOut(UserOut):
+    """Perfil completo para el admin (2026-12-20): lo que el panel ya
+    expone en otros módulos admin (módulos del perfil, suscripción,
+    contacto vinculado y sus cursos), reunido en una sola vista. Sin
+    contraseñas, tokens ni datos sensibles nuevos."""
+
+    modulos: list[str] = []
+    es_cliente_vinculado: bool = False
+    suscripcion: UserSuscripcionOut | None = None
+    contacto: UserContactoOut | None = None
+    cursos: list[UserCursoOut] = []
 
 
 def _password_byte_cap(v: str | None) -> str | None:
@@ -154,6 +190,7 @@ def _out(
         created_at=u.created_at.isoformat() if u.created_at else None,
         email=u.email,
         display_name=u.display_name,
+        es_cuenta_prueba=u.username.strip().lower() == "prueba",
     )
 
 
@@ -285,6 +322,69 @@ def list_users(
         _out(u, db, super_flag=(u.id in grant_ids), pending=(u.id in pending_ids))
         for u in rows
     ]
+
+
+@router.get("/{user_id}", response_model=UserDetailOut)
+def get_user_detail(
+    user_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Perfil completo de un usuario para el admin (2026-12-20).
+
+    Reúne lo que el panel ya expone por separado: módulos que le
+    tocan a su perfil (perfiles.modulos_para), su suscripción con
+    estado efectivo, el contacto CRM vinculado si lo hay y los
+    cursos comprados/entregados de ese contacto. Solo admin; nunca
+    viajan contraseñas ni tokens.
+    """
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    from app.core.perfiles import es_cliente_vinculado, modulos_para
+    from app.models.tables import Contact, Course, CourseEnrollment
+
+    base = _out(user, db)
+    sub = db.query(Suscripcion).filter(Suscripcion.user_id == user.id).first()
+    suscripcion = None
+    if sub is not None:
+        from app.api.suscripciones import estado_efectivo, tiene_acceso
+
+        suscripcion = UserSuscripcionOut(
+            estado=estado_efectivo(sub),
+            plan=sub.plan,
+            acceso_activo=tiene_acceso(sub),
+        )
+    contacto = None
+    cursos: list[UserCursoOut] = []
+    contact = db.query(Contact).filter(Contact.user_id == user.id).first()
+    if contact is not None:
+        contacto = UserContactoOut(
+            id=contact.id, name=contact.name, email=contact.email
+        )
+        rows = (
+            db.query(CourseEnrollment, Course)
+            .join(Course, Course.id == CourseEnrollment.course_id)
+            .filter(CourseEnrollment.contact_id == contact.id)
+            .order_by(Course.sort_order.asc(), Course.id.asc())
+            .all()
+        )
+        cursos = [
+            UserCursoOut(
+                course_title=course.title,
+                purchased=enrollment.purchased,
+                delivered=enrollment.delivered,
+            )
+            for enrollment, course in rows
+        ]
+    return UserDetailOut(
+        **base.model_dump(),
+        modulos=sorted(modulos_para(user, db)),
+        es_cliente_vinculado=es_cliente_vinculado(db, user),
+        suscripcion=suscripcion,
+        contacto=contacto,
+        cursos=cursos,
+    )
 
 
 @router.post("", response_model=UserOut, status_code=status.HTTP_201_CREATED)

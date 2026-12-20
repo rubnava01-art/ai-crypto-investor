@@ -65,14 +65,20 @@ function LeccionVista({
   leccion,
   completada,
   onToggle,
+  senalExpandir = 0,
 }: {
   leccion: DiplomadoLeccion;
   completada: boolean;
   onToggle: (id: string, done: boolean) => void;
+  /** Prueba admin (2026-12-20): al incrementarse, abre la lección. */
+  senalExpandir?: number;
 }) {
   const { t, lang } = useLanguage();
   const d = t.diplomado;
   const [abierta, setAbierta] = useState(false);
+  useEffect(() => {
+    if (senalExpandir > 0) setAbierta(true);
+  }, [senalExpandir]);
   const texto = lang === "en" ? leccion.en : leccion.es;
 
   return (
@@ -158,10 +164,12 @@ function ModuloVista({
   modulo,
   completadas,
   onToggle,
+  senalExpandir = 0,
 }: {
   modulo: DiplomadoModulo;
   completadas: ReadonlySet<string>;
   onToggle: (id: string, done: boolean) => void;
+  senalExpandir?: number;
 }) {
   const { t, lang } = useLanguage();
   const d = t.diplomado;
@@ -182,28 +190,45 @@ function ModuloVista({
       </div>
       <ul className="mt-3 space-y-2">
         {modulo.lecciones.map((l) => (
-          <LeccionVista key={l.id} leccion={l} completada={completadas.has(l.id)} onToggle={onToggle} />
+          <LeccionVista key={l.id} leccion={l} completada={completadas.has(l.id)} onToggle={onToggle} senalExpandir={senalExpandir} />
         ))}
       </ul>
     </div>
   );
 }
 
-export function DiplomadoPanel() {
+export function DiplomadoPanel({ paginaCompleta = false }: { paginaCompleta?: boolean } = {}) {
   const { t, lang } = useLanguage();
   const d = t.diplomado;
   const [completadas, setCompletadas] = useState<ReadonlySet<string>>(new Set());
   const [precio, setPrecio] = useState<string | null>(null);
   const [nombre, setNombre] = useState("");
+  // Vista de administrador (2026-12-20, orden de Rubén): el admin ve
+  // el Diplomado completo sin compra. La autoridad es el backend
+  // (access_via "admin" en el curso) con el perfil como respaldo; el
+  // modo admin oculta el botón de pago, marca la vista previa y da
+  // herramientas de prueba. El progreso sigue siendo el local de
+  // este navegador: no toca datos de alumnos.
+  const [esAdmin, setEsAdmin] = useState(false);
+  const [senalExpandir, setSenalExpandir] = useState(0);
 
   useEffect(() => {
     setCompletadas(leerProgreso());
     api
       .listCourses({ kind: "diplomado" })
       .then((rows) => {
-        if (rows.length > 0) setPrecio(rows[0].price_usd);
+        if (rows.length > 0) {
+          setPrecio(rows[0].price_usd);
+          if (rows[0].access_via === "admin") setEsAdmin(true);
+        }
       })
       .catch(() => setPrecio(null));
+    api
+      .getPerfil()
+      .then((p) => {
+        if (p.is_admin) setEsAdmin(true);
+      })
+      .catch(() => undefined);
   }, []);
 
   const progreso = useMemo(() => diplomadoProgreso(completadas), [completadas]);
@@ -223,6 +248,25 @@ export function DiplomadoPanel() {
     });
   };
 
+  const marcarTodoPrueba = () => {
+    const todas = new Set(DIPLOMADO_MODULOS.flatMap((m) => m.lecciones.map((l) => l.id)));
+    setCompletadas(todas);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...todas]));
+    } catch {
+      // Sin almacenamiento: el progreso vive en sesión.
+    }
+  };
+
+  const reiniciarProgreso = () => {
+    setCompletadas(new Set());
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Sin almacenamiento: nada que limpiar.
+    }
+  };
+
   const generarCertificado = () => {
     const nombreLimpio = nombre.trim();
     if (!nombreLimpio || !progreso.completo) return;
@@ -238,7 +282,9 @@ export function DiplomadoPanel() {
         grants: d.certOtorga,
         completed: t.academy.certCompleted,
         includesLabel: d.modulosLista,
-        legend: d.certLeyenda,
+        // En vista admin el certificado se marca como vista previa:
+        // nunca finge una compra ni una finalización de alumno.
+        legend: esAdmin ? `${d.certLeyenda} ${d.adminCertPreview}` : d.certLeyenda,
       },
     });
     const w = window.open("", "_blank");
@@ -277,27 +323,76 @@ export function DiplomadoPanel() {
           className="mb-4 aspect-[16/10] w-full rounded-2xl border border-fuchsia-900/40 object-cover"
         />
         <p className="text-sm leading-relaxed text-zinc-300">{d.intro}</p>
-        <p className="mt-2 text-sm font-semibold text-zinc-100">
-          {precio !== null ? d.precioSimbolico.replace("{precio}", precio) : d.precioEnCatalogo}
-        </p>
-        <p className="mt-1 text-xs leading-relaxed text-zinc-400">{d.comprarNota}</p>
+        {esAdmin ? (
+          <div className="mt-3 rounded-xl border border-emerald-800/60 bg-emerald-950/30 p-3">
+            <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+              {d.adminBadge}
+            </span>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-200">{d.adminBanner}</p>
+          </div>
+        ) : (
+          <>
+            <p className="mt-2 text-sm font-semibold text-zinc-100">
+              {precio !== null ? d.precioSimbolico.replace("{precio}", precio) : d.precioEnCatalogo}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-zinc-400">{d.comprarNota}</p>
+          </>
+        )}
         <p className="mt-1 text-xs leading-relaxed text-zinc-400">{d.certificadoHonesto}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <a
-            href={DIPLOMADO_SQUARE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-lg bg-fuchsia-700 px-3 py-2 text-xs font-semibold text-white hover:bg-fuchsia-800 active:bg-fuchsia-800 motion-safe:active:scale-[0.98]"
-          >
-            {d.comprar}
-          </a>
+          {!esAdmin && (
+            <a
+              href={DIPLOMADO_SQUARE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg bg-fuchsia-700 px-3 py-2 text-xs font-semibold text-white hover:bg-fuchsia-800 active:bg-fuchsia-800 motion-safe:active:scale-[0.98]"
+            >
+              {d.comprar}
+            </a>
+          )}
           <a
             href="/contacto?producto=diplomado-inteligencia-artificial"
             className="rounded-lg border border-fuchsia-800/70 px-3 py-2 text-xs font-semibold text-fuchsia-200 hover:bg-fuchsia-950/40 active:bg-fuchsia-950/60 motion-safe:active:scale-[0.98]"
           >
             {d.contactoDudas}
           </a>
+          {!paginaCompleta && (
+            <a
+              href="/estudiar/diplomado"
+              className="rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 active:bg-zinc-800 motion-safe:active:scale-[0.98]"
+            >
+              {d.abrirPaginaCompleta}
+            </a>
+          )}
         </div>
+        {esAdmin && (
+          <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3">
+            <p className="text-sm font-semibold text-zinc-100">{d.adminPruebaTitulo}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setSenalExpandir((n) => n + 1)}
+                className="min-h-[44px] rounded-lg border border-emerald-800/70 px-3 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+              >
+                {d.adminExpandirTodo}
+              </button>
+              <button
+                type="button"
+                onClick={marcarTodoPrueba}
+                className="min-h-[44px] rounded-lg border border-emerald-800/70 px-3 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+              >
+                {d.adminMarcarTodo}
+              </button>
+              <button
+                type="button"
+                onClick={reiniciarProgreso}
+                className="min-h-[44px] rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+              >
+                {d.adminReiniciar}
+              </button>
+            </div>
+          </div>
+        )}
         <div className="mt-4">
           <p className="text-sm font-semibold text-zinc-100">
             {d.progresoTotal
@@ -382,7 +477,7 @@ export function DiplomadoPanel() {
       </Panel>
 
       {DIPLOMADO_MODULOS.map((m) => (
-        <ModuloVista key={m.id} modulo={m} completadas={completadas} onToggle={toggle} />
+        <ModuloVista key={m.id} modulo={m} completadas={completadas} onToggle={toggle} senalExpandir={senalExpandir} />
       ))}
 
       <Panel title={d.certificadoTitulo}>
@@ -412,6 +507,9 @@ export function DiplomadoPanel() {
           <p className="text-sm leading-relaxed text-zinc-400">{d.certificadoPendiente}</p>
         )}
         <p className="mt-2 text-xs leading-relaxed text-zinc-500">{d.certLeyenda}</p>
+        {esAdmin && (
+          <p className="mt-1 text-xs leading-relaxed text-emerald-300/80">{d.adminCertPreview}</p>
+        )}
       </Panel>
     </div>
   );

@@ -289,6 +289,16 @@ class CourseOut(BaseModel):
     # el admin; para invitado/prueba el campo llega como null (no como
     # 0: 0 sería un dato falso, null es "no lo ves").
     students_count: int | None = None
+    # Acceso al contenido (2026-12-20, orden de Rubén: "como Admin
+    # quiero ver todo siempre"): el admin tiene acceso completo a todo
+    # el catálogo sin compra ni activación, y ese bypass es explícito
+    # en la respuesta para que la UI lo muestre como vista de
+    # administrador. Hoy la descarga de PDF exige sesión registrada
+    # (ver download_course_pdf); el gating por compra real sigue
+    # pendiente de decisión — cuando exista, el admin seguirá con
+    # has_access=True por esta misma regla.
+    has_access: bool = False
+    access_via: str = "guest"  # admin | registered | guest
     downloads: list[CourseDownload] = []
     created_at: str | None = None
     updated_at: str | None = None
@@ -395,6 +405,22 @@ def _downloads_for(
 _SIN_PRECALCULO = object()
 
 
+def _acceso_curso(user: Principal) -> tuple[bool, str]:
+    """Acceso al contenido de un curso para este principal.
+
+    Admin (2026-12-20): acceso completo siempre, sin compra ni
+    activación — el bypass vive aquí para que cualquier gating por
+    compra futuro lo herede sin tocar cada ruta. Cuenta registrada:
+    acceso según la regla vigente de descarga (sesión registrada).
+    Invitado: sin acceso al contenido (solo ve el catálogo).
+    """
+    if isinstance(user, User) and user.is_admin:
+        return True, "admin"
+    if isinstance(user, User):
+        return True, "registered"
+    return False, "guest"
+
+
 def _course_out(
     db: Session,
     c: Course,
@@ -402,6 +428,7 @@ def _course_out(
     *,
     students_count=_SIN_PRECALCULO,
     downloads: list[CourseDownload] | None = None,
+    acceso: tuple[bool, str] = (False, "guest"),
 ) -> CourseOut:
     # Optimización 2026-12-11: el listado pasa el conteo precalculado
     # con un GROUP BY para todo el catálogo; sin él, cada curso hacía
@@ -429,6 +456,8 @@ def _course_out(
         delivery_note=c.delivery_note or "",
         sort_order=c.sort_order,
         students_count=count,
+        has_access=acceso[0],
+        access_via=acceso[1],
         downloads=downloads if downloads is not None else _downloads_for(db, c),
         created_at=c.created_at.isoformat() if c.created_at else None,
         updated_at=c.updated_at.isoformat() if c.updated_at else None,
@@ -562,6 +591,7 @@ def list_courses(
     # exige cuenta registrada (ver download_course_pdf), así que
     # ofrecerle el botón sería un callejón sin salida.
     es_invitado = isinstance(user, Guest)
+    acceso = _acceso_curso(user)
     return [
         _course_out(
             db,
@@ -569,6 +599,7 @@ def list_courses(
             include_students=es_admin,
             students_count=counts.get(c.id, 0) if es_admin else None,
             downloads=[] if es_invitado else _downloads_for(db, c, ebooks_by_slug),
+            acceso=acceso,
         )
         for c in courses
     ]
@@ -605,6 +636,7 @@ def course_detail(
         course,
         include_students=es_admin,
         downloads=[] if isinstance(user, Guest) else None,
+        acceso=_acceso_curso(user),
     )
 
     ebooks = (
@@ -718,7 +750,7 @@ def update_course(
     from app.api.asistente import invalidar_cache_biblioteca
 
     invalidar_cache_biblioteca()
-    return _course_out(db, course, include_students=True)
+    return _course_out(db, course, include_students=True, acceso=_acceso_curso(admin))
 
 
 @router.get("/courses/{course_id}/students", response_model=list[EnrollmentOut])

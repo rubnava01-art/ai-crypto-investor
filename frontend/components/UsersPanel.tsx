@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, ApiError, logout, type AdminUser } from "../lib/api";
+import { api, ApiError, logout, type AdminUser, type AdminUserDetail } from "../lib/api";
 import { Panel } from "./Panel";
 import { PwToggle } from "./PerfilPanel";
 import { useConfirm, Field, copyTextWithFallback } from "./ui";
@@ -31,7 +31,23 @@ export function UsersPanel() {
   const planName = (key: string | null) =>
     isPlanKey(key) ? planNameForKey(t, key) : key;
   const [users, setUsers] = useState<AdminUser[] | null>(null);
-  const [roleFilter, setRoleFilter] = useState<"all" | "pending" | "prueba" | "admin" | "super_admin">("all");
+  const [roleFilter, setRoleFilter] = useState<"all" | "pending" | "prueba" | "admin" | "super_admin" | "cuentasPrueba">("all");
+  // Perfil completo por usuario (2026-12-20): el admin abre el detalle
+  // (módulos, suscripción, contacto y cursos) sin salir del panel.
+  const [detalleId, setDetalleId] = useState<number | null>(null);
+  const [detalle, setDetalle] = useState<AdminUserDetail | null>(null);
+  const [detalleError, setDetalleError] = useState(false);
+  // Llegada desde el Mapa del administrador (?filtro=prueba): abre
+  // directamente la vista de cuentas de prueba.
+  useEffect(() => {
+    try {
+      if (new URLSearchParams(window.location.search).get("filtro") === "prueba") {
+        setRoleFilter("cuentasPrueba");
+      }
+    } catch {
+      // Sin URL legible: filtro por defecto.
+    }
+  }, []);
   // Búsqueda por nombre de usuario (2026-11-21): el filtro por rol ya
   // existía, pero con muchos usuarios no había forma de encontrar uno
   // por su nombre. Solo presentación sobre la lista ya cargada.
@@ -304,6 +320,7 @@ export function UsersPanel() {
     else if (roleFilter === "super_admin") filtered = rows.filter((u) => u.is_super_admin && u.status !== "pending");
     else if (roleFilter === "admin") filtered = rows.filter((u) => u.is_admin && !u.is_super_admin && u.status !== "pending");
     else if (roleFilter === "prueba") filtered = rows.filter((u) => !u.is_admin && !u.is_super_admin && u.status !== "pending");
+    else if (roleFilter === "cuentasPrueba") filtered = rows.filter((u) => u.es_cuenta_prueba);
     const q = query.trim().toLowerCase();
     if (!q) return filtered;
     // Búsqueda ampliada (2026-12-11): también por plan pedido, para
@@ -342,6 +359,7 @@ export function UsersPanel() {
         u.is_super_admin ? "super admin" : u.is_admin ? "administrador" : "prueba",
         u.is_super_admin ? t.usuarios.roleSuperName : u.is_admin ? t.usuarios.roleAdminName : t.usuarios.roleTrialName,
         u.status === "pending" ? t.usuarios.pendingBadge : "",
+        u.es_cuenta_prueba ? t.usuarios.pruebaBadge : "",
         u.created_at ?? "",
       ]
         .join(" ")
@@ -427,6 +445,7 @@ export function UsersPanel() {
             <option value="prueba">{t.usuarios.filterTrial}</option>
             <option value="admin">{t.usuarios.filterAdmin}</option>
             <option value="super_admin">{t.usuarios.filterSuper}</option>
+            <option value="cuentasPrueba">{t.usuarios.filterCuentasPrueba}</option>
           </select>
         </Field>
         {visibleUsers.length === 0 ? (
@@ -456,6 +475,11 @@ export function UsersPanel() {
                     {u.status === "pending" && (
                       <span className="ml-2 whitespace-nowrap rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-400">
                         {t.usuarios.pendingBadge}
+                      </span>
+                    )}
+                    {u.es_cuenta_prueba && (
+                      <span className="ml-2 whitespace-nowrap rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-300">
+                        {t.usuarios.pruebaBadge}
                       </span>
                     )}
                   </p>
@@ -545,6 +569,30 @@ export function UsersPanel() {
                     )}
                     <button
                       onClick={() => {
+                        if (detalleId === u.id) {
+                          setDetalleId(null);
+                          setDetalle(null);
+                          return;
+                        }
+                        setDetalleId(u.id);
+                        setDetalle(null);
+                        setDetalleError(false);
+                        api
+                          .getUserDetail(u.id)
+                          .then((d) => {
+                            if (!isCancelled()) setDetalle(d);
+                          })
+                          .catch(() => {
+                            if (!isCancelled()) setDetalleError(true);
+                          });
+                      }}
+                      aria-expanded={detalleId === u.id}
+                      className="min-h-[44px] rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                    >
+                      {detalleId === u.id ? t.usuarios.detalleOcultar : t.usuarios.detalleVer}
+                    </button>
+                    <button
+                      onClick={() => {
                         setPwUserId(pwUserId === u.id ? null : u.id);
                         setPwValue("");
                         setPwShow(false);
@@ -620,6 +668,48 @@ export function UsersPanel() {
                   >
                     {t.usuarios.copyTempHide}
                   </button>
+                </div>
+              )}
+              {detalleId === u.id && (
+                <div className="mt-3 space-y-2 rounded-lg border border-zinc-800 bg-zinc-900/60 p-4 text-sm text-zinc-300">
+                  {detalleError ? (
+                    <p role="alert" className="text-red-400">{t.usuarios.detalleError}</p>
+                  ) : detalle === null ? (
+                    <p className="text-zinc-400">{t.usuarios.loadingUsers}</p>
+                  ) : (
+                    <>
+                      <p>
+                        <strong className="text-zinc-100">{t.usuarios.detalleModulos}: </strong>
+                        {detalle.modulos.join(", ")}
+                      </p>
+                      <p>
+                        <strong className="text-zinc-100">{t.usuarios.detalleSuscripcion}: </strong>
+                        {detalle.suscripcion
+                          ? `${detalle.suscripcion.plan} · ${detalle.suscripcion.estado} · ${detalle.suscripcion.acceso_activo ? t.usuarios.detalleAccesoActivo : t.usuarios.detalleSinAcceso}`
+                          : t.usuarios.detalleSinSuscripcion}
+                      </p>
+                      <p>
+                        <strong className="text-zinc-100">{t.usuarios.detalleContacto}: </strong>
+                        {detalle.contacto
+                          ? [detalle.contacto.name, detalle.contacto.email].filter(Boolean).join(" · ")
+                          : t.usuarios.detalleSinContacto}
+                      </p>
+                      {detalle.cursos.length > 0 && (
+                        <div>
+                          <p className="font-semibold text-zinc-100">{t.usuarios.detalleCursos}</p>
+                          <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                            {detalle.cursos.map((c) => (
+                              <li key={c.course_title}>
+                                {c.course_title}
+                                {c.purchased ? ` · ${t.usuarios.detalleComprado}` : ""}
+                                {c.delivered ? ` · ${t.usuarios.detalleEntregado}` : ""}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
               )}
               {renameUserId === u.id && u.status !== "pending" && (

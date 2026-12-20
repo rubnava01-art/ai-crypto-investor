@@ -269,6 +269,29 @@ export function ModuleNav() {
               {t.nav.checkingRole}
             </p>
           )}
+          {/* Atajos directos (2026-12-20): el Diplomado completo y el
+              Mapa de calor a un toque desde el menú, sin abrir
+              categorías. Solo para perfiles con esos módulos. */}
+          {modulos && (modulos.has("estudiar") || modulos.has("herramientas")) && (
+            <div className="flex flex-wrap gap-2 pb-1">
+              {modulos.has("estudiar") && (
+                <Link
+                  href="/estudiar/diplomado"
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-fuchsia-800/70 bg-fuchsia-950/30 px-3.5 py-2 text-xs font-semibold text-fuchsia-200 hover:bg-fuchsia-950/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500/60"
+                >
+                  {t.diplomado.chipNav}
+                </Link>
+              )}
+              {modulos.has("herramientas") && (
+                <Link
+                  href="/herramientas/mapa-calor-publicitario"
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-emerald-800/70 bg-emerald-950/30 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-950/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                >
+                  {t.herramientas.mapaCalorTitle}
+                </Link>
+              )}
+            </div>
+          )}
           {/* Móvil: categorías colapsables (Fase 4): las 6 familias se
               presentan bajo las 4 categorías + Sistema aparte. */}
           <div className="space-y-2">

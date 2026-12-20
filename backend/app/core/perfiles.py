@@ -32,6 +32,10 @@ from app.database import get_db
 from app.models.tables import User
 
 # Todas las claves de KEY_BY_HREF en ModuleNav + asistente + portal.
+# "herramientas" (2026-12-20): la página pública /herramientas entra al
+# menú logueado — antes no tenía clave de módulo y un admin dentro del
+# panel no tenía camino de menú al Mapa de calor ni a las demás
+# herramientas gratuitas.
 MODULOS_TODOS = frozenset(
     {
         "inicio", "invertir", "estudiar", "crear", "analizador", "crm",
@@ -39,15 +43,16 @@ MODULOS_TODOS = frozenset(
         "chat", "recomendaciones", "desarrollo", "talento", "riesgos",
         "planillas", "analisis", "tendencias", "auditor", "privacidad",
         "inventario", "tienda", "perfil", "usuarios", "ajustador", "terminal",
-        "flujos", "planes", "asesoriaImagen",
+        "flujos", "planes", "asesoriaImagen", "herramientas",
         "asistente", "portal",
     }
 )
 
 # Demo de prueba: sin datos reales (sin invertir, crm, facturas,
-# correos, negocio ni sistema).
+# correos, negocio ni sistema). "herramientas" sí: son las herramientas
+# gratuitas públicas, sin datos de la cuenta.
 MODULOS_PRUEBA = frozenset(
-    {"inicio", "estudiar", "crear", "asistente", "perfil", "planes", "asesoriaImagen"}
+    {"inicio", "estudiar", "crear", "asistente", "perfil", "planes", "asesoriaImagen", "herramientas"}
 )
 
 # Cliente vinculado: solo lo suyo (portal + inicio + perfil).

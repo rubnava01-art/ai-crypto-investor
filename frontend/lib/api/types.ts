@@ -576,6 +576,30 @@ export interface AdminUser {
   email: string | null;
   /** Nombre visible del perfil, si la cuenta lo guardó. */
   display_name: string | null;
+  /** Cuenta de prueba/demo sembrada ("prueba"), marcada para el admin
+   * (2026-12-20); el rol prueba normal no marca prueba. */
+  es_cuenta_prueba: boolean;
+}
+
+/** Perfil completo de un usuario para el admin (2026-12-20). */
+export interface AdminUserDetail extends AdminUser {
+  modulos: string[];
+  es_cliente_vinculado: boolean;
+  suscripcion: {
+    estado: string;
+    plan: string;
+    acceso_activo: boolean;
+  } | null;
+  contacto: {
+    id: number;
+    name: string;
+    email: string | null;
+  } | null;
+  cursos: {
+    course_title: string;
+    purchased: boolean;
+    delivered: boolean;
+  }[];
 }
 
 export interface RegisterChallenge {
@@ -720,6 +744,11 @@ export interface AcademyCourse {
   downloads: AcademyDownload[];
   created_at: string | null;
   updated_at: string | null;
+  /** Acceso al contenido (2026-12-20): el admin siempre tiene acceso
+   * ("admin"); registrado según la regla vigente ("registered");
+   * invitado sin acceso ("guest"). */
+  has_access: boolean;
+  access_via: "admin" | "registered" | "guest";
 }
 
 // Potencia Academia (2026-12-14): detalle con incluidos/relacionados

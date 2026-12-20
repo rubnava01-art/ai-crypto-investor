@@ -37,7 +37,8 @@ export type NavKey =
   | "planes"
   | "portal"
   | "asistente"
-  | "asesoriaImagen";
+  | "asesoriaImagen"
+  | "herramientas";
 
 export type Dictionary = {
   header: {

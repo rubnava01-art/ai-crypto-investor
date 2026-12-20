@@ -46,6 +46,20 @@ export const MODULES = [
     icon: <Icon d="M2 5h6a4 4 0 0 1 4 4v15H6a4 4 0 0 1-4-4V5zM22 5h-6a4 4 0 0 0-4 4v15h6a4 4 0 0 0 4-4V5z" />,
   },
   {
+    // Herramientas (2026-12-20): el catálogo público /herramientas
+    // entra al menú logueado. Antes no tenía clave de módulo: un admin
+    // dentro del panel no tenía camino de menú al Mapa de calor ni a
+    // las demás herramientas gratuitas (solo tecleando la URL).
+    href: "/herramientas",
+    label: "Herramientas",
+    hint: "34 herramientas gratis",
+    icon: (
+      <Icon>
+        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+      </Icon>
+    ),
+  },
+  {
     href: "/crear",
     label: "Crear",
     hint: "Forge y tendencias",
@@ -361,6 +375,7 @@ export const KEY_BY_HREF: Record<string, NavKey> = {
   "/planes": "planes",
   "/portal": "portal",
   "/asesoria-imagen": "asesoriaImagen",
+  "/herramientas": "herramientas",
 };
 
 /** Conjunto mínimo de prueba (fail-closed, 2026-11-23): si el perfil
@@ -376,12 +391,13 @@ export const PRUEBA_MIN_KEYS: readonly string[] = [
   "asistente",
   "perfil",
   "planes",
+  "herramientas",
 ];
 
 /** Rutas con presentación propia en la landing (no se listan entre los
  * "módulos extra"): la propia portada (/inicio), Invertir (raíz),
  * Estudiar y Crear (los 4 pilares). */
-export const LANDING_PRESENTATION_HREFS: readonly string[] = ["/inicio", "/", "/estudiar", "/crear"];
+export const LANDING_PRESENTATION_HREFS: readonly string[] = ["/inicio", "/", "/estudiar", "/crear", "/herramientas"];
 
 /** Claves de módulo para la landing (M8, 2026-11-13): se derivan de
  * MODULES, así el "24 módulos" de la franja de confianza no se
@@ -413,7 +429,7 @@ export function landingModuleKeys(): { key: NavKey; adminOnly: boolean }[] {
  * MODULES. */
 export const GROUPS: { key: string; hrefs: string[] }[] = [
   { key: "invertir", hrefs: ["/"] },
-  { key: "estudiar", hrefs: ["/estudiar", "/estudiar/manual-plataforma", "/estudiar/manual-invertir", "/estudiar/manual-negocio", "/estudiar/juego", "/estudiar/rutas", "/recomendaciones"] },
+  { key: "estudiar", hrefs: ["/estudiar", "/estudiar/diplomado", "/herramientas", "/estudiar/manual-plataforma", "/estudiar/manual-invertir", "/estudiar/manual-negocio", "/estudiar/juego", "/estudiar/rutas", "/recomendaciones"] },
   { key: "crear", hrefs: ["/crear", "/tendencias", "/analizador"] },
   { key: "negocio", hrefs: ["/crm", "/referidos", "/business", "/facturas", "/correos", "/inventario", "/tienda", "/tienda/admin", "/desarrollo", "/talento", "/riesgos", "/planillas", "/analisis", "/planes", "/portal"] },
   { key: "personal", hrefs: ["/espacio", "/perfil", "/asesoria-imagen"] },

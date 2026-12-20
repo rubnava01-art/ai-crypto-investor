@@ -5,6 +5,8 @@ import dynamic from "next/dynamic";
 import { ManualesPanel } from "../../components/ManualesPanel";
 import { PortafolioPanel } from "../../components/PortafolioPanel";
 import { EstudiarTabs, type EstudiarSection } from "../../components/EstudiarTabs";
+import { EstudiarDestacados } from "../../components/EstudiarDestacados";
+import { ESTUDIAR_SECTION_IDS, resolverAnclaEstudiar } from "../../lib/estudiarSecciones";
 import { ModuleShell } from "../../components/ModuleShell";
 import { PanelLoading } from "../../components/ui";
 import { useLanguage } from "../../lib/i18n";
@@ -48,15 +50,7 @@ const RutasPanel = dynamic(
  * alternativa visible y de teclado; la sección activa se sigue con
  * IntersectionObserver (fallback: la primera sección). */
 
-const SECTION_IDS = [
-  "estudiar-manuales",
-  "estudiar-juego",
-  "estudiar-videos",
-  "estudiar-academia",
-  "estudiar-diplomado",
-  "estudiar-clases",
-  "estudiar-rutas",
-] as const;
+const SECTION_IDS = ESTUDIAR_SECTION_IDS;
 
 export default function EstudiarPage() {
   const { t } = useLanguage();
@@ -101,10 +95,12 @@ export default function EstudiarPage() {
     return () => observer.disconnect();
   }, []);
 
-  // R-01 (QA re-validación TBT-Herramientas): el ancla #herramienta-*
-  // llega en la URL, pero ClasesPanel es dynamic(ssr: false) y el
-  // elemento no existe cuando el router intenta desplazar. Reintentar
-  // hasta ~5 s, solo si la URL trae #herramienta-.
+  // R-01 (QA re-validación TBT-Herramientas): el ancla llega en la
+  // URL, pero los paneles son dynamic(ssr: false) y el elemento no
+  // existe cuando el router intenta desplazar. Reintentar hasta
+  // ~5 s. Desde 2026-12-20 atiende también las anclas de sección
+  // #estudiar-* (p. ej. #estudiar-diplomado desde el catálogo): antes
+  // solo #herramienta-* desplazaba y el Diplomado no se encontraba.
   useEffect(() => {
     let hash = "";
     try {
@@ -112,13 +108,14 @@ export default function EstudiarPage() {
     } catch {
       return;
     }
-    if (!hash.startsWith("#herramienta-")) return;
-    const id = hash.slice(1);
+    const destino = resolverAnclaEstudiar(hash);
+    if (!destino) return;
     let tries = 0;
     const timer = setInterval(() => {
-      const el = document.getElementById(id);
+      const el = document.getElementById(destino.elementoId);
       if (el) {
         el.scrollIntoView();
+        setActiveId(destino.seccionId);
         clearInterval(timer);
         return;
       }
@@ -145,6 +142,9 @@ export default function EstudiarPage() {
   return (
     <ModuleShell moduleTitle={t.academy.pageTitle} subtitle={t.academy.pageSubtitle}>
       <div data-estudiar {...swipeHandlers} className="space-y-4">
+        {/* Accesos directos (2026-12-20): Diplomado completo, Mapa de
+          calor y catálogo de herramientas sin bajar pantallas. */}
+        <EstudiarDestacados />
         {/* Portafolio (2026-12-09): escaparate del trabajo publicado,
           arriba del todo — es lo primero que se ve en Estudiar. */}
         <PortafolioPanel />

@@ -198,13 +198,15 @@ test("H-02: Landing reintenta el desplazamiento a #plan-* tras hidratar", () => 
 // R-01 (ronda final QA re-validación, 2026-11-24): el gancho libre
 // navega a /estudiar#herramienta-*; /estudiar debe desplazar al ancla
 // tras la hidratación, cuando ClasesPanel (dynamic ssr: false) ya
-// existe. Solo #herramienta-* (los #estudiar-* ya existen desde el
-// primer render y no necesitan reintento).
+// existe. Desde 2026-12-20 el reintento atiende también las anclas
+// de sección #estudiar-* vía resolverAnclaEstudiar (antes
+// #estudiar-diplomado aterrizaba arriba y el Diplomado no se
+// encontraba); la resolución pura se prueba en estudiarSecciones.test.
 test("R-01: /estudiar reintenta el desplazamiento a #herramienta-* tras hidratar", () => {
   const estudiarSrc = readFileSync(path.join(FRONTEND, "app/estudiar/page.tsx"), "utf8");
-  assert.ok(estudiarSrc.includes('hash.startsWith("#herramienta-")'), "/estudiar debe detectar #herramienta-* en la URL");
-  assert.ok(estudiarSrc.includes("document.getElementById(id)"), "/estudiar debe buscar el elemento de la herramienta");
-  assert.ok(estudiarSrc.includes("scrollIntoView()"), "/estudiar debe desplazar al elemento de la herramienta");
+  assert.ok(estudiarSrc.includes("resolverAnclaEstudiar(hash)"), "/estudiar debe resolver el ancla de la URL");
+  assert.ok(estudiarSrc.includes("document.getElementById(destino.elementoId)"), "/estudiar debe buscar el elemento del ancla");
+  assert.ok(estudiarSrc.includes("scrollIntoView()"), "/estudiar debe desplazar al elemento del ancla");
   const clasesSrc = readFileSync(path.join(FRONTEND, "components/ClasesHerramientas.tsx"), "utf8");
   for (const id of ["herramienta-calculadora", "herramienta-bitcoin", "herramienta-rentabilidad"]) {
     assert.ok(clasesSrc.includes(`"${id}"`), `ClasesHerramientas debe tener el id ${id}`);

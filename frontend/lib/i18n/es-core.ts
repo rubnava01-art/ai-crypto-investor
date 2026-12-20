@@ -21,6 +21,10 @@ export const dictEsCore = {
    "label": "Estudiar",
    "hint": "Academia"
   },
+  "herramientas": {
+   "label": "Herramientas",
+   "hint": "34 herramientas gratis"
+  },
   "crear": {
    "label": "Crear",
    "hint": "Forge y tendencias"
@@ -272,6 +276,16 @@ export const dictEsCore = {
  "dashboard": {
   "title": "Invertir",
   "heroHeading": "Resumen",
+  "adminMapaTitulo": "Mapa del administrador",
+  "adminMapaHerramientas": "Herramientas",
+  "adminMapaHerramientasDesc": "{n} herramientas integradas · Mapa de calor incluido",
+  "adminMapaCursos": "Cursos",
+  "adminMapaCursosDesc": "Diplomado de IA completo + Academia ({n} cursos)",
+  "adminMapaUsuarios": "Usuarios y perfiles",
+  "adminMapaUsuariosDesc": "{n} cuentas · {p} pendientes de aprobación",
+  "adminMapaPruebas": "Pruebas",
+  "adminMapaPruebasDesc": "Cuentas de prueba marcadas y separadas de las reales",
+  "adminMapaVer": "Ver",
   "secondaryHeading": "Sistema y actividad",
   "controlTitle": "Control",
   "modeLabel": "Modo:",
@@ -1296,7 +1310,11 @@ export const dictEsCore = {
   "nextManual": "Siguiente manual",
   "quizProgressAria": "Progreso del reto: pregunta {n} de {total}",
   "quizSwipeHint": "Desliza a la izquierda para avanzar, o pulsa Siguiente",
-  "backToEstudiar": "Volver a Estudiar"
+  "backToEstudiar": "Volver a Estudiar",
+  "destacadosTitulo": "Accesos directos",
+  "verDiplomadoCompleto": "Ver el Diplomado completo",
+  "todasHerramientas": "Todas las herramientas ({n})",
+  "adminAccesoTotal": "Administrador: acceso completo a todo"
  },
  "guest": {
   "banner": "Estás probando sin cuenta — regístrate para guardar tu progreso.",

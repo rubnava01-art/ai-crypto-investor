@@ -25,6 +25,7 @@ import { ultimaNovedadSistema } from "../lib/novedades";
 import { formatDateTimeTz } from "../lib/dates";
 import { OnboardingWizard } from "./OnboardingWizard";
 import { HoyPanel } from "./HoyPanel";
+import { AdminMapaPanel } from "./AdminMapaPanel";
 import { CommandPalette } from "./CommandPalette";
 import dynamic from "next/dynamic";
 import { ListSkeleton, MetricCardSkeleton, Skeleton } from "./Skeleton";
@@ -340,6 +341,14 @@ export default function DashboardPage() {
       <div className="mb-10">
         <ModuleNav />
       </div>
+
+      {/* Mapa del administrador (2026-12-20): herramientas, cursos,
+          perfiles y pruebas de un vistazo, solo para admin. */}
+      {isAdmin && (
+        <div className="mb-10">
+          <AdminMapaPanel />
+        </div>
+      )}
 
       {/* Fase 4 mejoras-v1, tarea 3: guía inicial de 3 pasos para quien
           aún no la completó (estado en localStorage por usuario; el

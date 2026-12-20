@@ -1,7 +1,7 @@
 // Dominio users del API (extraído de lib/api.ts en Fase 4, sin cambios de comportamiento).
 import { request } from "./client";
 import { catalogMemo } from "./memo";
-import type { AdminUser, RegisterChallenge } from "./types";
+import type { AdminUser, AdminUserDetail, RegisterChallenge } from "./types";
 
 export const usersApi = {
   // Lista de usuarios (2026-11-29): la misma para todos los lectores
@@ -19,6 +19,11 @@ export const usersApi = {
     catalogMemo.get<AdminUser[]>("/api/users", () =>
       request<AdminUser[]>("/api/users", { auth: true }),
     ),
+  // Perfil completo para el admin (2026-12-20): módulos, suscripción,
+  // contacto vinculado y cursos. Sin memo: es una vista de detalle que
+  // se pide al abrirla y debe reflejar el estado actual.
+  getUserDetail: (id: number) =>
+    request<AdminUserDetail>(`/api/users/${id}`, { auth: true }),
   createUser: (username: string, password: string, role: "admin" | "prueba" | "super_admin") =>
     request<AdminUser>("/api/users", {
       method: "POST",
