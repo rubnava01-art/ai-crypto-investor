@@ -2,10 +2,10 @@
 // Módulo PURO (sin React ni imports de componentes): lo consumen el
 // componente <HerramientasSection /> y el test lib/herramientas.test.ts.
 //
-// CORTE DE LANZAMIENTO (A-4): las 33 herramientas: 26 con plan asignado
-// por PLAN_FEATURE_KEYS (auditoría Agente 1, tabla §3) y 7 de acceso
+// CORTE DE LANZAMIENTO (A-4): las 34 herramientas: 26 con plan asignado
+// por PLAN_FEATURE_KEYS (auditoría Agente 1, tabla §3) y 8 de acceso
 // libre sin plan (Envíos + las 5 públicas 2026-12-11 + Asesor de
-// podcast 2026-12-14). Las 11 «plan por
+// podcast 2026-12-14 + Mapa de calor publicitario 2026-12-19). Las 11 «plan por
 // confirmar» NO aparecen en v1; nunca Ajustador, Terminal, Control de
 // usuarios, Privacidad, Perfil ni Chat.
 // - featureKey: la función de PLAN_FEATURE_KEYS que cubre la herramienta;
@@ -21,8 +21,9 @@
 //   herramienta vive dentro de una página con secciones. Todas las rutas
 //   existen como app/<ruta>/page.tsx y todas las anclas existen en su
 //   página (lo verifica lib/herramientas.test.ts).
-// - free: las 9 de acceso libre (calculadora, educación Bitcoin, Envíos,
-//   las 5 públicas 2026-12-11 y el Asesor de podcast 2026-12-14,
+// - free: las 10 de acceso libre (calculadora, educación Bitcoin, Envíos,
+//   las 5 públicas 2026-12-11, el Asesor de podcast 2026-12-14 y el
+//   Mapa de calor publicitario 2026-12-19,
 //   100 % navegador). «Pruébala sin cuenta» solo se promete cuando la
 //   herramienta tiene página pública propia (/herramientas/*): bitcoin
 //   vive tras ModuleShell en /estudiar y su CTA entra por /login con
@@ -64,7 +65,8 @@ export type HerramientaId =
   | "contadorRedes"
   | "puntoEquilibrio"
   | "descuento"
-  | "asesorPodcast";
+  | "asesorPodcast"
+  | "mapaCalor";
 
 export interface HerramientaDef {
   id: HerramientaId;
@@ -135,6 +137,10 @@ export const HERRAMIENTAS: HerramientaDef[] = [
   // propia, generador estructurado por reglas 100 % navegador,
   // acceso libre sin cuenta ni plan.
   { id: "asesorPodcast", categoria: "crea", featureKey: null, href: "/herramientas/asesor-podcast", free: true },
+  // Mapa de calor publicitario 2026-12-19 (orden de Rubén): página
+  // pública propia, eye-tracking con cámara + estimación algorítmica
+  // 100 % navegador, acceso libre sin cuenta ni plan.
+  { id: "mapaCalor", categoria: "crea", featureKey: null, href: "/herramientas/mapa-calor-publicitario", free: true },
 ];
 
 /** Evento para abrir el Asistente flotante desde la sección (lo escucha

@@ -29,6 +29,7 @@ export function AprendeSection({ headingLevel = "h2" }: { headingLevel?: "h1" | 
     descuento: h.descuentoTitle,
     contadorRedes: h.contadorRedesTitle,
     asesorPodcast: h.podcastTitle,
+    mapaCalor: h.mapaCalorTitle,
   };
   const hrefFor = (toolId: HerramientaId) => HERRAMIENTAS.find((tool) => tool.id === toolId)?.href ?? "/herramientas";
 

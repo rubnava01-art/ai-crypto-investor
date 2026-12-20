@@ -57,6 +57,7 @@ export const APRENDE_ROUTES: AprendeRoute[] = [
     descKey: "routeCreateDesc",
     pieces: [
       { toolId: "asesorPodcast", learnKey: "learnPodcast" },
+      { toolId: "mapaCalor", learnKey: "learnMapaCalor" },
       { href: "/recursos#calculadora-publicidad", titleKey: "pieceAdsTitle", learnKey: "learnAds" },
       { href: "/recursos", titleKey: "pieceRoutesTitle", learnKey: "learnRoutes" },
     ],

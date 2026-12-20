@@ -116,6 +116,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       puntoEquilibrio: h.puntoEquilibrioTitle,
       descuento: h.descuentoTitle,
       asesorPodcast: h.podcastTitle,
+      mapaCalor: h.mapaCalorTitle,
     }),
     [t, l],
   );
@@ -156,6 +157,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       puntoEquilibrio: { desc: h.puntoEquilibrioDesc, limit: h.puntoEquilibrioLimit },
       descuento: { desc: h.descuentoDesc, limit: h.descuentoLimit },
       asesorPodcast: { desc: h.asesorPodcastDesc, limit: h.asesorPodcastLimit },
+      mapaCalor: { desc: h.mapaCalorDesc, limit: h.mapaCalorLimit },
     }),
     [h],
   );
@@ -169,7 +171,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
     [l],
   );
 
-  // 33 herramientas: el filtrado es trivial, sin memoizar.
+  // 34 herramientas: el filtrado es trivial, sin memoizar.
   const q = norm(query.trim());
   const filtered = useMemo(() => {
     if (!q) return category === "todas" ? HERRAMIENTAS : HERRAMIENTAS.filter((tool) => tool.categoria === category);
