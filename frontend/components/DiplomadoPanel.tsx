@@ -260,9 +260,10 @@ export function DiplomadoPanel() {
           </span>
         }
       >
-        {/* Portada del Diplomado (2026-12-19): arte Canva compuesto
-            como anuncio (titular, precio y CTA según el mapa de
-            calor predictivo), WebP ligero. */}
+        {/* Portada del Diplomado (2026-12-19): el diseño del post
+            publicado en Threads/Instagram (variante C) adaptado a
+            portada (titular, precio y CTA verificados con el mapa
+            de calor predictivo), WebP ligero. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={DIPLOMADO_COVER}
