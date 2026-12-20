@@ -1,8 +1,9 @@
-// Búsqueda de inventario (2026-12-17): además de nombre/SKU/descripción,
-// encuentra por unidad (cruda y localizada), cantidades, precio unitario,
-// valor total y stock bajo. Es una función pura para probarla sin montar
-// el panel y sin depender del idioma activo salvo en las etiquetas que
-// el panel ya localiza.
+// Búsqueda de inventario (2026-12-17; fecha de alta 2026-12-20):
+// además de nombre/SKU/descripción, encuentra por unidad (cruda y
+// localizada), cantidades, precio unitario, valor total, stock bajo y
+// fecha de alta (ISO y formateada, p. ej. "2026-12"). Es una función
+// pura para probarla sin montar el panel y sin depender del idioma
+// activo salvo en las etiquetas que el panel ya localiza.
 
 export interface InventorySearchItem {
   name: string;
@@ -14,6 +15,7 @@ export interface InventorySearchItem {
   unit_price: number;
   total_value?: number;
   low_stock: boolean;
+  created_at?: string | null;
 }
 
 export interface InventorySearchLabels {
@@ -25,6 +27,7 @@ export interface InventorySearchLabels {
   minimum: string;
   formattedUnitPrice: string;
   formattedTotalValue: string;
+  formattedCreatedAt?: string;
 }
 
 /** Minúsculas, sin acentos y con la coma decimal unificada a punto. */
@@ -82,6 +85,8 @@ export function inventorySearchText(
       labels.perUnit,
       labels.valueWord,
       labels.minimum,
+      item.created_at ?? "",
+      labels.formattedCreatedAt ?? "",
       ...lowStockTerms,
     ].join(" "),
   );

@@ -84,3 +84,13 @@ test("inventario: combina términos y sigue buscando nombre/SKU sin acentos", ()
 test("inventario: la normalización unifica acentos y coma decimal", () => {
   assert.equal(normalizeInventorySearch("  MÍNIMO 12,50 "), "minimo 12.50");
 });
+
+test("inventario: busca por fecha de alta ISO y formateada (2026-12-20)", () => {
+  const dated: InventorySearchItem = { ...lowItem, created_at: "2026-12-05T10:00:00Z" };
+  const labelsDated: InventorySearchLabels = { ...labelsEs, formattedCreatedAt: "5 dic 2026" };
+  assert.equal(matchesInventorySearch(dated, "2026-12", labelsDated), true);
+  assert.equal(matchesInventorySearch(dated, "2026-12-05", labelsDated), true);
+  assert.equal(matchesInventorySearch(dated, "dic 2026", labelsDated), true);
+  assert.equal(matchesInventorySearch(dated, "2026-11", labelsDated), false);
+  assert.equal(matchesInventorySearch(lowItem, "2026-12", labelsEs), false);
+});

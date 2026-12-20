@@ -321,9 +321,15 @@ export function UsersPanel() {
     // 2026-12-15) y por la fecha de alta (created_at, p. ej.
     // "2026-12" para ver los registros de un mes). Solo filtra en
     // cliente; no cambia permisos.
+    // Ampliada de nuevo (2026-12-20, Acceso): también por el correo
+    // y el nombre visible del perfil (el login acepta el correo como
+    // identificador, así que quien escribe por correo se localiza
+    // sin adivinar su usuario). Solo filtra en cliente.
     return filtered.filter((u) =>
       [
         u.username,
+        u.email ?? "",
+        u.display_name ?? "",
         ...planSearchTerms(t, u.requested_plan),
         // Captación UTM (2026-12-17): buscar "instagram" o el nombre
         // de campaña filtra los registros de esa campaña.
@@ -454,6 +460,15 @@ export function UsersPanel() {
                     )}
                   </p>
                   <p className="text-xs text-zinc-400">{roleLabel(u)}</p>
+                  {/* Correo y nombre visible del perfil (2026-12-20):
+                      el login acepta el correo como identificador, así
+                      que el admin localiza la cuenta de quien escribe
+                      por correo sin abrir su perfil. */}
+                  {(u.display_name || u.email) && (
+                    <p className="truncate text-xs text-zinc-500">
+                      {[u.display_name, u.email].filter(Boolean).join(" · ")}
+                    </p>
+                  )}
                   {u.status === "pending" && u.requested_plan && (
                     <p className="mt-1">
                       <span className="whitespace-nowrap rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-400">

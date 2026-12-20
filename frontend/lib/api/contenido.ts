@@ -3,6 +3,7 @@
 // plantillas se generan POR REGLAS en el servidor (source "plantilla"),
 // nunca con el modelo de IA.
 import { request } from "./client";
+import { catalogMemo } from "./memo";
 import type {
   BrandBrief, BrandBriefInput, BrandBriefSummary, ContentIdea, ContentIdeaInput, ContentIdeaStatus, ContentItem, ContentItemInput,
   ContentItemUpdate, ContentTemplate, ContentTemplateInput, TemplateGeneration,
@@ -17,23 +18,40 @@ function qs(params: Record<string, string | undefined>): string {
 
 export const contenidoApi = {
   // ---------- Ideas ----------
+  // Memo 60 s en cliente (2026-12-20): el GET filtra por lector
+  // vinculado en servidor (D-01: el vinculado solo ve sus ideas), así
+  // que el backend NO le pone Cache-Control a propósito (como las
+  // campañas de marketing, 2026-12-18) y solo aplica este memo, que
+  // se vacía al cambiar el token; solo el admin escribe y cada
+  // mutación invalida el prefijo. La señal del llamador no se pasa al
+  // fetch memoizado (mismo criterio que listTemplates).
   listIdeas: (
     filters?: { status?: ContentIdeaStatus; contact_id?: number },
-    opts?: { signal?: AbortSignal },
-  ) =>
-    request<ContentIdea[]>(
-      `/api/business/marketing/contenido/ideas${qs({
-        status: filters?.status,
-        contact_id: filters?.contact_id !== undefined ? String(filters.contact_id) : undefined,
-      })}`,
-      { auth: true, retry: true, signal: opts?.signal },
-    ),
+    _opts?: { signal?: AbortSignal },
+  ) => {
+    const path = `/api/business/marketing/contenido/ideas${qs({
+      status: filters?.status,
+      contact_id: filters?.contact_id !== undefined ? String(filters.contact_id) : undefined,
+    })}`;
+    return catalogMemo.get<ContentIdea[]>(path, () =>
+      request<ContentIdea[]>(path, { auth: true, retry: true }),
+    );
+  },
   createIdea: (body: ContentIdeaInput) =>
-    request<ContentIdea>("/api/business/marketing/contenido/ideas", { method: "POST", auth: true, body }),
+    request<ContentIdea>("/api/business/marketing/contenido/ideas", { method: "POST", auth: true, body }).then((res) => {
+      catalogMemo.invalidate("/api/business/marketing/contenido/ideas");
+      return res;
+    }),
   updateIdea: (id: number, body: Partial<ContentIdeaInput>) =>
-    request<ContentIdea>(`/api/business/marketing/contenido/ideas/${id}`, { method: "PUT", auth: true, body }),
+    request<ContentIdea>(`/api/business/marketing/contenido/ideas/${id}`, { method: "PUT", auth: true, body }).then((res) => {
+      catalogMemo.invalidate("/api/business/marketing/contenido/ideas");
+      return res;
+    }),
   deleteIdea: (id: number) =>
-    request<void>(`/api/business/marketing/contenido/ideas/${id}`, { method: "DELETE", auth: true }),
+    request<void>(`/api/business/marketing/contenido/ideas/${id}`, { method: "DELETE", auth: true }).then((res) => {
+      catalogMemo.invalidate("/api/business/marketing/contenido/ideas");
+      return res;
+    }),
 
   // ---------- Plantillas (reglas, no IA) ----------
   listTemplates: (opts?: { signal?: AbortSignal }) =>
@@ -52,24 +70,39 @@ export const contenidoApi = {
     }),
 
   // ---------- Calendario de contenido ----------
+  // Memo 60 s en cliente (2026-12-20): igual que las ideas, el GET
+  // filtra por lector vinculado (D-01), así que el backend NO le pone
+  // Cache-Control y solo aplica este memo (vacío al cambiar el token);
+  // la clave lleva el rango y los filtros, y cada mutación invalida
+  // el prefijo /calendario, que cubre todos los rangos guardados.
   listCalendar: (
     range: { from: string; to: string },
     filters?: { platform?: string; status?: string },
-    opts?: { signal?: AbortSignal },
-  ) =>
-    request<ContentItem[]>(
-      `/api/business/marketing/contenido/calendario${qs({
-        from: range.from, to: range.to,
-        platform: filters?.platform, status: filters?.status,
-      })}`,
-      { auth: true, retry: true, signal: opts?.signal },
-    ),
+    _opts?: { signal?: AbortSignal },
+  ) => {
+    const path = `/api/business/marketing/contenido/calendario${qs({
+      from: range.from, to: range.to,
+      platform: filters?.platform, status: filters?.status,
+    })}`;
+    return catalogMemo.get<ContentItem[]>(path, () =>
+      request<ContentItem[]>(path, { auth: true, retry: true }),
+    );
+  },
   createCalendarItem: (body: ContentItemInput) =>
-    request<ContentItem>("/api/business/marketing/contenido/calendario", { method: "POST", auth: true, body }),
+    request<ContentItem>("/api/business/marketing/contenido/calendario", { method: "POST", auth: true, body }).then((res) => {
+      catalogMemo.invalidate("/api/business/marketing/contenido/calendario");
+      return res;
+    }),
   updateCalendarItem: (id: number, body: ContentItemUpdate) =>
-    request<ContentItem>(`/api/business/marketing/contenido/calendario/${id}`, { method: "PATCH", auth: true, body }),
+    request<ContentItem>(`/api/business/marketing/contenido/calendario/${id}`, { method: "PATCH", auth: true, body }).then((res) => {
+      catalogMemo.invalidate("/api/business/marketing/contenido/calendario");
+      return res;
+    }),
   deleteCalendarItem: (id: number) =>
-    request<void>(`/api/business/marketing/contenido/calendario/${id}`, { method: "DELETE", auth: true }),
+    request<void>(`/api/business/marketing/contenido/calendario/${id}`, { method: "DELETE", auth: true }).then((res) => {
+      catalogMemo.invalidate("/api/business/marketing/contenido/calendario");
+      return res;
+    }),
 
   // ---------- Brief de marca (test exprés, solo admin) ----------
   listBriefs: (opts?: { signal?: AbortSignal }) =>

@@ -161,6 +161,14 @@
 // este memo, que se vacía al cambiar el token; preguntar al asistente
 // (aiAsk) invalida el prefijo porque crea una explicación nueva que
 // las lecciones resuelven.
+// Excepción desde 2026-12-20: las ideas y el calendario de contenido
+// en lib/api/contenido.ts — ambos GET filtran por lector vinculado
+// (D-01), así que el backend NO les pone Cache-Control a propósito
+// (como las campañas de marketing) y solo aplica este memo, que se
+// vacía al cambiar el token; solo el admin escribe y cada mutación
+// invalida su prefijo (/ideas o /calendario, que cubre todos los
+// filtros y rangos guardados). Las plantillas de contenido no se
+// memoizan en este lote.
 // Talento y
 // Planillas devuelven [] para prueba y la lista completa para admin,
 // pero el memo vive en el navegador de una sola sesión y se vacía al

@@ -87,9 +87,26 @@ const nextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
           {
             key: "Content-Security-Policy-Report-Only",
+            // Nukitch 2026-12-20: la CSP declara el CDN de MediaPipe que
+            // el Mapa de calor carga solo tras consentimiento (script-src
+            // cdn.jsdelivr.net, connect-src jsdelivr + storage.googleapis
+            // para wasm/modelo, worker-src blob: para el runtime wasm).
+            // Sigue en report-only: pasar a enforcing es decisión de
+            // Rubén (protocolo §7); esto deja el inventario exacto.
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://crypto-investor-api.onrender.com http://localhost:8000; media-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://crypto-investor-api.onrender.com http://localhost:8000 https://cdn.jsdelivr.net https://storage.googleapis.com; media-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
           },
+        ],
+      },
+      // Nukitch 2026-12-20: el Mapa de calor publicitario necesita la
+      // cámara frontal (modo cámara, con consentimiento explícito 18+
+      // en CameraMode.tsx), pero la regla global camera=() la bloquea
+      // también en esa página. Permiso acotado SOLO a esta ruta y solo
+      // mismo origen; el resto del sitio sigue con camera=().
+      {
+        source: "/herramientas/mapa-calor-publicitario",
+        headers: [
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
         ],
       },
     ];

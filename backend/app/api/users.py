@@ -76,6 +76,13 @@ class UserOut(BaseModel):
     utm_content: str | None = None
     utm_term: str | None = None
     created_at: str | None = None
+    # Correo y nombre visible del perfil (2026-12-20): el login acepta
+    # el correo como identificador, así que el admin necesita verlo en
+    # Control de usuarios para localizar la cuenta de quien escribe
+    # por correo. Solo viajan en esta respuesta require_admin; son los
+    # campos opcionales del perfil, nunca se inventan.
+    email: str | None = None
+    display_name: str | None = None
 
 
 def _password_byte_cap(v: str | None) -> str | None:
@@ -145,6 +152,8 @@ def _out(
         utm_content=u.utm_content,
         utm_term=u.utm_term,
         created_at=u.created_at.isoformat() if u.created_at else None,
+        email=u.email,
+        display_name=u.display_name,
     )
 
 

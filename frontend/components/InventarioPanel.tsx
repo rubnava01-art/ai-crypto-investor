@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, type InventoryItem, type InventoryMovement, type InventoryUnit, type MeResponse } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
-import { formatMoney } from "../lib/format";
+import { formatDate, formatMoney } from "../lib/format";
 import { matchesInventorySearch } from "../lib/inventorySearch";
 import { useCancelled } from "../lib/useLoad";
 import { Panel } from "./Panel";
@@ -92,6 +92,7 @@ export function InventarioPanel() {
         minimum: t.inventario.minimum,
         formattedUnitPrice: formatMoney(it.unit_price, "MXN", locale),
         formattedTotalValue: formatMoney(it.quantity * it.unit_price, "MXN", locale),
+        formattedCreatedAt: formatDate(it.created_at, locale) ?? "",
       });
     });
   }, [items, filter, onlyLowStock, t, locale]);

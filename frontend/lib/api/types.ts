@@ -571,6 +571,11 @@ export interface AdminUser {
   utm_content: string | null;
   utm_term: string | null;
   created_at: string | null;
+  /** Correo del perfil (2026-12-20): el login lo acepta como
+   * identificador; el admin lo ve y lo busca en Control de usuarios. */
+  email: string | null;
+  /** Nombre visible del perfil, si la cuenta lo guardó. */
+  display_name: string | null;
 }
 
 export interface RegisterChallenge {

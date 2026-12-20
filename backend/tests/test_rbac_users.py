@@ -50,6 +50,37 @@ def test_admin_user_crud(client):
     assert r.status_code == 409
 
 
+def test_admin_list_includes_profile_email_and_name(client, admin_headers):
+    # Acceso 2026-12-20: el login acepta el correo como identificador,
+    # así que la lista del admin incluye el correo y el nombre visible
+    # del perfil para localizar la cuenta sin abrir su perfil.
+    # Sin logins propios (presupuesto de 10/min de la suite, ver
+    # conftest): cabeceras compartidas y el perfil se siembra en la BD.
+    from app.models.tables import User
+    from tests.conftest import TestingSession
+
+    r = client.post("/api/users", json={"username": "concorreo", "password": "pass1234abcd", "role": "prueba"}, headers=admin_headers)
+    assert r.status_code == 201, r.text
+    assert r.json()["email"] is None and r.json()["display_name"] is None
+
+    db = TestingSession()
+    try:
+        u = db.query(User).filter(User.username == "concorreo").first()
+        u.email = "ana@example.com"
+        u.display_name = "Ana Prueba"
+        db.commit()
+    finally:
+        db.close()
+
+    # limit=200 (máximo): la suite comparte una única BD y el total de
+    # usuarios ya supera el límite por defecto (100), igual que en
+    # test_admin_user_crud.
+    users = client.get("/api/users?limit=200", headers=admin_headers).json()
+    row = [u for u in users if u["username"] == "concorreo"][0]
+    assert row["email"] == "ana@example.com"
+    assert row["display_name"] == "Ana Prueba"
+
+
 def test_admin_cannot_delete_self_or_demote_self(client):
     h = _admin(client)
     users = client.get("/api/users", headers=h).json()
