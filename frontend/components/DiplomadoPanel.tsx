@@ -260,9 +260,9 @@ export function DiplomadoPanel() {
           </span>
         }
       >
-        {/* Portada del Diplomado (2026-12-17): arte generado con
-            Canva (escalera de luz hacia una red neuronal, sin texto
-            ni personas), WebP ligero de 40 kB. */}
+        {/* Portada del Diplomado (2026-12-19): arte Canva compuesto
+            como anuncio (titular, precio y CTA según el mapa de
+            calor predictivo), WebP ligero. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={DIPLOMADO_COVER}

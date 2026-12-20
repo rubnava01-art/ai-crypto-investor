@@ -1,7 +1,9 @@
 // Portadas de productos y cursos (2026-12-17, orden de Rubén: un
-// gráfico en el Diplomado y en los productos). El Diplomado usa arte
-// generado con Canva (escalera de luz + red neuronal, sin texto ni
-// personas) servido como WebP ligero; el resto son portadas SVG
+// gráfico en el Diplomado y en los productos). El Diplomado usa su
+// arte Canva (escalera de luz + red neuronal) compuesto como anuncio
+// (titular, precio y CTA colocados según el mapa de calor predictivo
+// de la herramienta Mapa de calor publicitario, 2026-12-19) servido
+// como WebP ligero; el resto son portadas SVG
 // propias de marca en /productos/<slug>.svg (sin derechos de
 // terceros, ~4 kB cada una). El backend sincroniza main_image de la
 // Tienda con estas mismas rutas; este mapa es el respaldo del
