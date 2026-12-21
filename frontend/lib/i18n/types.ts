@@ -161,6 +161,11 @@ export type Dictionary = {
   // Herramientas vendibles (TBT-Herramientas, FASE 2, 2026-11-24): sección
   // pública #herramientas y página /herramientas. Mismo patrón Record.
   herramientas: Record<string, string>;
+  // Pack Empresa USA (2026-12-20): ruta de 7 pasos, calculadora LLC
+  // y herramientas externas verificadas. Mismo patrón Record.
+  empresaUsa: Record<string, string>;
+  // Grants USA (2026-12-20): buscador, verificador y calculadora.
+  grantsUsa: Record<string, string>;
   // Recursos (2026-12-06): página pública /recursos — problemas, camino
   // guiado, catálogo y calculadora de publicidad. Mismo patrón Record.
   recursos: Record<string, string>;

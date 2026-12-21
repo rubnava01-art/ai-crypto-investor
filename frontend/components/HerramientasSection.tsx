@@ -117,6 +117,10 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       descuento: h.descuentoTitle,
       asesorPodcast: h.podcastTitle,
       mapaCalor: h.mapaCalorTitle,
+      empresaUsa: h.empresaUsaTitle,
+      calculadoraLlc: h.calculadoraLlcTitle,
+      grantsUsa: h.grantsUsaTitle,
+      verificadorGrants: h.verificadorGrantsTitle,
     }),
     [t, l],
   );
@@ -158,6 +162,10 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       descuento: { desc: h.descuentoDesc, limit: h.descuentoLimit },
       asesorPodcast: { desc: h.asesorPodcastDesc, limit: h.asesorPodcastLimit },
       mapaCalor: { desc: h.mapaCalorDesc, limit: h.mapaCalorLimit },
+      empresaUsa: { desc: h.empresaUsaDesc, limit: h.empresaUsaLimit },
+      calculadoraLlc: { desc: h.calculadoraLlcDesc, limit: h.calculadoraLlcLimit },
+      grantsUsa: { desc: h.grantsUsaDesc, limit: h.grantsUsaLimit },
+      verificadorGrants: { desc: h.verificadorGrantsDesc, limit: h.verificadorGrantsLimit },
     }),
     [h],
   );
@@ -171,7 +179,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
     [l],
   );
 
-  // 34 herramientas: el filtrado es trivial, sin memoizar.
+  // 38 herramientas: el filtrado es trivial, sin memoizar.
   const q = norm(query.trim());
   const filtered = useMemo(() => {
     if (!q) return category === "todas" ? HERRAMIENTAS : HERRAMIENTAS.filter((tool) => tool.categoria === category);

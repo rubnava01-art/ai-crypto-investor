@@ -85,6 +85,33 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    // Pack Empresa USA (2026-12-20): páginas públicas propias,
+    // mismo patrón que /herramientas/envios.
+    {
+      url: `${base}/herramientas/empresa-usa`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${base}/herramientas/calculadora-empresa-usa`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    // Grants USA (2026-12-20): páginas públicas propias, mismo patrón.
+    {
+      url: `${base}/herramientas/grants-usa`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${base}/herramientas/verificador-grants-usa`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
     // Tienda (2026-12-03): escaparate público, mismo patrón que
     // /herramientas (PublicNav + contenido sin sesión).
     {

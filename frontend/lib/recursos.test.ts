@@ -2,7 +2,7 @@
 // runner de Node: `npm test` en frontend (Node 24, sin dependencias:
 // recursos.ts y los diccionarios son módulos TS erasables).
 // Verifica: 4 problemas con herramienta real, catálogo de 42 entradas
-// que enlaza SOLO a cosas reales (34 herramientas, calculadora,
+// que enlaza SOLO a cosas reales (38 herramientas, calculadora,
 // 3 rutas + 1 en preparación, 8 productos de pago con precios reales
 // de los seeds de Tienda, Asistente + /contacto), matemática de la
 // calculadora de publicidad con casos borde, y copy sin contenido de
@@ -45,9 +45,9 @@ function routeExists(routePath: string): boolean {
   return existsSync(path.join(dir, "page.tsx"));
 }
 
-test("4 problemas, ids únicos, cada uno con herramienta o calculadora real", () => {
-  assert.equal(PROBLEMAS.length, 4);
-  assert.equal(new Set(PROBLEMAS.map((p) => p.id)).size, 4);
+test("6 problemas, ids únicos, cada uno con herramienta o calculadora real", () => {
+  assert.equal(PROBLEMAS.length, 6);
+  assert.equal(new Set(PROBLEMAS.map((p) => p.id)).size, 6);
   const toolIds = new Set(HERRAMIENTAS.map((t) => t.id));
   for (const problem of PROBLEMAS) {
     assert.ok(
@@ -66,18 +66,20 @@ test("4 problemas, ids únicos, cada uno con herramienta o calculadora real", ()
   assert.equal(problemaById("visitas")?.toolId, "copies");
   assert.equal(problemaById("tiempo")?.toolId, "tendencias");
   assert.equal(problemaById("dinero")?.toolId, "rentabilidad");
+  assert.equal(problemaById("empresa")?.toolId, "empresaUsa");
+  assert.equal(problemaById("financiamiento")?.toolId, "grantsUsa");
   assert.equal(problemaById("inexistente"), undefined);
 });
 
-test("catálogo: 50 entradas — 34 herramientas, 1 calculadora, 4 rutas, 9 productos, 2 de ayuda", () => {
+test("catálogo: 54 entradas — 38 herramientas, 1 calculadora, 4 rutas, 9 productos, 2 de ayuda", () => {
   const byKind = (kind: string) => RECURSOS_CATALOGO.filter((c) => c.kind === kind);
-  assert.equal(RECURSOS_CATALOGO.length, 50);
-  assert.equal(byKind("herramienta").length, 34);
+  assert.equal(RECURSOS_CATALOGO.length, 54);
+  assert.equal(byKind("herramienta").length, 38);
   assert.equal(byKind("calculadora").length, 1);
   assert.equal(byKind("ruta").length, 4);
   assert.equal(byKind("producto").length, 9);
   assert.equal(byKind("ayuda").length, 2);
-  // Las 34 herramientas del catálogo son las 34 de HERRAMIENTAS, mismo href.
+  // Las 38 herramientas del catálogo son las 38 de HERRAMIENTAS, mismo href.
   assert.deepEqual(
     byKind("herramienta").map((c) => c.id),
     HERRAMIENTAS.map((t) => t.id),

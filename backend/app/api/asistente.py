@@ -1834,6 +1834,29 @@ def _h_herramientas(norm: str) -> dict:
          "enlace": h["enlace"], "ruta": h["ruta"]}
         for h in HERRAMIENTAS_CLASES
     ]
+    if "grant" in norm or "subvencion" in norm:
+        return _respuesta(
+            "Grants USA sin humo (/herramientas/grants-usa): grants, "
+            "reembolsos y créditos reales verificados contra fuentes "
+            "oficiales, con elegibilidad, fechas límite y calendario de "
+            "cierres. El verificador de elegibilidad y las calculadoras "
+            "STEP/Façade/ETP están en /herramientas/verificador-grants-usa. "
+            "Ningún grant está garantizado y aplicar a los del gobierno "
+            "es gratis: cuidado con intermediarios que cobran por "
+            "«procesar» tu grant.",
+            tipo="herramientas", datos={"herramientas": herramientas},
+            fuente={"nombre": "Grants USA", "url": "/herramientas/grants-usa"})
+    if "llc" in norm or "empresa usa" in norm or "abrir mi empresa" in norm or "ein" in norm.split():
+        return _respuesta(
+            "Pack Empresa USA (/herramientas/empresa-usa): ruta gratuita de "
+            "7 pasos para abrir tu empresa en USA — nombre, LLC, EIN gratis "
+            "del IRS, D-U-N-S, banco, web y primera venta — con costos "
+            "reales y herramientas gratuitas verificadas. La calculadora de "
+            "costo de LLC por estado está en "
+            "/herramientas/calculadora-empresa-usa. Es información general, "
+            "no asesoría legal ni fiscal, y no promete crédito comercial.",
+            tipo="herramientas", datos={"herramientas": herramientas},
+            fuente={"nombre": "Pack Empresa USA", "url": "/herramientas/empresa-usa"})
     if "rentabilidad" in norm:
         return _respuesta(
             "Calculadora de rentabilidad (/estudiar#herramienta-rentabilidad): "
@@ -3308,7 +3331,7 @@ _INTENCIONES: list[tuple[str, tuple[str, ...], frozenset]] = [
     # calcularla (sin números no hay cálculo); «calcula la
     # rentabilidad con ingresos…» no trae «calculadora», así que
     # sigue llegando a rentabilidad.
-    ("herramientas", ("herramienta", "herramientas", "calculadora"), frozenset()),
+    ("herramientas", ("herramienta", "herramientas", "calculadora", "llc", "empresa usa", "grant", "grants", "subvencion"), frozenset()),
     ("rentabilidad", ("rentabilidad",), frozenset()),
     ("facturas", ("factura", "venta", "vendid", "ingresos"),
      frozenset(("venta", "vendid"))),

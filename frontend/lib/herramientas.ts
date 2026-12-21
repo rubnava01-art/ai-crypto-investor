@@ -2,7 +2,7 @@
 // Módulo PURO (sin React ni imports de componentes): lo consumen el
 // componente <HerramientasSection /> y el test lib/herramientas.test.ts.
 //
-// CORTE DE LANZAMIENTO (A-4): las 34 herramientas: 26 con plan asignado
+// CORTE DE LANZAMIENTO (A-4): las 38 herramientas: 26 con plan asignado
 // por PLAN_FEATURE_KEYS (auditoría Agente 1, tabla §3) y 8 de acceso
 // libre sin plan (Envíos + las 5 públicas 2026-12-11 + Asesor de
 // podcast 2026-12-14 + Mapa de calor publicitario 2026-12-19). Las 11 «plan por
@@ -66,7 +66,11 @@ export type HerramientaId =
   | "puntoEquilibrio"
   | "descuento"
   | "asesorPodcast"
-  | "mapaCalor";
+  | "mapaCalor"
+  | "empresaUsa"
+  | "calculadoraLlc"
+  | "grantsUsa"
+  | "verificadorGrants";
 
 export interface HerramientaDef {
   id: HerramientaId;
@@ -141,6 +145,21 @@ export const HERRAMIENTAS: HerramientaDef[] = [
   // pública propia, eye-tracking con cámara + estimación algorítmica
   // 100 % navegador, acceso libre sin cuenta ni plan.
   { id: "mapaCalor", categoria: "crea", featureKey: null, href: "/herramientas/mapa-calor-publicitario", free: true },
+  // Pack Empresa USA 2026-12-20 (orden de Rubén: pack gratuito como
+  // imán de registro): página pública /herramientas/empresa-usa con
+  // la ruta guiada de 7 pasos (checklist con progreso en el
+  // navegador) y la calculadora de costo de LLC por estado con
+  // tarifas oficiales verificadas. Acceso libre sin cuenta; el PDF
+  // de la checklist pide registro (session-only). Información
+  // general, no asesoría legal ni fiscal.
+  { id: "empresaUsa", categoria: "gestiona", featureKey: null, href: "/herramientas/empresa-usa", free: true },
+  { id: "calculadoraLlc", categoria: "gestiona", featureKey: null, href: "/herramientas/calculadora-empresa-usa", free: true },
+  // Grants USA (2026-12-20, orden de Rubén: imán gratuito): página
+  // pública /herramientas/grants-usa con buscador, fichas verificadas
+  // y calendario; verificador de elegibilidad + calculadora
+  // STEP/Façade/ETP en página propia. PDF tras registro.
+  { id: "grantsUsa", categoria: "gestiona", featureKey: null, href: "/herramientas/grants-usa", free: true },
+  { id: "verificadorGrants", categoria: "gestiona", featureKey: null, href: "/herramientas/verificador-grants-usa", free: true },
 ];
 
 /** Evento para abrir el Asistente flotante desde la sección (lo escucha

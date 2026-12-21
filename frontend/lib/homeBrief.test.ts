@@ -66,7 +66,7 @@ test("la home breve: saludo, registro, 4 áreas, herramientas y planes resumidos
   assert.ok(!landing.includes("whoMethodTitle") && !landing.includes("methodStep"), "sin sección de metodología en la home");
   assert.ok(landing.includes("String(HERRAMIENTAS_COUNT)"), "conteo ligero de herramientas en la franja");
   assert.ok(landing.includes('href="/herramientas"'), "la home enlaza al catálogo en Tools");
-  assert.equal(HERRAMIENTAS.length, 34, "el catálogo sigue en 34 herramientas");
+  assert.equal(HERRAMIENTAS.length, 38, "el catálogo sigue en 38 herramientas");
   // Planes resumidos con precios de t.planes y anclas #plan-*.
   for (const id of ["plan-esencial", "plan-crecimiento", "plan-total"]) {
     assert.ok(landing.includes(`"${id}"`), `falta el ancla ${id} en la home`);

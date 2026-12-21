@@ -7,7 +7,7 @@
 // - 4 problemas reales de negocio; cada uno apunta a una herramienta
 //   o calculadora REAL de la plataforma (el camino es problema →
 //   herramienta → Asistente gratis → /contacto).
-// - Catálogo que enlaza SOLO a cosas reales: las 34 herramientas de
+// - Catálogo que enlaza SOLO a cosas reales: las 38 herramientas de
 //   lib/herramientas.ts, la calculadora de publicidad de esta página,
 //   las 3 rutas reales de lib/roadmaps.ts (la 4ª es comingSoon, sin
 //   href), los 8 productos de pago de la Tienda (6 guías $19.99, Pack
@@ -27,7 +27,7 @@ import { ROADMAPS } from "./roadmaps";
  * gbp-roadmaps-v1). Guarda solo el id del problema. */
 export const RECURSOS_CAMINO_KEY = "gbp-recursos-camino-v1";
 
-export type ProblemaId = "publicidad" | "visitas" | "tiempo" | "dinero";
+export type ProblemaId = "publicidad" | "visitas" | "tiempo" | "dinero" | "empresa" | "financiamiento";
 
 /** La calculadora de publicidad vive en /recursos y se referencia
  * como herramienta del camino del problema 1. */
@@ -66,6 +66,21 @@ export const PROBLEMAS: ProblemaDef[] = [
     titleKey: "problem4Title",
     descKey: "problem4Desc",
     toolId: "rentabilidad",
+  },
+  // Pack Empresa USA (2026-12-20): abrir la empresa en USA sin
+  // gastar de más ni caer en promesas de crédito.
+  {
+    id: "empresa",
+    titleKey: "problem5Title",
+    descKey: "problem5Desc",
+    toolId: "empresaUsa",
+  },
+  // Grants USA (2026-12-20): financiamiento sin deuda ni estafas.
+  {
+    id: "financiamiento",
+    titleKey: "problem6Title",
+    descKey: "problem6Desc",
+    toolId: "grantsUsa",
   },
 ];
 
@@ -117,7 +132,7 @@ export const TIENDA_PRODUCTOS: TiendaProducto[] = [
   { slug: "diplomado-inteligencia-artificial", name: "Diplomado de Inteligencia Artificial", priceCents: 4999, descKey: "prodDiplomadoDesc" },
 ];
 
-/** Catálogo completo, en orden de sección: herramientas (34), la
+/** Catálogo completo, en orden de sección: herramientas (38), la
  * calculadora de publicidad, rutas (4, una en preparación), productos
  * de pago (8) y ayuda (2). Total: 48 entradas. */
 export const RECURSOS_CATALOGO: RecursoCatalogo[] = [

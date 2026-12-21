@@ -5,7 +5,7 @@
 // Contenido 100 % estático: no lee el token ni dispara llamadas
 // autenticadas. Componente COMPARTIDO en estructura con
 // <HerramientasSection /> (filtro + buscador, patrón ModuleNav) pero
-// con su propio catálogo (lib/recursos.ts): 34 herramientas, la
+// con su propio catálogo (lib/recursos.ts): 38 herramientas, la
 // calculadora de publicidad, 4 rutas (una en preparación), 8 productos
 // de pago de la Tienda y ayuda (Asistente + /contacto).
 // - Picker de 4 problemas: al elegir uno se arma «Tu ruta» (problema
@@ -144,6 +144,10 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
       descuento: h.descuentoTitle,
       asesorPodcast: h.podcastTitle,
       mapaCalor: h.mapaCalorTitle,
+      empresaUsa: h.empresaUsaTitle,
+      calculadoraLlc: h.calculadoraLlcTitle,
+      grantsUsa: h.grantsUsaTitle,
+      verificadorGrants: h.verificadorGrantsTitle,
     }),
     [t, l],
   );
@@ -183,6 +187,10 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
       descuento: h.descuentoDesc,
       asesorPodcast: h.asesorPodcastDesc,
       mapaCalor: h.mapaCalorDesc,
+      empresaUsa: h.empresaUsaDesc,
+      calculadoraLlc: h.calculadoraLlcDesc,
+      grantsUsa: h.grantsUsaDesc,
+      verificadorGrants: h.verificadorGrantsDesc,
     }),
     [h],
   );

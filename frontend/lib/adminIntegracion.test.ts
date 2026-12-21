@@ -39,8 +39,8 @@ test("nav.herramientas existe en es y en", () => {
   assert.equal(dictEn.nav.herramientas.label, "Tools");
 });
 
-test("el catálogo sigue en 34 herramientas con el Mapa de calor integrado", () => {
-  assert.equal(HERRAMIENTAS.length, 34);
+test("el catálogo sigue en 38 herramientas con el Mapa de calor integrado", () => {
+  assert.equal(HERRAMIENTAS.length, 38);
   const mapa = HERRAMIENTAS.find((h) => h.id === "mapaCalor");
   assert.equal(mapa?.href, "/herramientas/mapa-calor-publicitario");
   assert.equal(mapa?.free, true);
