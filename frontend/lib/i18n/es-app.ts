@@ -953,7 +953,16 @@ export const dictEsApp = {
   "certCompleted": "por haber completado satisfactoriamente",
   "certIncludes": "Contenido completado",
   "certDate": "Ontario, California · {fecha}",
-  "certLegend": "Certificado de finalización de Grow Business Platform. Acredita que la persona completó este contenido en la plataforma. No es un título académico acreditado ni oficial y no promete empleo ni ingresos."
+  "certLegend": "Certificado de finalización de Grow Business Platform. Acredita que la persona completó este contenido en la plataforma. No es un título académico acreditado ni oficial y no promete empleo ni ingresos.",
+  "certFounderRole": "Fundador · Grow Business Platform",
+  "certVerifyLabel": "Verifica este certificado",
+  "certVerifyIdLabel": "ID del certificado",
+  "certPreviewWatermark": "VISTA PREVIA",
+  "certPreviewNote": "Ejemplo — no verificable",
+  "certEmitiendo": "Emitiendo tu certificado verificable…",
+  "certEmitido": "Certificado emitido y registrado. Tu ID de verificación es {id}.",
+  "certVerificarLink": "Verificar en línea",
+  "certErrorEmision": "No pudimos registrar tu certificado. Revisa tu conexión e inténtalo de nuevo; tu progreso sigue guardado."
  },
  "diplomado": {
   "panelTitle": "Diplomado de Inteligencia Artificial",
@@ -1024,6 +1033,10 @@ export const dictEsApp = {
   "adminMarcarTodo": "Marcar las 24 como completadas (prueba)",
   "adminReiniciar": "Reiniciar progreso",
   "adminCertPreview": "Certificado generado en vista previa de administrador (prueba interna de la plataforma).",
+  "certEmitiendo": "Emitiendo tu certificado verificable…",
+  "certEmitido": "Certificado emitido y registrado. Tu ID de verificación es {id}.",
+  "certVerificarLink": "Verificar en línea",
+  "certErrorEmision": "No pudimos registrar tu certificado. Revisa tu conexión e inténtalo de nuevo; tu progreso sigue guardado.",
   "abrirPaginaCompleta": "Abrir el Diplomado en página completa",
   "chipNav": "Diplomado de IA"
  },

@@ -112,6 +112,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    // Verificación pública de certificados (2026-12-21).
+    {
+      url: `${base}/verificar`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
     // Tienda (2026-12-03): escaparate público, mismo patrón que
     // /herramientas (PublicNav + contenido sin sesión).
     {

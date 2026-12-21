@@ -287,6 +287,14 @@ export const dictEsCore = {
   "adminMapaPruebas": "Pruebas",
   "adminMapaPruebasDesc": "Cuentas de prueba marcadas y separadas de las reales",
   "adminMapaVer": "Ver",
+  "adminCertsTitulo": "Certificados emitidos",
+  "adminCertsDesc": "Registro verificable de certificados reales. Revoca uno si se emitió por error; la verificación pública lo refleja al instante.",
+  "adminCertsVacio": "Aún no hay certificados emitidos.",
+  "adminCertsRevocar": "Revocar",
+  "adminCertsRevocado": "Revocado",
+  "adminCertsVigente": "Vigente",
+  "adminCertsEmitidoEl": "Emitido el {fecha}",
+  "adminCertsVerificar": "Verificar",
   "secondaryHeading": "Sistema y actividad",
   "controlTitle": "Control",
   "modeLabel": "Modo:",
@@ -2855,7 +2863,30 @@ export const dictEsCore = {
   "registroNota": "El buscador, el verificador y la calculadora funcionan sin cuenta. Con tu cuenta gratis descargas la guía completa en PDF.",
   "verificadorCta": "Ver qué grants te aplican",
   "empresaCta": "¿Aún no tienes empresa? Empieza por la Ruta Empresa USA"
- }
+ },
+  "verificarCert": {
+    "titulo": "Verificar un certificado",
+    "subtitulo": "Comprueba que un certificado de Grow Business Platform es auténtico. Escribe el ID que aparece en el certificado o escanea su código QR.",
+    "idLabel": "ID del certificado",
+    "idPlaceholder": "GROW-IA-2026-XXXXXX",
+    "buscar": "Verificar",
+    "buscando": "Verificando…",
+    "validoTitulo": "Certificado auténtico y vigente",
+    "validoTexto": "Este certificado fue emitido por Grow Business Platform y sigue vigente.",
+    "revocadoTitulo": "Certificado revocado",
+    "revocadoTexto": "Este certificado existió, pero Grow Business Platform lo revocó. Ya no es válido.",
+    "noEncontradoTitulo": "Certificado no encontrado",
+    "noEncontradoTexto": "No existe un certificado con ese ID. Revisa que lo escribiste completo, con guiones.",
+    "titular": "Titular",
+    "curso": "Curso",
+    "emitido": "Fecha de emisión",
+    "estado": "Estado",
+    "estadoVigente": "Vigente",
+    "estadoRevocado": "Revocado",
+    "error": "No pudimos verificar ahora. Inténtalo de nuevo en un momento.",
+    "nota": "La verificación muestra solo el titular, el curso y la fecha. Nunca mostramos correos ni datos privados. Es un certificado de finalización de curso: no es un título acreditado ni promete empleo o ingresos.",
+    "volver": "Volver al inicio"
+  }
 };
 
 export const ES_APP_KEYS = ["perfil","invertir","market","crm","referidos","business","facturas","correos","usuarios","academy","diplomado","analizador","social","tendencias","auditor","desarrollo","recomendaciones","espacio","ambient","inicio","inventario","citas","portal","contenido","brief","bi","talento","riesgos","planillas","analisis","manuales","juego","ajustador","videos","portafolio","asesoriaImagen","flujos","hoy","terminal"] as const;

@@ -93,6 +93,8 @@ export type Dictionary = {
   // certificado de finalización (no acreditado). Mismo patrón Record.
   diplomado: Record<string, string>;
   clases: Record<string, string>;
+  // Verificación pública de certificados (2026-12-21). Mismo patrón Record.
+  verificarCert: Record<string, string>;
   analizador: Record<string, string>;
   social: Record<string, string>;
   tendencias: Record<string, string>;

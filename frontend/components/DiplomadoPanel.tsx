@@ -26,7 +26,7 @@ import {
   type DiplomadoModulo,
 } from "../lib/diplomado";
 import { useLanguage } from "../lib/i18n";
-import { buildCertificateHtml, certificateDateLine } from "../lib/certificado";
+import { buildCertificateHtml, certificateDateLine, qrSvgPara } from "../lib/certificado";
 import { DIPLOMADO_COVER, productCoverSrcSet } from "../lib/productImages";
 import { Panel } from "./Panel";
 
@@ -211,6 +211,11 @@ export function DiplomadoPanel({ paginaCompleta = false }: { paginaCompleta?: bo
   // este navegador: no toca datos de alumnos.
   const [esAdmin, setEsAdmin] = useState(false);
   const [senalExpandir, setSenalExpandir] = useState(0);
+  // Certificado verificable (2026-12-21): la emisión real registra el
+  // ID en el servidor; la vista previa admin no llama a emitir.
+  const [emitiendo, setEmitiendo] = useState(false);
+  const [certEmitidoId, setCertEmitidoId] = useState<string | null>(null);
+  const [certError, setCertError] = useState(false);
 
   useEffect(() => {
     setCompletadas(leerProgreso());
@@ -267,30 +272,76 @@ export function DiplomadoPanel({ paginaCompleta = false }: { paginaCompleta?: bo
     }
   };
 
-  const generarCertificado = () => {
+  const generarCertificado = async () => {
     const nombreLimpio = nombre.trim();
-    if (!nombreLimpio || !progreso.completo) return;
-    const html = buildCertificateHtml({
+    if (!nombreLimpio || !progreso.completo || emitiendo) return;
+    const origin = window.location.origin;
+    const textos = {
+      title: d.certTitulo,
+      grants: d.certOtorga,
+      completed: t.academy.certCompleted,
+      includesLabel: d.modulosLista,
+      founderRole: t.academy.certFounderRole,
+      verifyLabel: t.academy.certVerifyLabel,
+      verifyIdLabel: t.academy.certVerifyIdLabel,
+      previewWatermark: t.academy.certPreviewWatermark,
+      previewNote: t.academy.certPreviewNote,
+      // En vista admin el certificado se marca como vista previa:
+      // nunca finge una compra ni una finalización de alumno.
+      legend: esAdmin ? `${d.certLeyenda} ${d.adminCertPreview}` : d.certLeyenda,
+    };
+    const base = {
       lang,
       name: nombreLimpio,
       courseTitle: d.panelTitle,
       detailLine: d.certCompleto.replace("{horas}", String(horas)),
       items: DIPLOMADO_MODULOS.map((m) => (lang === "en" ? m.en.titulo : m.es.titulo)),
       dateLine: certificateDateLine(lang, d.certFecha),
-      texts: {
-        title: d.certTitulo,
-        grants: d.certOtorga,
-        completed: t.academy.certCompleted,
-        includesLabel: d.modulosLista,
-        // En vista admin el certificado se marca como vista previa:
-        // nunca finge una compra ni una finalización de alumno.
-        legend: esAdmin ? `${d.certLeyenda} ${d.adminCertPreview}` : d.certLeyenda,
-      },
-    });
-    const w = window.open("", "_blank");
-    if (!w) return;
-    w.document.write(html);
-    w.document.close();
+      texts: textos,
+      assetBase: origin,
+    };
+    const abrir = (html: string) => {
+      const w = window.open("", "_blank");
+      if (!w) return;
+      w.document.write(html);
+      w.document.close();
+    };
+    if (esAdmin) {
+      // Vista previa: QR de ejemplo marcado no verificable; el
+      // servidor no recibe ninguna emisión.
+      const ejemploId = `GROW-IA-${new Date().getFullYear()}-EJEMPLO`;
+      const verifyUrl = `${origin}/verificar/${ejemploId}`;
+      const qrSvg = await qrSvgPara(verifyUrl);
+      abrir(
+        buildCertificateHtml({
+          ...base,
+          verification: { publicId: ejemploId, verifyUrl, qrSvg, preview: true },
+        }),
+      );
+      return;
+    }
+    setEmitiendo(true);
+    setCertError(false);
+    try {
+      const emitido = await api.emitirCertificado({
+        course_slug: "diplomado-ia",
+        holder_name: nombreLimpio,
+        lesson_ids: [...completadas],
+      });
+      setCertEmitidoId(emitido.public_id);
+      const verifyUrl = `${origin}${emitido.verify_path}`;
+      const qrSvg = await qrSvgPara(verifyUrl);
+      abrir(
+        buildCertificateHtml({
+          ...base,
+          verification: { publicId: emitido.public_id, verifyUrl, qrSvg },
+        }),
+      );
+    } catch {
+      setCertError(true);
+    } finally {
+      setEmitiendo(false);
+    }
   };
 
   return (
@@ -497,11 +548,27 @@ export function DiplomadoPanel({ paginaCompleta = false }: { paginaCompleta?: bo
             <button
               type="button"
               onClick={generarCertificado}
-              disabled={nombre.trim().length === 0}
+              disabled={nombre.trim().length === 0 || emitiendo}
               className="min-h-[44px] rounded-lg bg-fuchsia-700 px-4 py-2 text-sm font-semibold text-white hover:bg-fuchsia-800 disabled:opacity-50 motion-safe:active:scale-[0.98]"
             >
-              {d.generarCertificado}
+              {emitiendo ? d.certEmitiendo : d.generarCertificado}
             </button>
+            {certEmitidoId && (
+              <p className="text-sm leading-relaxed text-emerald-300">
+                {d.certEmitido.replace("{id}", certEmitidoId)}{" "}
+                <a
+                  href={`/verificar/${certEmitidoId}`}
+                  className="font-semibold underline underline-offset-2 hover:text-emerald-200"
+                >
+                  {d.certVerificarLink}
+                </a>
+              </p>
+            )}
+            {certError && (
+              <p role="alert" className="text-sm leading-relaxed text-rose-300">
+                {d.certErrorEmision}
+              </p>
+            )}
           </div>
         ) : (
           <p className="text-sm leading-relaxed text-zinc-400">{d.certificadoPendiente}</p>

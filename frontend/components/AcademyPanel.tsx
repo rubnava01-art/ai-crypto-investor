@@ -14,7 +14,7 @@ import { useLanguage } from "../lib/i18n";
 import { isFreePrice } from "../lib/format";
 import { useCancelled } from "../lib/useLoad";
 import { safeHttpHref } from "../lib/urls";
-import { buildCertificateHtml, certificateDateLine } from "../lib/certificado";
+import { buildCertificateHtml, certificateDateLine, qrSvgPara } from "../lib/certificado";
 import { productCover, productCoverSrcSet } from "../lib/productImages";
 
 const inputCls =
@@ -47,6 +47,10 @@ function CertificateSection({ course }: { course: AcademyCourse }) {
   const [name, setName] = useState("");
   const [done, setDone] = useState(false);
   const [includes, setIncludes] = useState<string[]>([]);
+  // Certificado verificable (2026-12-21): emisión registrada con QR.
+  const [emitiendo, setEmitiendo] = useState(false);
+  const [certEmitidoId, setCertEmitidoId] = useState<string | null>(null);
+  const [certError, setCertError] = useState(false);
 
   useEffect(() => {
     try {
@@ -86,28 +90,52 @@ function CertificateSection({ course }: { course: AcademyCourse }) {
     }
   };
 
-  const generate = () => {
+  const generate = async () => {
     const cleanName = name.trim();
-    if (!confirmed || !cleanName) return;
-    const html = buildCertificateHtml({
-      lang,
-      name: cleanName,
-      courseTitle: course.title,
-      items: includes,
-      dateLine: certificateDateLine(lang, t.academy.certDate),
-      texts: {
-        title: t.academy.certTitle,
-        grants: t.academy.certGrants,
-        completed: t.academy.certCompleted,
-        includesLabel: t.academy.certIncludes,
-        legend: t.academy.certLegend,
-      },
-    });
-    const w = window.open("", "_blank");
-    if (!w) return;
-    w.document.write(html);
-    w.document.close();
-    setDone(true);
+    if (!confirmed || !cleanName || emitiendo) return;
+    setEmitiendo(true);
+    setCertError(false);
+    try {
+      const emitido = await api.emitirCertificado({
+        course_slug: `academia:${course.slug}`,
+        holder_name: cleanName,
+        confirmed: true,
+      });
+      setCertEmitidoId(emitido.public_id);
+      const origin = window.location.origin;
+      const verifyUrl = `${origin}${emitido.verify_path}`;
+      const qrSvg = await qrSvgPara(verifyUrl);
+      const html = buildCertificateHtml({
+        lang,
+        name: cleanName,
+        courseTitle: course.title,
+        items: includes,
+        dateLine: certificateDateLine(lang, t.academy.certDate),
+        texts: {
+          title: t.academy.certTitle,
+          grants: t.academy.certGrants,
+          completed: t.academy.certCompleted,
+          includesLabel: t.academy.certIncludes,
+          legend: t.academy.certLegend,
+          founderRole: t.academy.certFounderRole,
+          verifyLabel: t.academy.certVerifyLabel,
+          verifyIdLabel: t.academy.certVerifyIdLabel,
+          previewWatermark: t.academy.certPreviewWatermark,
+          previewNote: t.academy.certPreviewNote,
+        },
+        verification: { publicId: emitido.public_id, verifyUrl, qrSvg },
+        assetBase: origin,
+      });
+      const w = window.open("", "_blank");
+      if (!w) return;
+      w.document.write(html);
+      w.document.close();
+      setDone(true);
+    } catch {
+      setCertError(true);
+    } finally {
+      setEmitiendo(false);
+    }
   };
 
   return (
@@ -142,16 +170,30 @@ function CertificateSection({ course }: { course: AcademyCourse }) {
           <button
             type="button"
             onClick={generate}
-            disabled={name.trim().length === 0}
+            disabled={name.trim().length === 0 || emitiendo}
             className="min-h-[44px] rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50 motion-safe:active:scale-[0.98]"
           >
-            {t.academy.certGenerate}
+            {emitiendo ? t.academy.certEmitiendo : t.academy.certGenerate}
           </button>
         </div>
       ) : (
         <p className="mt-1 text-sm leading-relaxed text-zinc-400">{t.academy.certPending}</p>
       )}
-      {done && <p className="mt-2 text-xs leading-relaxed text-emerald-300">{t.academy.certDoneNote}</p>}
+      {done && <p className="mt-2 text-xs leading-relaxed text-emerald-300">{t.academy.certDoneNote}
+            {certEmitidoId && (
+              <>
+                {" "}
+                {t.academy.certEmitido.replace("{id}", certEmitidoId)}{" "}
+                <a href={`/verificar/${certEmitidoId}`} className="font-semibold underline underline-offset-2">
+                  {t.academy.certVerificarLink}
+                </a>
+              </>
+            )}</p>}
+      {certError && (
+        <p role="alert" className="mt-2 text-xs leading-relaxed text-rose-300">
+          {t.academy.certErrorEmision}
+        </p>
+      )}
       <p className="mt-2 text-xs leading-relaxed text-zinc-500">{t.academy.certLegend}</p>
     </div>
   );

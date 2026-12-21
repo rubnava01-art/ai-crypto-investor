@@ -900,6 +900,34 @@ export interface CertificateOut {
   completed_at: string | null;
 }
 
+// Certificados verificables (2026-12-21): registro con ID público y
+// verificación sin sesión por /verificar/[id].
+export interface CertificadoEmitido {
+  public_id: string;
+  holder_name: string;
+  course_slug: string;
+  course_title: string;
+  status: string;
+  issued_at: string;
+  verify_path: string;
+}
+
+export interface CertificadoVerificacion {
+  found: boolean;
+  valid: boolean;
+  public_id: string;
+  holder_name: string;
+  course_title: string;
+  issued_at: string;
+  status: string;
+}
+
+export interface CertificadoAdmin extends CertificadoEmitido {
+  user_id: number;
+  username: string;
+  revoked_at: string | null;
+}
+
 // ---------- Correos ----------
 
 export interface EmailTemplate {

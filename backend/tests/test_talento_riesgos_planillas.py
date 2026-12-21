@@ -319,8 +319,11 @@ def test_migration_single_head_and_new_tables(tmp_path):
     # login_lockouts d3c41203a01, que revisa t20261203a01.
     # 2026-12-17 (UTM Instagram): la cabeza es u20261217a01
     # (columnas utm_* en users), que revisa d3c41203a01.
-    assert head_rev.revision == "u20261217a01"
-    assert head_rev.down_revision == "d3c41203a01"
+    # 2026-12-21 (certificados verificables): la cabeza es
+    # c20261221a01 (tabla certificados_emitidos), que revisa
+    # u20261217a01.
+    assert head_rev.revision == "c20261221a01"
+    assert head_rev.down_revision == "u20261217a01"
 
     # Fresh DB: upgrade head creates the three tables with model columns.
     db_file = tmp_path / "fresh.db"

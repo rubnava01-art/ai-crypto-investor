@@ -2170,3 +2170,48 @@ class StoreProduct(Base):
     updated_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
     )
+
+
+class CertificateRecord(Base):
+    """Certificado de finalización emitido (2026-12-21, orden de Rubén).
+
+    Registro verificable de cada certificado real: al completar un
+    curso con acceso real, la plataforma emite un ID público único
+    (GROW-IA-2026-XXXXXX) y lo guarda aquí. La página pública
+    /verificar consulta este registro por el ID (sin exponer correos
+    ni IDs internos). La vista previa de administrador NO crea filas:
+    solo la emisión real. Un admin puede revocar (status="revocado")
+    con fecha y autor registrados; la verificación pública refleja el
+    estado al momento de consultar.
+    """
+
+    __tablename__ = "certificados_emitidos"
+    __table_args__ = (
+        UniqueConstraint("public_id", name="uq_certificados_public_id"),
+        Index("ix_certificados_user_course", "user_id", "course_slug"),
+        Index("ix_certificados_status", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    public_id: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    holder_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    course_slug: Mapped[str] = mapped_column(String(120), nullable=False)
+    course_title: Mapped[str] = mapped_column(String(200), nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(16), default="vigente", nullable=False
+    )  # vigente|revocado
+    issued_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+    revoked_at: Mapped[dt.datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    revoked_by: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
