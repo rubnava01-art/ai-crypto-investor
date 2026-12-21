@@ -299,7 +299,7 @@ export function ImageAnalysisView({
               className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-rose-400"
               style={{ top: `${foldPct * 100}%` }}
             >
-              <span className="absolute right-1 top-1 rounded bg-rose-500/90 px-1.5 py-0.5 text-[11px] font-semibold text-white">
+              <span className="absolute right-1 top-1 rounded bg-rose-500/90 px-1.5 py-0.5 text-xs font-semibold text-white">
                 {h.mcAboveFold}
               </span>
             </div>
@@ -326,7 +326,7 @@ export function ImageAnalysisView({
             >
               <span
                 aria-hidden="true"
-                className="absolute left-0 top-0 rounded-br px-1 py-0.5 text-[11px] font-semibold text-slate-950"
+                className="absolute left-0 top-0 rounded-br px-1 py-0.5 text-xs font-semibold text-slate-950"
                 style={{ backgroundColor: zoneColor[z.kind] }}
               >
                 {kindLabel(h, z.kind)}
@@ -371,7 +371,7 @@ export function ImageAnalysisView({
                 return (
                   <li
                     key={z.id}
-                    className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-slate-800 bg-[#0B0F19] px-3 py-2"
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-slate-800 bg-fintech-header px-3 py-2"
                   >
                     <span
                       aria-hidden="true"

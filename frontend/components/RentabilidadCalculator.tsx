@@ -46,7 +46,7 @@ export function RentabilidadCalculator({ idPrefix = "rent" }: { idPrefix?: strin
   const hasFigures = allValid && (i > 0 || cv > 0 || cf > 0);
   const hintId = `${idPrefix}-hint`;
   const inputClass =
-    "mt-1 w-full min-h-[44px] rounded-lg border border-slate-700 bg-[#0B0F19] px-3.5 py-2.5 text-sm text-slate-100 tabular-nums placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40";
+    "mt-1 w-full min-h-[44px] rounded-lg border border-slate-700 bg-fintech-header px-3.5 py-2.5 text-sm text-slate-100 tabular-nums placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40";
   const sliderClass = "mt-1.5 w-full accent-emerald-500";
 
   const sliderField = (

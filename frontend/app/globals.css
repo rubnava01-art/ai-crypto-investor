@@ -189,6 +189,13 @@ input[type="file"]::file-selector-button:hover {
   /* Titulares: tracking ajustado y peso alto en toda la web. */
   h1, h2, h3 {
     letter-spacing: -0.02em;
+    /* Pulido pro (2026-12-21): equilibrio de líneas en titulares
+     * (sin viudas de una palabra) — tipografía profesional sin
+     * coste de JS. */
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 
   /* Enlaces del contenido: azul de marca, subrayado solo al hover. */
@@ -238,14 +245,23 @@ input[type="file"]::file-selector-button:hover {
     padding: 0.625rem 1.25rem;
     font-size: 0.875rem;
     font-weight: 700;
+    letter-spacing: 0.01em;
     line-height: 1.25;
     cursor: pointer;
     border: 1px solid transparent;
+    box-shadow: var(--fintech-shadow-sm);
     transition:
       background-color var(--fintech-duration) var(--fintech-ease),
       border-color var(--fintech-duration) var(--fintech-ease),
       color var(--fintech-duration) var(--fintech-ease),
-      box-shadow var(--fintech-duration) var(--fintech-ease);
+      box-shadow var(--fintech-duration) var(--fintech-ease),
+      filter var(--fintech-duration) var(--fintech-ease);
+  }
+  /* Pulido pro (2026-12-21): respuesta al pulsar sin desplazamiento
+   * (el sistema prohíbe la compresión; un leve oscurecimiento da la
+   * confirmación táctil sin mover el layout). */
+  .fintech-btn:active:not(:disabled) {
+    filter: brightness(0.92);
   }
   /* Estética 2026-12-03, paso 4 (un solo movimiento): sin compresión
    * al pulsar — el único movimiento es el cambio de color/borde. */
@@ -373,6 +389,156 @@ input[type="file"]::file-selector-button:hover {
     color: var(--fintech-text-muted);
   }
 
+  /* ============================================================ */
+  /* Pulido pro (2026-12-21): sistema compartido de superficies.  */
+  /* Antes cada página repetía a mano el encabezado de sección   */
+  /* (filete dorado + h2), los chips (rounded-full px-2.5 py-1   */
+  /* con colores sueltos) y las tablas de panel sin estilo       */
+  /* común. Estas clases son la única fuente; las superficies    */
+  /* clave las adoptan en este lote y el resto puede migrar sin  */
+  /* cambiar de aspecto (mismos valores que ya se usaban).       */
+  /* ============================================================ */
+
+  /* Encabezado de sección pública: filete dorado + título. */
+  .fintech-section-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .fintech-section-head::before {
+    content: "";
+    height: 1px;
+    width: 2rem;
+    flex-shrink: 0;
+    background: rgb(251 191 36 / 0.7); /* amber-400/70 */
+  }
+  .fintech-h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: #f8fafc; /* slate-50 */
+  }
+  @media (min-width: 640px) {
+    .fintech-h2 {
+      font-size: 1.875rem;
+    }
+  }
+  /* Titular de página pública (h1 de Tienda/Planes/Herramientas). */
+  .fintech-h1 {
+    font-size: 1.875rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #f8fafc;
+  }
+  @media (min-width: 640px) {
+    .fintech-h1 {
+      font-size: 2.25rem;
+    }
+  }
+  /* Eyebrow dorado de marca (antes: azul en unas páginas, esmeralda
+   * en Planes, ámbar en la home — tres acentos para lo mismo). */
+  .fintech-eyebrow-gold {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--fintech-gold-soft);
+  }
+
+  /* Chip/insignia uniforme: un solo tamaño y radio en tarjetas,
+   * tablas y filtros. Variantes por tono, nunca por tamaño. */
+  .fintech-chip {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .fintech-chip-neutral {
+    background: rgb(30 41 59 / 0.9); /* slate-800 */
+    color: #cbd5e1; /* slate-300 */
+  }
+  .fintech-chip-success {
+    background: rgb(16 185 129 / 0.15);
+    color: #6ee7b7; /* emerald-300 */
+  }
+  .fintech-chip-gold {
+    background: rgb(245 158 11 / 0.15);
+    color: #fcd34d; /* amber-300 */
+  }
+  .fintech-chip-info {
+    background: rgb(59 130 246 / 0.15);
+    color: #93c5fd; /* blue-300 */
+  }
+  .fintech-chip-danger {
+    background: rgb(239 68 68 / 0.15);
+    color: #fca5a5; /* red-300 */
+  }
+
+  /* Precio: cifras tabulares y peso consistente en Tienda/Planes
+   * (antes: "USD 400.00" en tarjetas y "$49" en planes sin la
+   * misma alineación de línea base). */
+  .fintech-price {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #f8fafc;
+  }
+
+  /* Tabla de panel legible: cabecera discreta en mayúsculas,
+   * filas con separador suave y hover; números tabulares. */
+  .fintech-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .fintech-table th {
+    padding: 0.625rem 0.75rem;
+    text-align: left;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--fintech-text-muted);
+    border-bottom: 1px solid var(--fintech-border);
+    white-space: nowrap;
+  }
+  .fintech-table td {
+    padding: 0.75rem;
+    color: #e2e8f0; /* slate-200 */
+    border-bottom: 1px solid rgb(30 41 59 / 0.6);
+    vertical-align: middle;
+  }
+  .fintech-table tbody tr {
+    transition: background-color var(--fintech-duration) var(--fintech-ease);
+  }
+  .fintech-table tbody tr:hover {
+    background: rgb(148 163 184 / 0.05);
+  }
+  .fintech-table .fintech-nums,
+  .fintech-table td[data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Tarjeta interactiva: mismo hover en todo el sitio (borde +
+   * sombra, sin elevación — coherente con .fintech-lift). */
+  .fintech-card-hover {
+    transition:
+      border-color var(--fintech-duration) var(--fintech-ease),
+      box-shadow var(--fintech-duration) var(--fintech-ease);
+  }
+  .fintech-card-hover:hover {
+    border-color: rgb(251 191 36 / 0.35);
+    box-shadow: var(--fintech-shadow-md);
+  }
+
   /* ---- Indicador visual de scroll horizontal (3.3, 2026-11-26) ----
    * Contenedor con scroll horizontal: el borde derecho se desvanece
    * (máscara) para indicar que hay más contenido a la derecha. Solo
@@ -382,6 +548,25 @@ input[type="file"]::file-selector-button:hover {
   .fintech-scroll-x {
     -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
     mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+  }
+}
+
+/* Pulido 2026-12-21 (auditoría S-4/E-2/G-1): checkboxes y radios
+ * con el dorado de la casa y tamaño táctil real; la etiqueta que los
+ * contiene garantiza 44 px de alto en táctil. */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: #f59e0b;
+  cursor: pointer;
+}
+
+@media (max-width: 639px) {
+  /* Respiro inferior para que el botón flotante de chat no tape el
+   * final del contenido ni los enlaces del pie (auditoría S-6). */
+  body {
+    padding-bottom: 4.5rem;
   }
 }
 
@@ -398,6 +583,18 @@ input[type="file"]::file-selector-button:hover {
    * range, hidden). */
   button,
   [role="button"] {
+    min-height: 44px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  label:has(> input[type="checkbox"]),
+  label:has(> input[type="radio"]) {
+    min-height: 44px;
+  }
+  input[type="range"] {
     min-height: 44px;
   }
   input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]):not([type="hidden"]),
@@ -440,6 +637,7 @@ input[type="file"]::file-selector-button:hover {
   .fintech-btn:active:not(:disabled),
   .fintech-lift:hover {
     transform: none !important;
+    filter: none !important;
   }
 }
 

@@ -183,7 +183,7 @@ export function CampaignsList({ isAdmin }: { isAdmin: boolean }) {
         ) : load.error ? (
           <ApiErrorBanner error={load.error} t={t} onRetry={load.reload} />
         ) : campaigns.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-700 px-4 py-6 text-center">
+          <div className="fintech-empty px-4 py-6">
             <p className="text-sm text-zinc-400">{t.citas.emptyCampaigns}</p>
           </div>
         ) : (

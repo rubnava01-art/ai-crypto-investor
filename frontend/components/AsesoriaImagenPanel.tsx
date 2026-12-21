@@ -57,7 +57,7 @@ function Swatch({
         style={{ backgroundColor: c.hex }}
       />
       <span className="text-xs font-semibold text-slate-100">{name}</span>
-      <span className="font-mono text-[11px] text-slate-400">
+      <span className="font-mono text-xs text-slate-400">
         {copied ? "✓ " : ""}
         {c.hex}
       </span>
@@ -544,7 +544,7 @@ export function AsesoriaImagenPanel() {
           <h3 className="text-base font-bold text-slate-100">{d.methodRuleTitle}</h3>
           <p className="text-sm leading-relaxed text-slate-400">{d.methodRuleDesc}</p>
           <div className="overflow-x-auto rounded-lg border border-slate-800">
-            <table className="w-full text-left text-xs sm:text-sm">
+            <table className="fintech-table text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-300">
                   <th className="px-3 py-2">{d.resultTemp}</th>

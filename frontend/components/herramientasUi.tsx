@@ -7,15 +7,10 @@
 // las páginas públicas /herramientas/<slug> se vean de la casa.
 
 export const inputClass =
-  "mt-1 w-full min-h-[44px] rounded-lg border border-slate-700 bg-[#0B0F19] px-3.5 py-2.5 text-sm text-slate-100 tabular-nums placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40";
+  "mt-1 w-full min-h-[44px] rounded-lg border border-slate-700 bg-fintech-header px-3.5 py-2.5 text-sm text-slate-100 tabular-nums placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40";
 
-export const fmtUsd = (n: number, locale: string) =>
-  n.toLocaleString(locale, {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+export const fmtUsd = (n: number, _locale?: string) =>
+  `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export const fmtNum = (n: number, locale: string) =>
   n.toLocaleString(locale, { maximumFractionDigits: 0 });
@@ -37,13 +32,13 @@ export function CampoNumero({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="text-xs text-slate-400">
+      <label htmlFor={id} className="block text-sm font-medium text-slate-200">
         {label}
       </label>
       <input
         id={id}
         data-no-swipe
-        className={inputClass}
+        className={`${inputClass} mt-1`}
         type="number"
         min="0"
         step="any"
@@ -67,8 +62,14 @@ export function FilaResultado({
   fuerte?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1.5">
-      <span className="text-sm text-slate-400">{label}</span>
+    <div
+      className={
+        fuerte
+          ? "mt-1.5 flex items-baseline justify-between gap-3 rounded-lg bg-emerald-500/10 px-3 py-2.5"
+          : "flex items-baseline justify-between gap-3 border-b border-slate-800/70 py-2"
+      }
+    >
+      <span className={fuerte ? "text-sm font-semibold text-slate-100" : "text-sm text-slate-400"}>{label}</span>
       <span
         className={
           fuerte
@@ -95,7 +96,7 @@ export function CajaResultado({
       aria-label={titulo}
       className="mt-5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 sm:p-5"
     >
-      <h2 className="mb-1 text-sm font-semibold text-slate-100">{titulo}</h2>
+      <h2 className="mb-2 text-base font-bold text-slate-50">{titulo}</h2>
       {children}
     </section>
   );

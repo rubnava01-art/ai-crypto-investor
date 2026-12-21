@@ -87,7 +87,7 @@ export function CalculadoraLlcPanel() {
             ))}
           </select>
         </label>
-        <label className="flex items-start gap-2 self-end pb-1 text-sm text-slate-300">
+        <label className="flex min-h-[44px] cursor-pointer items-center gap-2 self-end text-sm text-slate-300">
           <input
             type="checkbox"
             className="mt-0.5 h-4 w-4 shrink-0 accent-amber-400"
@@ -100,7 +100,7 @@ export function CalculadoraLlcPanel() {
 
       {resultado ? (
         <div className="mt-4">
-          <CajaResultado titulo={e.calcTitle}>
+          <CajaResultado titulo={e.calcResultado}>
             <FilaResultado label={e.calcFormacion} valor={monto(resultado.formacionUsd)} />
             <FilaResultado
               label={`${e.calcReporte} (${resultado.estado.reporteNombre})`}

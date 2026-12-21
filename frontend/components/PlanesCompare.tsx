@@ -41,7 +41,7 @@ export function PlanesCompare() {
         role="region"
         aria-label={l.compareTitle}
       >
-        <table className="w-full min-w-[560px] border-collapse text-sm">
+        <table className="fintech-table min-w-[560px]">
           <caption className="sr-only">{l.compareTitle}</caption>
           <thead>
             <tr className="border-b border-white/10 bg-white/[0.04]">

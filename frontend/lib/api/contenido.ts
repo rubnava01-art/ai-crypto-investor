@@ -105,16 +105,33 @@ export const contenidoApi = {
     }),
 
   // ---------- Brief de marca (test exprés, solo admin) ----------
-  listBriefs: (opts?: { signal?: AbortSignal }) =>
-    request<BrandBriefSummary[]>("/api/business/marketing/contenido/briefs", {
-      auth: true, retry: true, signal: opts?.signal,
-    }),
-  getBrief: (contactId: number, opts?: { signal?: AbortSignal }) =>
-    request<BrandBrief>(`/api/business/marketing/contenido/briefs/${contactId}`, {
-      auth: true, retry: true, signal: opts?.signal,
-    }),
+  // Memo 60 s en cliente (2026-12-21): ambos GET exigen require_admin
+  // y devuelven lo mismo a todo lector admin; el backend NO les pone
+  // Cache-Control y dos sitios los pedían en cada montaje (la pestaña
+  // de brief y el selector de plantillas piden la lista; cambiar de
+  // cliente re-pedía el brief). La señal del llamador no se pasa al
+  // fetch memoizado (mismo criterio que listIdeas). Guardar invalida
+  // el prefijo, que cubre lista y cada brief; crear/editar/borrar un
+  // contacto del CRM también lo invalida (la lista muestra nombres y
+  // progreso por contacto, lib/api/crm.ts) y guardar el brief desde
+  // el portal también (es la misma fila, lib/api/portal.ts).
+  listBriefs: (_opts?: { signal?: AbortSignal }) =>
+    catalogMemo.get<BrandBriefSummary[]>("/api/business/marketing/contenido/briefs", () =>
+      request<BrandBriefSummary[]>("/api/business/marketing/contenido/briefs", {
+        auth: true, retry: true,
+      }),
+    ),
+  getBrief: (contactId: number, _opts?: { signal?: AbortSignal }) =>
+    catalogMemo.get<BrandBrief>(`/api/business/marketing/contenido/briefs/${contactId}`, () =>
+      request<BrandBrief>(`/api/business/marketing/contenido/briefs/${contactId}`, {
+        auth: true, retry: true,
+      }),
+    ),
   saveBrief: (contactId: number, body: BrandBriefInput) =>
     request<BrandBrief>(`/api/business/marketing/contenido/briefs/${contactId}`, {
       method: "PUT", auth: true, body,
+    }).then((res) => {
+      catalogMemo.invalidate("/api/business/marketing/contenido/briefs");
+      return res;
     }),
 };

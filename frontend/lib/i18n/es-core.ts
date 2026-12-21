@@ -163,7 +163,8 @@ export const dictEsCore = {
   "back": "Volver",
   "logout": "Cerrar sesión",
   "refresh": "Actualizar",
-  "refreshing": "Actualizando…"
+  "refreshing": "Actualizando…",
+  "clearSearch": "Limpiar búsqueda"
  },
  "login": {
   "welcome": "Bienvenido",
@@ -701,8 +702,8 @@ export const dictEsCore = {
   "msgLive": "Clase en vivo programada.",
   "msgRecorded": "Clase grabada agregada.",
   "loadingClasses": "Cargando clases…",
-  "searchAria": "Buscar clases por título o descripción",
-  "searchPlaceholder": "Buscar por título…",
+  "searchAria": "Buscar clases por título, descripción, fecha o duración",
+  "searchPlaceholder": "Buscar por título, fecha o duración…",
   "noResults": "Ninguna clase coincide con la búsqueda.",
   "emptyLive": "Todavía no hay clases en vivo programadas.",
   "emptyRecorded": "Todavía no hay clases grabadas. Aquí aparecerán cuando las agregues.",
@@ -930,6 +931,8 @@ export const dictEsCore = {
   "buyCta": "Comprar",
   "quoteCta": "Pide tu cotización",
   "quotePrice": "Pide tu cotización",
+  "quotePriceShort": "A cotizar",
+  "squareNote": "Pago seguro con Square",
   "viewDetails": "Ver detalle",
   "serviceBadge": "Servicio",
   "productBadge": "Producto",
@@ -1630,7 +1633,7 @@ export const dictEsCore = {
   "pageMetaDesc": "Rubén Navarrete, fundador de Grow Business Platform: formación en marketing y sistemas, publicaciones científicas y experiencia en negocios digitales desde Ontario, California.",
   "kicker": "Sobre el fundador",
   "title": "Rubén Navarrete",
-  "role": "Founder · Entrepreneur · Business & Marketing Strategist",
+  "role": "Fundador · Emprendedor · Estratega de negocios y marketing",
   "intro": "Emprendedor y estratega enfocado en marketing, tecnología, comercio electrónico y desarrollo empresarial. Fundador de Grow Business Platform y de NEST Marketing y Sistemas.",
   "storyTitle": "Por qué existe GROW",
   "story1": "Durante años he trabajado en marketing digital, desarrollo de negocios, comercio electrónico y creación de marcas. También he experimentado los desafíos de emprender y gestionar negocios utilizando múltiples herramientas, cada una con su mensualidad y su curva de aprendizaje.",
@@ -1700,7 +1703,9 @@ export const dictEsCore = {
   "brandAria": "Grow Business Platform — Inicio",
   "learnFree": "Aprende gratis",
   "enter": "Entrar",
-  "createFree": "Crear cuenta gratis"
+  "createFree": "Crear cuenta gratis",
+  "menuOpen": "Abrir menú",
+  "menuClose": "Cerrar menú"
  },
  "contacto": {
   "title": "Contacto",
@@ -2164,6 +2169,8 @@ export const dictEsCore = {
   "mcCamUnsupported": "Este navegador no pudo iniciar la cámara o el detector de mirada. Prueba en Chrome o Safari actualizado, o usa el modo Imagen.",
   "mcCamNoFace": "No detecto tu rostro: acércate a la cámara y busca buena luz de frente.",
   "mcCamReady": "Cámara lista y rostro detectado.",
+  "mcCamPlaceholder": "Tu cámara aparecerá aquí",
+  "mcPrivacyTitle": "Cómo cuidamos tu privacidad",
   "mcCalibrate": "Calibrar (9 puntos)",
   "mcCalibTitle": "Calibración de mirada",
   "mcCalibHint": "Mira cada punto fijamente sin mover la cabeza; avanza solo o tócalo mirándolo.",
@@ -2585,6 +2592,7 @@ export const dictEsCore = {
   "calcPageSubtitle": "Elige tu estado y suma el costo real de tu LLC: formación, reporte anual o impuesto de franquicia y agente registrado opcional, con la fuente oficial de cada tarifa.",
   "calcRutaCta": "Ver la ruta completa de 7 pasos",
   "calcTitle": "Calculadora de costo de LLC por estado",
+  "calcResultado": "Desglose del costo",
   "calcDesc": "Tarifas oficiales verificadas el {fecha}: formación, reporte anual o impuesto de franquicia y agente registrado opcional. El total del año 1 suma la formación y lo que vence el primer año; los años siguientes suman solo lo recurrente.",
   "calcEstadoLabel": "Estado de tu LLC",
   "calcAgenteLabel": "Incluir agente registrado comercial ($199/año, precio de referencia verificado)",

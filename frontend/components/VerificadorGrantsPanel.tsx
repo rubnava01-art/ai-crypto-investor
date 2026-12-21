@@ -85,8 +85,7 @@ export function VerificadorGrantsPanel() {
   return (
     <div className="space-y-8">
       <section aria-label={g.verificadorTitle} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5">
-        <h2 className="text-lg font-bold text-slate-50">{g.verificadorTitle}</h2>
-        <p className="mt-1 text-sm leading-relaxed text-slate-400">{g.verificadorDesc}</p>
+        <p className="text-sm leading-relaxed text-slate-400">{g.verificadorDesc}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="text-sm font-medium text-slate-200">{g.vEstado}</span>
@@ -121,7 +120,7 @@ export function VerificadorGrantsPanel() {
           {selectSiNo(g.vMujeres, perfil.propiedadMujeres50, (v) => set("propiedadMujeres50", v))}
           <CampoNumero id="vg-anios" label={g.vAnios} value={String(perfil.aniosOperando)} onChange={(v) => set("aniosOperando", Math.max(0, Number(v) || 0))} placeholder="1" />
         </div>
-        <button type="button" onClick={() => setMostrar(true)} className="mt-4 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-zinc-950">
+        <button type="button" onClick={() => setMostrar(true)} className="fintech-btn fintech-btn-primary mt-4 px-4 py-2.5 text-sm font-semibold">
           {g.vVerificar}
         </button>
         {mostrar ? (
@@ -134,7 +133,7 @@ export function VerificadorGrantsPanel() {
       </section>
 
       <section aria-label={g.calcTitle} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5">
-        <h2 className="text-lg font-bold text-slate-50">{g.calcTitle}</h2>
+        <h2 className="fintech-h2 text-lg sm:text-xl">{g.calcTitle}</h2>
         <p className="mt-1 text-sm leading-relaxed text-slate-400">{g.calcDesc}</p>
         <div className="mt-4 grid gap-6 lg:grid-cols-3">
           <div>

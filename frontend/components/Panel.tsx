@@ -16,7 +16,7 @@ export function Panel({ title, badge, children, accent, roomy }: {
       }`}
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="min-w-0 flex-1 text-sm font-semibold uppercase leading-6 tracking-wider text-slate-200">{title}</h2>
+        <h2 className="flex min-w-0 flex-1 items-center gap-2.5 text-sm font-bold uppercase leading-6 tracking-wider text-slate-100"><span aria-hidden="true" className="h-4 w-1 shrink-0 rounded-full bg-amber-400/80" />{title}</h2>
         {badge}
       </div>
       {children}

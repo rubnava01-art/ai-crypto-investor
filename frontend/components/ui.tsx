@@ -33,9 +33,9 @@ export function Button({
 }) {
   const tone =
     variant === "primary"
-      ? "bg-emerald-700 text-white shadow-sm hover:bg-emerald-800 hover:shadow-fintech-glow-emerald"
+      ? "bg-emerald-700 text-white shadow-fintech-sm hover:bg-emerald-600 hover:shadow-fintech-glow-emerald"
       : variant === "danger"
-        ? "bg-red-700 text-white shadow-sm hover:bg-red-800"
+        ? "bg-red-700 text-white shadow-fintech-sm hover:bg-red-600"
         : // Secundario glass slate (2026-11-22, Agente UX): antes zinc
           // plano; ahora el mismo vidrio del sistema fintech.
           "border border-slate-700/80 bg-slate-900 text-slate-200 hover:border-slate-600 hover:bg-slate-800";
@@ -57,18 +57,67 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   );
 }
 
+/** Buscador con botón × para limpiar (2026-12-21): en el iPhone,
+ * borrar una búsqueda larga obligaba a mantener pulsada la tecla de
+ * borrado; ahora un toque de 44px limpia el texto y la lista vuelve
+ * completa. type="search" da la tecla «Buscar» en el teclado móvil
+ * y Escape también limpia. El × nativo de WebKit se oculta para no
+ * duplicar el botón. Solo presentación: el filtro sigue en cada
+ * panel. */
+export function SearchInput({
+  value,
+  onChange,
+  ...props
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type"> & {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useLanguage();
+  return (
+    <div className="relative">
+      <input
+        {...props}
+        type="search"
+        enterKeyHint="search"
+        autoComplete="off"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && value) onChange("");
+          props.onKeyDown?.(e);
+        }}
+        style={{ ...props.style, paddingRight: "3rem" }}
+        className={`${props.className ?? ""} [&::-webkit-search-cancel-button]:hidden`}
+      />
+      {value !== "" && (
+        <button
+          type="button"
+          aria-label={t.common.clearSearch}
+          onClick={() => onChange("")}
+          className="absolute right-0.5 top-1/2 flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+        >
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** PanelLoading compartido (H-12): el mismo estado de carga que Estudiar
  * y Crear duplicaban en local, con texto zinc-400 (AA sobre oscuro, ver
  * H-1). Se usa como `loading` de los dynamic() de paneles diferidos. */
 export function PanelLoading() {
   const { t } = useLanguage();
   return (
-    <div
-      role="status"
-      data-panel-loading
-      className="fintech-card px-4 py-6 text-sm text-slate-400"
-    >
-      {t.dashboard.panelLoading}
+    <div role="status" data-panel-loading className="fintech-card px-5 py-6">
+      <div aria-hidden="true" className="space-y-3">
+        <div className="fintech-skeleton h-4 w-40 animate-pulse rounded bg-slate-800" />
+        <div className="fintech-skeleton h-3 w-full animate-pulse rounded bg-slate-800/70" />
+        <div className="fintech-skeleton h-3 w-2/3 animate-pulse rounded bg-slate-800/70" />
+      </div>
+      <p className="mt-4 text-sm text-slate-400">{t.dashboard.panelLoading}</p>
     </div>
   );
 }

@@ -244,7 +244,7 @@ export function ContentCalendar({ isAdmin }: { isAdmin: boolean }) {
                               style={{ background: item.status === "publicado" ? "#34d399" : item.status === "programado" ? "#fbbf24" : "#38bdf8" }}
                             />
                           ))}
-                          {list.length > 3 && <span className="text-[10px] leading-none text-zinc-400">+{list.length - 3}</span>}
+                          {list.length > 3 && <span className="text-xs leading-none text-zinc-400">+{list.length - 3}</span>}
                         </span>
                       </button>
                     );

@@ -17,7 +17,7 @@ export function BriefContextCard({
   const { t } = useLanguage();
   if (!brief) {
     return (
-      <div className="rounded-xl border border-dashed border-zinc-700 px-4 py-3">
+      <div className="fintech-empty px-4 py-3 text-left">
         <p className="text-sm text-zinc-400">{t.brief.contextEmpty}</p>
       </div>
     );

@@ -96,7 +96,7 @@ export function StartLanding() {
   ];
 
   return (
-    <div className="min-h-dvh bg-[#030712] text-slate-100">
+    <div className="min-h-dvh bg-fintech-bg text-slate-100">
       <PublicNav />
       <main
         id="contenido"

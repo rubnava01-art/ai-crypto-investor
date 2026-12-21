@@ -145,7 +145,7 @@ export function AnalisisPanel() {
               ))}
             </ul>
             <div className="hidden overflow-x-auto sm:block">
-              <table className="w-full min-w-[480px] text-left text-sm">
+              <table className="fintech-table min-w-[480px] ">
                 <thead>
                   <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-400">
                     <th className="py-3 pr-3 font-semibold">{t.analisis.thLabel}</th>

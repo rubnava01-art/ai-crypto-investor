@@ -89,7 +89,7 @@ function DwellRows({ h, rows }: { h: Dict; rows: ZoneDwell[] }) {
       {rows.map((d, i) => (
         <li
           key={`${d.kind}-${i}`}
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-slate-800 bg-[#0B0F19] px-3 py-2 text-sm text-slate-200"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-slate-800 bg-fintech-header px-3 py-2 text-sm text-slate-200"
         >
           <span className="font-semibold text-slate-100">{kindLabel(h, d.kind)}</span>
           <span className="tabular-nums">
@@ -516,23 +516,39 @@ export function CameraMode({
 
   return (
     <div className="space-y-4">
-      <p
-        role="note"
-        className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm leading-relaxed text-amber-200"
-      >
-        {h.mcPrivacy}
-      </p>
+      <details className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">
+        <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-semibold text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60">
+          {h.mcPrivacyTitle}
+        </summary>
+        <p role="note" className="pb-1 text-sm leading-relaxed text-amber-200">
+          {h.mcPrivacy}
+        </p>
+      </details>
 
       <section className={panelClass} aria-label={h.mcModeCamera ?? ""}>
         <div className="flex flex-wrap items-start gap-4">
           <div className="w-40 shrink-0">
-            <video
-              ref={videoRef}
-              playsInline
-              muted
-              aria-label={h.mcModeCamera ?? ""}
-              className="aspect-[4/3] w-full -scale-x-100 rounded-lg border border-slate-800 bg-[#0B0F19] object-cover"
-            />
+            <div className="relative">
+              <video
+                ref={videoRef}
+                playsInline
+                muted
+                aria-label={h.mcModeCamera ?? ""}
+                className="aspect-[4/3] w-full -scale-x-100 rounded-lg border border-slate-800 bg-fintech-header object-cover"
+              />
+              {phase !== "ready" && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-700 bg-fintech-header px-3 text-center"
+                >
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="text-slate-500">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                  <span className="text-xs font-medium leading-snug text-slate-400">{h.mcCamPlaceholder}</span>
+                </div>
+              )}
+            </div>
             <p role="status" className="mt-1 text-xs text-slate-400">
               {phase === "ready"
                 ? faceDetected
@@ -689,7 +705,7 @@ export function CameraMode({
               max={30}
               value={sessionSeconds}
               onChange={(e) => setSessionSeconds(Number(e.target.value))}
-              className="mt-1 block min-h-11 w-24 rounded-lg border border-slate-700 bg-[#0B0F19] px-3 py-2 text-sm tabular-nums text-slate-100 focus:border-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40"
+              className="mt-1 block min-h-11 w-24 rounded-lg border border-slate-700 bg-fintech-header px-3 py-2 text-sm tabular-nums text-slate-100 focus:border-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40"
             />
           </div>
           <button
@@ -822,7 +838,7 @@ export function CameraMode({
                       {hitRows.map((r, i) => (
                         <li
                           key={`${r.kind}-${i}`}
-                          className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-slate-800 bg-[#0B0F19] px-3 py-2 text-sm text-slate-200"
+                          className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-slate-800 bg-fintech-header px-3 py-2 text-sm text-slate-200"
                         >
                           <span className="font-semibold text-slate-100">
                             {kindLabel(h, r.kind)}

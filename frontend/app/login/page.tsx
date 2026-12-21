@@ -477,10 +477,10 @@ function LoginPageInner() {
   return (
     <div className="flex min-h-dvh flex-col">
       <PublicNav />
-      <main data-login id="contenido" tabIndex={-1} className="login-intro-single relative flex flex-1 flex-col items-center justify-center overflow-hidden px-4 py-12 outline-none">
+      <main data-login id="contenido" tabIndex={-1} className="login-intro-single relative flex flex-1 flex-col items-center justify-center overflow-hidden px-4 py-8 outline-none">
       {/* SkipLink a <main> (a11y): antes apuntaba al <form>. */}
       <SkipLink label={t.shell.skipLink} />
-      <div className="relative mb-7 flex flex-col items-center text-center">
+      <div className="relative mb-5 flex flex-col items-center text-center">
         {/* Logo NEST: marca + N3ST en trazos blancos sobre el azul fuerte.
          * Recorte de presentación del logo original (sin el lema ni el
          * katakana, que no se leen a este tamaño). */}
@@ -490,16 +490,16 @@ function LoginPageInner() {
           width={176}
           height={122}
           priority
-          className="mb-5 h-auto w-44"
+          className="mb-4 h-auto w-32 sm:w-40"
         />
-        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+        <h1 className="fintech-h1">
           {mode === "login" ? t.login.welcome : t.login.createAccount}
         </h1>
         <p className="mt-1 max-w-xs text-sm leading-relaxed text-slate-400">
           {mode === "login" ? t.login.subtitleLogin : t.login.subtitleRegister}
         </p>
         {mode === "register" && planName && (
-          <p className="mt-2 rounded-lg bg-emerald-500/15 px-3 py-1.5 text-sm font-semibold text-emerald-300">
+          <p className="fintech-chip fintech-chip-success mt-2 px-3 py-1.5 text-sm font-semibold">
             {t.login.pendingPlan.replace("{plan}", planName)}
           </p>
         )}
@@ -507,7 +507,7 @@ function LoginPageInner() {
 
       <form
         onSubmit={mode === "login" ? onSubmit : onRegister}
-        className="fintech-card relative w-full max-w-sm p-6 sm:p-8"
+        className="fintech-card relative w-full max-w-sm p-5 shadow-fintech-lg sm:p-7"
       >
         {/* Pestañas Entrar / Registrarse: el mismo cambio de modo que el
          * enlace de abajo, visible desde arriba para que el acceso se
@@ -519,7 +519,7 @@ function LoginPageInner() {
             type="button"
             aria-pressed={mode === "login"}
             onClick={() => switchMode("login")}
-            className={`min-h-[44px] rounded-md px-3 py-2.5 text-sm font-semibold transition ${mode === "login" ? "bg-emerald-700 text-white shadow-sm" : "text-slate-400 hover:text-slate-200"}`}
+            className={`min-h-[44px] rounded-md px-3 py-2.5 text-sm font-semibold transition ${mode === "login" ? "bg-blue-600 text-white shadow-sm" : "text-slate-400 hover:text-slate-200"}`}
           >
             {t.login.modeLoginTab}
           </button>
@@ -527,7 +527,7 @@ function LoginPageInner() {
             type="button"
             aria-pressed={mode === "register"}
             onClick={() => switchMode("register")}
-            className={`min-h-[44px] rounded-md px-3 py-2.5 text-sm font-semibold transition ${mode === "register" ? "bg-emerald-700 text-white shadow-sm" : "text-slate-400 hover:text-slate-200"}`}
+            className={`min-h-[44px] rounded-md px-3 py-2.5 text-sm font-semibold transition ${mode === "register" ? "bg-blue-600 text-white shadow-sm" : "text-slate-400 hover:text-slate-200"}`}
           >
             {t.login.modeRegisterTab}
           </button>
@@ -813,7 +813,7 @@ function LoginPageInner() {
         <button
           type="submit"
           disabled={loading || (mode === "register" && !challenge) || rateRemaining > 0}
-          className="fintech-btn fintech-btn-success w-full text-[15px] uppercase tracking-wide"
+          className="fintech-btn fintech-btn-primary w-full text-[15px] uppercase tracking-wide"
         >
           {loading && (
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5 animate-spin">

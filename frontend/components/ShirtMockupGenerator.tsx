@@ -324,7 +324,7 @@ export function ShirtMockupGenerator() {
                   className={`flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40 ${textIdx === i ? "border-sky-500 bg-sky-500/10 ring-2 ring-sky-500/40" : "border-zinc-700 bg-zinc-900 hover:bg-zinc-800"}`}
                 >
                   <span className="h-5 w-5 rounded-full border border-white/30" style={{ backgroundColor: c.hex }} aria-hidden="true" />
-                  <span className="text-center text-[11px] font-semibold leading-tight text-zinc-200">{c.name}</span>
+                  <span className="text-center text-xs font-semibold leading-tight text-zinc-200">{c.name}</span>
                 </button>
               ))}
             </div>

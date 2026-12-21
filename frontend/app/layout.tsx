@@ -119,7 +119,7 @@ const inter = Inter({
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es-MX" className={`dark ${inter.variable}`}>
-      <body className="min-h-dvh bg-[#030712] text-zinc-100 antialiased">
+      <body className="min-h-dvh bg-fintech-bg text-zinc-100 antialiased">
         {/* Sin pantalla de arranque a pantalla completa (2026-12-15):
             el BootShell tapaba el HTML inicial con "Cargando…" hasta
             hidratar y en el iPhone de Rubén la raíz se veía vacía

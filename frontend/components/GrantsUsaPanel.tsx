@@ -113,20 +113,20 @@ export function GrantsUsaPanel() {
     new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(`${iso}T12:00:00`));
 
   const check = (label: string, value: boolean, set: (v: boolean) => void) => (
-    <label className="flex items-center gap-2 text-sm text-slate-300">
-      <input type="checkbox" className="h-4 w-4 accent-amber-400" checked={value} onChange={(ev) => set(ev.target.checked)} />
+    <label className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/40 px-3 text-sm text-slate-200">
+      <input type="checkbox" className="h-6 w-6 shrink-0 accent-amber-400" checked={value} onChange={(ev) => set(ev.target.checked)} />
       {label}
     </label>
   );
 
   return (
     <div className="space-y-8">
-      <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-200">
+      <p className="rounded-lg border border-amber-500/30 border-l-4 border-l-amber-400 bg-amber-500/10 p-3.5 text-[13px] leading-relaxed text-amber-200">
         {g.verificadoLabel.replace("{fecha}", fechaVerificado)} {g.descargo}
       </p>
 
       <section aria-label={g.filtroTitle} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5">
-        <h2 className="text-lg font-bold text-slate-50">{g.filtroTitle}</h2>
+        <h2 className="fintech-h2 text-lg sm:text-xl">{g.filtroTitle}</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="text-sm font-medium text-slate-200">{g.filtroUbicacion}</span>
@@ -150,7 +150,7 @@ export function GrantsUsaPanel() {
             </select>
           </label>
         </div>
-        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+        <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-3">
           {check(g.filtroSoloAbiertos, soloAbiertos, setSoloAbiertos)}
           {check(g.filtroLocal, local, setLocal)}
           {check(g.filtroEmpleados, empleados, setEmpleados)}
@@ -158,9 +158,9 @@ export function GrantsUsaPanel() {
           {check(g.filtroInnovacion, innovacion, setInnovacion)}
           {check(g.filtroMujeres, mujeres, setMujeres)}
         </div>
-        <p className="mt-3 text-xs text-slate-400">{g.filtroResultados.replace("{n}", String(visibles.length))}</p>
+        <p className="mt-3 text-xs text-slate-400">{g.filtroResultados.replace("{n}", `${visibles.length} / ${GRANTS.length}`)}</p>
         <p className="mt-2">
-          <Link className="text-sm font-medium text-amber-300 underline" href="/herramientas/verificador-grants-usa">
+          <Link className="fintech-btn fintech-btn-secondary px-3.5 py-2 text-sm font-semibold" href="/herramientas/verificador-grants-usa">
             {g.verificadorCta}
           </Link>
         </p>
@@ -175,7 +175,7 @@ export function GrantsUsaPanel() {
               const estado = estadoGrant(grant, hoy);
               const dias = diasParaCierre(grant, hoy);
               return (
-                <article key={grant.id} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
+                <article key={grant.id} className="fintech-card fintech-card-hover p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-semibold text-slate-50">{grant.nombre}</h3>
                     <span className={`rounded-full border px-2 py-0.5 text-xs ${ESTADO_CLASE[estado]}`}>{estadoTexto(estado)}</span>
@@ -184,7 +184,7 @@ export function GrantsUsaPanel() {
                   <dl className="mt-3 space-y-2 text-sm">
                     <div>
                       <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">{g.fichaMonto}</dt>
-                      <dd className="text-slate-100">{g[grant.montoKey]}</dd>
+                      <dd className="text-base font-bold text-amber-300">{g[grant.montoKey]}</dd>
                     </div>
                     <div>
                       <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">{g.fichaElegibilidad}</dt>
@@ -206,7 +206,7 @@ export function GrantsUsaPanel() {
                     </div>
                   </dl>
                   <p className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-400">
-                    <a className="text-amber-300 underline" href={grant.url} target="_blank" rel="noopener noreferrer">
+                    <a className="inline-flex min-h-[44px] items-center font-semibold text-amber-300 underline" href={grant.url} target="_blank" rel="noopener noreferrer">
                       {g.fichaOficial}
                     </a>
                     <span>{g.fichaVerificado.replace("{fecha}", fechaVerificado)}</span>
@@ -219,16 +219,16 @@ export function GrantsUsaPanel() {
       </section>
 
       <section aria-label={g.calendarioTitle} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5">
-        <h2 className="text-lg font-bold text-slate-50">{g.calendarioTitle}</h2>
+        <h2 className="fintech-h2 text-lg sm:text-xl">{g.calendarioTitle}</h2>
         <p className="mt-1 text-sm leading-relaxed text-slate-400">{g.calendarioDesc}</p>
         {calendario.length === 0 ? (
           <p className="mt-3 text-sm text-slate-400">{g.calendarioVacio}</p>
         ) : (
           <ol className="mt-3 space-y-2">
             {calendario.map((grant) => (
-              <li key={grant.id} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-800 pb-2 text-sm">
-                <span className="text-slate-100">{grant.nombre}</span>
-                <span className="text-slate-400">
+              <li key={grant.id} className="flex items-baseline justify-between gap-3 border-b border-zinc-800 pb-2 text-sm">
+                <span className="min-w-0 text-slate-100">{grant.nombre}</span>
+                <span className="shrink-0 whitespace-nowrap text-slate-400">
                   {grant.deadline ? fmtFecha(grant.deadline) : ""} · {g.fichaDias.replace("{dias}", String(diasParaCierre(grant, hoy) ?? 0))}
                 </span>
               </li>
@@ -238,7 +238,7 @@ export function GrantsUsaPanel() {
       </section>
 
       <section aria-label={g.antiTitle} className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 sm:p-5">
-        <h2 className="text-lg font-bold text-slate-50">{g.antiTitle}</h2>
+        <h2 className="fintech-h2 text-lg sm:text-xl">{g.antiTitle}</h2>
         <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-200">
           <li>{g.anti1}</li>
           <li>{g.anti2}</li>
@@ -250,23 +250,23 @@ export function GrantsUsaPanel() {
       </section>
 
       <section aria-label={g.pdfTitle} className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 sm:p-5">
-        <h2 className="text-lg font-bold text-slate-50">{g.pdfTitle}</h2>
+        <h2 className="fintech-h2 text-lg sm:text-xl">{g.pdfTitle}</h2>
         <p className="mt-1 text-sm leading-relaxed text-slate-300">{g.pdfDesc}</p>
         <p className="mt-1 text-xs leading-relaxed text-slate-400">{g.registroNota}</p>
         <div className="mt-3">
           {conSesion ? (
-            <button type="button" onClick={descargar} disabled={descargando} className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-zinc-950 disabled:opacity-60">
+            <button type="button" onClick={descargar} disabled={descargando} className="fintech-btn fintech-btn-primary px-4 py-2.5 text-sm font-semibold disabled:opacity-60">
               {descargando ? g.pdfDescargando : g.pdfCtaSesion}
             </button>
           ) : (
-            <Link className="inline-block rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-zinc-950" href="/registro?utm_source=grants-usa&utm_medium=pack&utm_campaign=guia-pdf">
+            <Link className="fintech-btn fintech-btn-primary px-4 py-2.5 text-sm font-semibold" href="/registro?utm_source=grants-usa&utm_medium=pack&utm_campaign=guia-pdf">
               {g.pdfCtaRegistro}
             </Link>
           )}
           {errorPdf ? <p className="mt-2 text-sm text-red-300">{g.pdfError}</p> : null}
         </div>
         <p className="mt-3">
-          <Link className="text-sm font-medium text-amber-300 underline" href="/herramientas/empresa-usa">
+          <Link className="inline-flex min-h-[44px] items-center text-sm font-semibold text-amber-300 underline" href="/herramientas/empresa-usa">
             {g.empresaCta}
           </Link>
         </p>

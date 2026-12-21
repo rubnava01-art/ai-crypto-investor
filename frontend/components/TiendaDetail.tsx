@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import type { TiendaProduct } from "../lib/api/types";
-import { formatMoney } from "../lib/format";
+import { formatPriceUsd } from "../lib/format";
 import { tiendaExternalKind } from "../lib/tienda";
 import { productCover, productCoverSrcSet } from "../lib/productImages";
 import { TiendaCard, tiendaCta, tiendaStockKey } from "./TiendaCard";
@@ -67,7 +67,7 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
               decoding="async"
               fetchPriority="high"
               onError={() => setImgError(true)}
-              className="aspect-[16/10] w-full rounded-xl border border-zinc-800 object-cover"
+              className="aspect-[16/10] w-full rounded-fintech-lg border border-slate-800 object-cover shadow-fintech-md"
             />
           ) : (
             <div className="flex aspect-[16/10] w-full items-center justify-center rounded-xl border border-dashed border-zinc-700 bg-zinc-900/60">
@@ -98,19 +98,19 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="max-w-full truncate rounded-full bg-zinc-800 px-2.5 py-1 text-xs font-semibold text-zinc-300">{product.category}</span>
-            <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
-              {product.type === "servicio" ? r.serviceBadge : r.productBadge}
-            </span>
             {product.status === "borrador" && (
               <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-300">{r.draftBadge}</span>
             )}
           </div>
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-50 sm:text-3xl">{product.name}</h1>
-          <p className="mt-3 text-2xl font-extrabold tracking-tight text-zinc-50">
+          <h1 className="fintech-h1 mt-3">{product.name}</h1>
+          <p className="fintech-price mt-3 text-3xl">
             {product.price_cents === null ? (
-              <span className="text-xl font-bold text-emerald-300">{r.quotePrice}</span>
+              <span className="text-xl font-bold text-slate-100">{r.quotePriceShort}</span>
             ) : (
-              formatMoney(product.price_cents / 100, "USD", locale)
+              <>
+                {formatPriceUsd(product.price_cents / 100)}
+                <span className="ml-1.5 text-sm font-semibold text-slate-400">USD</span>
+              </>
             )}
           </p>
           <p className="mt-2 break-words text-sm text-zinc-400">
@@ -128,14 +128,14 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
                     href={cta.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                    className="fintech-btn fintech-btn-primary px-6 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                   >
                     {extLabel} ↗
                   </a>
                 ) : (
                   <Link
                     href={cta.href}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                    className="fintech-btn fintech-btn-primary px-6 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                   >
                     {cta.buy ? r.buyCta : r.quoteCta}
                   </Link>

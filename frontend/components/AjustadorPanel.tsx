@@ -297,7 +297,7 @@ export function AjustadorPanel() {
           })}
         </ul>
         <div className="mb-6 hidden overflow-x-auto sm:block">
-          <table className="w-full min-w-[640px] text-left text-sm">
+          <table className="fintech-table min-w-[640px] ">
             <thead>
               <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-400">
                 <th className="py-3 pr-3 font-semibold">{t.ajustador.thSection}</th>
@@ -392,7 +392,7 @@ export function AjustadorPanel() {
               ))}
             </ul>
             <div className="hidden overflow-x-auto sm:block">
-              <table className="w-full min-w-[640px] text-left text-sm">
+              <table className="fintech-table min-w-[640px] ">
                 <thead>
                   <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-400">
                     <th className="py-3 pr-3 font-semibold">{t.ajustador.thSection}</th>

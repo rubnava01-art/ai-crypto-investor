@@ -86,7 +86,7 @@ export function PlanesPanel() {
   return (
     <div className="space-y-6">
       {/* Prueba gratis: banner común a los 3 planes. */}
-      <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3">
+      <div className="fintech-card border-amber-500/40 bg-amber-500/10 px-4 py-3">
         <p className="text-sm text-amber-100">
           <span className="mr-2 inline-block rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-zinc-950">
             {p.trialBadge}
@@ -107,8 +107,8 @@ export function PlanesPanel() {
             id={c.id}
             className={
               c.popular
-                ? "ui-border-beam relative flex scroll-mt-20 flex-col rounded-xl border-2 border-amber-500 bg-zinc-900/60 p-6 shadow-2xl shadow-amber-500/10 md:scale-[1.02]"
-                : "flex scroll-mt-20 flex-col rounded-xl border border-zinc-800 bg-zinc-900/40 p-6"
+                ? "ui-border-beam fintech-card relative flex scroll-mt-20 flex-col border-2 border-amber-500 p-6 shadow-fintech-lg md:scale-[1.02]"
+                : "fintech-card fintech-card-hover flex scroll-mt-20 flex-col p-6"
             }
           >
             {/* M1 (2026-11-13): sin badge "El más elegido" — era una
@@ -116,7 +116,7 @@ export function PlanesPanel() {
                 recomendación del propio fundador para el negocio que
                 crece, no una cifra de ventas: por eso sí puede decirse. */}
             {c.popular && (
-              <span className="absolute -top-3 left-4 rounded-full bg-amber-500 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-950">
+              <span className="absolute -top-3 left-4 rounded-full bg-amber-500 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-slate-950">
                 {t.landing.planRecommended}
               </span>
             )}
@@ -125,13 +125,8 @@ export function PlanesPanel() {
             {/* C5: el precio manda — mucho más grande que el nombre, con
                 la prueba gratis como píldora prominente justo debajo. */}
             <p className="mt-5 flex items-baseline gap-1.5">
-              <span className="text-5xl font-extrabold tabular-nums tracking-tight text-zinc-50 sm:text-6xl">{c.price}</span>
-              <span className="text-base text-zinc-400">{p.perMonth}</span>
-            </p>
-            <p className="mt-3">
-              <span className="inline-block rounded-full bg-amber-500/15 px-3 py-1 text-sm font-bold text-amber-300">
-                {p.trialBadge}
-              </span>
+              <span className="fintech-price text-5xl leading-none sm:text-6xl">{c.price}</span>
+              <span className="pb-1 text-base font-medium text-zinc-400">{p.perMonth}</span>
             </p>
             <ul className="mt-5 flex-1 space-y-2.5 text-sm text-zinc-200">
               {c.includes && <li className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{c.includes}</li>}
@@ -154,14 +149,14 @@ export function PlanesPanel() {
                 href={payUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+                className="fintech-btn fintech-btn-primary mt-6 w-full px-5 py-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
               >
                 {p.startWith.replace("{plan}", c.name)}
               </a>
             ) : (
               <Link
                 href={`/login?mode=register&plan=${c.planKey}`}
-                className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+                className="fintech-btn fintech-btn-primary mt-6 w-full px-5 py-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
               >
                 {p.startWith.replace("{plan}", c.name)}
               </Link>

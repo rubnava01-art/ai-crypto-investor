@@ -81,19 +81,28 @@ export const crmApi = {
       request<CrmContact[]>(path, { auth: true, retry: true }),
     );
   },
+  // Los contactos también alimentan la lista de briefs de marca
+  // (nombre y progreso por contacto, memo 2026-12-21 en
+  // lib/api/contenido.ts): cada mutación invalida también ese
+  // prefijo, como las facturas invalidan BI. El cambio de etapa
+  // (updateContactStage) no toca nombre ni progreso del brief, así
+  // que no necesita invalidar briefs.
   createContact: (body: CrmContactInput) =>
     request<CrmContact>("/api/crm/contacts", { method: "POST", auth: true, body }).then((res) => {
       catalogMemo.invalidate("/api/crm/contacts");
+      catalogMemo.invalidate("/api/business/marketing/contenido/briefs");
       return res;
     }),
   updateContact: (id: number, body: CrmContactInput) =>
     request<CrmContact>(`/api/crm/contacts/${id}`, { method: "PUT", auth: true, body }).then((res) => {
       catalogMemo.invalidate("/api/crm/contacts");
+      catalogMemo.invalidate("/api/business/marketing/contenido/briefs");
       return res;
     }),
   deleteContact: (id: number) =>
     request<void>(`/api/crm/contacts/${id}`, { method: "DELETE", auth: true }).then((res) => {
       catalogMemo.invalidate("/api/crm/contacts");
+      catalogMemo.invalidate("/api/business/marketing/contenido/briefs");
       return res;
     }),
 
@@ -153,6 +162,10 @@ export const crmApi = {
         detail: detail || undefined,
       });
     }
-    return (await res.json()) as CrmImportResult;
+    const result = (await res.json()) as CrmImportResult;
+    // Port 2026-12-21: importar crea contactos, así que la lista de
+    // briefs (nombre y progreso por contacto) también queda vieja.
+    catalogMemo.invalidate("/api/business/marketing/contenido/briefs");
+    return result;
   },
 };

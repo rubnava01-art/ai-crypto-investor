@@ -55,7 +55,7 @@ export function Hero({
   children,
 }: HeroProps) {
   return (
-    <section className="relative overflow-hidden rounded-[2rem] border border-white/[0.06] bg-[#0A0E1A] shadow-[0_24px_80px_-24px_rgb(0_0_0/0.7)] px-5 py-7 sm:py-16 sm:px-12">
+    <section className="relative overflow-hidden rounded-fintech-xl border border-white/[0.06] bg-fintech-header shadow-fintech-lg px-5 py-7 sm:py-16 sm:px-12">
       {/* Filete dorado superior (portada elegante, 2026-12-17): un
           acento fino de marca sin saturar la composición. */}
       <div
@@ -92,7 +92,7 @@ export function Hero({
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(7_11_20/0.88)_0%,rgb(7_11_20/0.55)_55%,rgb(7_11_20/0.15)_100%)]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(3_7_18/0.88)_0%,rgb(3_7_18/0.55)_55%,rgb(3_7_18/0.15)_100%)]"
           />
         </>
       ) : null}
@@ -131,13 +131,13 @@ export function Hero({
             </p>
           ) : null}
           {tagline ? (
-            <p className="mt-5 inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-slate-200">
-              {tagline.split("·").map((part, i, arr) => (
-                <span key={part} className="inline-flex items-center gap-2">
-                  <span>{part.trim()}</span>
-                  {i < arr.length - 1 ? (
-                    <span aria-hidden="true" className="text-amber-400">·</span>
-                  ) : null}
+            <p className="mt-5 flex max-w-full flex-wrap items-center gap-2">
+              {tagline.split("·").map((part) => (
+                <span
+                  key={part}
+                  className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-slate-200"
+                >
+                  {part.trim()}
                 </span>
               ))}
             </p>

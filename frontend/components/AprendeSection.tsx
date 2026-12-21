@@ -36,7 +36,7 @@ export function AprendeSection({ headingLevel = "h2" }: { headingLevel?: "h1" | 
   const Heading = headingLevel;
   return (
     <section id="aprende" aria-label={a.title} className="scroll-mt-20 border-t border-slate-800/80 py-14 sm:py-20">
-      <Heading className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{a.title}</Heading>
+      <Heading className="fintech-h2">{a.title}</Heading>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">{a.intro}</p>
       <p className="mt-3 inline-flex rounded-full bg-amber-400/15 px-3.5 py-1.5 text-sm font-bold text-amber-200">
         {a.noAccountBadge}

@@ -8,7 +8,7 @@ import { EmptyState } from "./badges";
 import { ListSkeleton } from "./Skeleton";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
-import { ApiErrorBanner, useConfirm, Field } from "./ui";
+import { ApiErrorBanner, useConfirm, Field, SearchInput } from "./ui";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
@@ -232,7 +232,7 @@ export function RiesgosPanel() {
             <p className="mb-1 text-sm font-semibold text-zinc-200">{t.riesgos.matrixTitle}</p>
             <p className="mb-3 text-xs text-zinc-400">{t.riesgos.matrixNote}</p>
             <div className="grid grid-cols-[72px_repeat(3,1fr)] gap-1.5" role="grid" aria-label={t.riesgos.matrixTitle}>
-              <span className="flex items-end pb-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">{t.riesgos.matrixProb} \ {t.riesgos.matrixImp}</span>
+              <span className="flex items-end pb-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">{t.riesgos.matrixProb} \ {t.riesgos.matrixImp}</span>
               {matrixImps.map((v) => (
                 <span key={v} className="pb-1 text-center text-xs font-semibold text-zinc-400">{impLabel(v)}</span>
               ))}
@@ -249,7 +249,7 @@ export function RiesgosPanel() {
                       className={matrixCellCls(p, v)}
                     >
                       <span className="text-base font-bold leading-none">{matrixCount(p, v)}</span>
-                      <span className="mt-0.5 text-[10px] leading-none">{nivelLabel(probIdx(p) * impIdx(v) >= 6 ? "alto" : probIdx(p) * impIdx(v) >= 3 ? "medio" : "bajo")}</span>
+                      <span className="mt-0.5 text-xs leading-none">{nivelLabel(probIdx(p) * impIdx(v) >= 6 ? "alto" : probIdx(p) * impIdx(v) >= 3 ? "medio" : "bajo")}</span>
                     </button>
                   ))}
                 </Fragment>
@@ -264,8 +264,8 @@ export function RiesgosPanel() {
         )}
         <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px_180px_180px]">
           <Field label={t.riesgos.searchAria}>
-            <input className={inputCls} placeholder={t.riesgos.searchPlaceholder} value={query}
-              onChange={(e) => setQuery(e.target.value)} aria-label={t.riesgos.searchAria} />
+            <SearchInput className={inputCls} placeholder={t.riesgos.searchPlaceholder} value={query}
+              onChange={setQuery} aria-label={t.riesgos.searchAria} />
           </Field>
           <Field label={t.riesgos.filterAria}>
             <select className={inputCls} value={estadoFilter} onChange={(e) => setEstadoFilter(e.target.value)} aria-label={t.riesgos.filterAria}>

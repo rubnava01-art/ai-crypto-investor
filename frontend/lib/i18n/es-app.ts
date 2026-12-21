@@ -747,6 +747,9 @@ export const dictEsApp = {
  },
  "usuarios": {
   "title": "Control de usuarios",
+  "noAccessTitle": "Sin acceso a este módulo",
+  "noAccessBody": "Tu perfil no tiene acceso a Control de usuarios. Este módulo es solo para administradores.",
+  "noAccessCta": "Volver al panel",
   "subtitle": "Control maestro: aprobar cuentas nuevas, cambiar roles y claves, restablecer accesos",
   "loading": "Cargando…",
   "panelTitle": "Usuarios y control",
@@ -1402,7 +1405,9 @@ export const dictEsApp = {
   "viewInInicio": "Ver en Inicio",
   "progressTitle": "Avance de la plataforma",
   "progressIntro": "Lo que se ha ido poniendo en la aplicación, en orden: solo avances reales y verificados, sin porcentajes inventados.",
-  "progressCount": "{nombre} actualizaciones"
+  "progressCount": "{nombre} actualizaciones",
+  "progressShowAll": "Ver todas las actualizaciones",
+  "progressShowLess": "Ver menos"
  },
  "inventario": {
   "title": "Inventario",

@@ -16,6 +16,16 @@ export function formatMoney(
   return n.toLocaleString(locale, { style: "currency", currency, maximumFractionDigits: 2 });
 }
 
+/** Precio USD único de la plataforma (pulido 2026-12-21, auditoría
+ * S-3): "$49.99" en Tienda, Portafolio y calculadoras; la moneda se
+ * nombra aparte como sufijo pequeño donde hace falta. */
+export function formatPriceUsd(value: string | number | null | undefined): string {
+  if (value === null || value === undefined || value === "") return "—";
+  const n = typeof value === "string" ? Number(value) : value;
+  if (!Number.isFinite(n)) return "—";
+  return `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
 /** Precio gratis: "0.00", 0 o "0" (la guía de /estudiar es gratuita).
  * null/"" o un valor no numérico no cuentan como gratis: un precio
  * ausente debe seguir mostrando "—" o su importe, nunca "Gratis". */

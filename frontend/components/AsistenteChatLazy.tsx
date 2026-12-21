@@ -31,7 +31,7 @@ function AsistenteFabPlaceholder() {
       disabled
       aria-busy="true"
       aria-label={t.asistente.openAria}
-      className="fixed bottom-20 right-4 z-50 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-700 text-white opacity-70 shadow-2xl ring-4 ring-zinc-900/60 sm:bottom-6 sm:right-6"
+      className="fixed bottom-24 right-4 z-50 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-emerald-700 text-white opacity-70 shadow-2xl ring-4 ring-zinc-900/60 sm:bottom-6 sm:right-6"
     >
       <svg width={30} height={30} viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path

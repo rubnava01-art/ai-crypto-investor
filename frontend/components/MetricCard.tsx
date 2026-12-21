@@ -48,11 +48,11 @@ export function MetricCard({
     change === null ? null : change >= 0 ? `+${change}` : `${change}`;
 
   return (
-    <div className="fintech-card min-w-0 p-5">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+    <div className="fintech-card fintech-card-hover min-w-0 p-3.5 sm:p-5">
+      <p className="truncate text-xs font-semibold uppercase tracking-wide text-slate-400">
         {label}
       </p>
-      <p className="fintech-nums mt-2 break-words text-2xl font-extrabold tracking-tight text-slate-50">
+      <p className="fintech-nums mt-1.5 break-words text-xl font-extrabold tracking-tight text-slate-50 sm:mt-2 sm:text-3xl">
         {value}
       </p>
       {change !== null || changeLabel ? (

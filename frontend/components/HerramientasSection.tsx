@@ -217,7 +217,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
 
   return (
     <section id="herramientas" aria-label={h.sectionAria} className="scroll-mt-20 border-t border-slate-800/80 py-14 sm:py-20">
-      <Heading className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{h.title}</Heading>
+      <div className="fintech-section-head"><Heading className="fintech-h2">{h.title}</Heading></div>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">{h.intro}</p>
 
       {/* Filtro por categoría + buscador. */}
@@ -304,15 +304,15 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
               <article
                 key={tool.id}
                 aria-label={`${titles[tool.id]} — ${badge}`}
-                className="fintech-card flex flex-col p-5"
+                className="fintech-card fintech-card-hover flex flex-col p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   {/* Estética 2026-12-03 (S14): sin ícono de categoría —
                       la categoría es texto (eyebrow), como la banda de
                       Servicios. La tarjeta ya no es "ícono + título". */}
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{categoryTitle[tool.categoria]}</p>
+                  <p className="min-h-[2rem] text-xs font-semibold uppercase leading-snug tracking-wide text-slate-400">{categoryTitle[tool.categoria]}</p>
                   {badge && (
-                    <span className="shrink-0 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
+                    <span className="fintech-chip fintech-chip-success shrink-0 px-3 font-bold">
                       {badge}
                     </span>
                   )}
@@ -336,7 +336,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
                 <div className="mt-4 flex flex-col gap-2">
                   <Link
                     href={tryHref}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+                    className="fintech-btn fintech-btn-primary w-full px-5 py-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
                   >
                     {tryLabel}
                   </Link>
@@ -370,7 +370,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
           formulario ni datos de contacto — la banda se construye pero
           NO se publica hasta resolverlo. */}
       <section aria-label={h.serviciosTitle} className="mt-8">
-        <h3 className="text-xl font-bold tracking-tight text-slate-50">{h.serviciosTitle}</h3>
+        <div className="fintech-section-head"><h3 className="fintech-h2">{h.serviciosTitle}</h3></div>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">{h.serviciosIntro}</p>
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {SERVICIOS_BANDA.map((servicio) => {
@@ -378,7 +378,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
             return (
               <article
                 key={servicio}
-                className="fintech-card flex flex-col p-5"
+                className="fintech-card fintech-card-hover flex flex-col p-5"
               >
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{h.serviciosEyebrow}</p>
                 <h3 className="mt-3 text-lg font-bold text-slate-50">{title}</h3>
@@ -386,7 +386,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
                 <div className="mt-4">
                   <Link
                     href={SERVICIO_CONTACTO_HREF[servicio]}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+                    className="fintech-btn fintech-btn-primary w-full px-5 py-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
                   >
                     {h.serviciosQuoteCta}
                   </Link>

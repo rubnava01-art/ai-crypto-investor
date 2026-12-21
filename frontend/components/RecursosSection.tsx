@@ -290,7 +290,7 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
       : null;
   const calcValid = resultado !== null && resultado.margenPorVenta !== null;
   const inputClass =
-    "mt-1 w-full min-h-[44px] rounded-lg border border-slate-700 bg-[#0B0F19] px-3.5 py-2.5 text-sm text-slate-100 tabular-nums placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40";
+    "mt-1 w-full min-h-[44px] rounded-lg border border-slate-700 bg-fintech-header px-3.5 py-2.5 text-sm text-slate-100 tabular-nums placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40";
 
   const Heading = headingLevel;
 
@@ -312,7 +312,7 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
 
   return (
     <section id="recursos" aria-label={r.sectionAria} className="scroll-mt-20 border-t border-slate-800/80 py-14 sm:py-20">
-      <Heading className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{r.title}</Heading>
+      <Heading className="fintech-h2">{r.title}</Heading>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">{r.intro}</p>
 
       {/* Picker: ¿qué necesitas resolver hoy? */}
@@ -333,7 +333,19 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
                   : "border-white/10 bg-white/[0.03] hover:border-emerald-500/40"
               }`}
             >
-              <span className="block text-base font-bold text-slate-50">{r[problem.titleKey]}</span>
+              <span className="flex items-center justify-between gap-3">
+                <span className="text-base font-bold text-slate-50">{r[problem.titleKey]}</span>
+                <span
+                  aria-hidden="true"
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-base font-bold ${
+                    selected
+                      ? "border-emerald-400 bg-emerald-500/20 text-emerald-300"
+                      : "border-white/15 text-slate-300"
+                  }`}
+                >
+                  →
+                </span>
+              </span>
               <span className="mt-2 block text-sm leading-relaxed text-slate-400">{r[problem.descKey]}</span>
             </button>
           );
@@ -345,7 +357,14 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
         <h3 className="text-lg font-bold text-slate-50">{r.caminoTitle}</h3>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">{r.caminoIntro}</p>
         {!caminoLoaded || !problemaSel || !caminoTool ? (
-          <p className="mt-4 text-sm leading-relaxed text-slate-400">{r.caminoEmpty}</p>
+          <div className="fintech-empty mt-4 flex flex-col items-center gap-2 px-4 py-6">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-slate-500">
+              <circle cx="5" cy="19" r="2" />
+              <circle cx="19" cy="5" r="2" />
+              <path d="M5 17V9a2 2 0 0 1 2-2h8" strokeDasharray="3 3" />
+            </svg>
+            <p>{r.caminoEmpty}</p>
+          </div>
         ) : (
           <ol className="mt-4 space-y-4">
             <li className="rounded-lg border border-white/10 bg-white/[0.03] p-4">
@@ -360,7 +379,7 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
               <div className="mt-3">
                 <Link
                   href={caminoTool.free ? caminoTool.href : `/login?next=${encodeURIComponent(caminoTool.href)}`}
-                  className="inline-flex min-h-[44px] items-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+                  className="fintech-btn fintech-btn-primary px-5 py-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
                 >
                   {caminoTool.free ? r.openFree : r.caminoOpenTool}
                 </Link>
@@ -373,7 +392,7 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
                 <button
                   type="button"
                   onClick={openAsistente}
-                  className="inline-flex min-h-[44px] items-center rounded-lg bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                  className="fintech-btn fintech-btn-primary px-5 py-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
                 >
                   {r.caminoAskCta}
                 </button>
@@ -657,7 +676,7 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
         <div className="mt-4">
           <Link
             href="/contacto"
-            className="inline-flex min-h-[44px] items-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+            className="fintech-btn fintech-btn-primary px-5 py-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
           >
             {r.ctaButton}
           </Link>

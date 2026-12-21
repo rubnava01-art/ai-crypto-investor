@@ -36,14 +36,14 @@ export default function EmpresaUsaPage() {
     })),
   };
   return (
-    <div className="min-h-dvh bg-[#030712] text-slate-100">
+    <div className="min-h-dvh bg-fintech-bg text-slate-100">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }}
       />
       <PublicNav />
       <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-4 outline-none sm:px-6">
-        <h1 className="pt-6 text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">
+        <h1 className="fintech-h1 pt-6">
           {e.title}
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">

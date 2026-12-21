@@ -21,7 +21,7 @@ import {
 import { AvisoError, CajaResultado, inputClass } from "./herramientasUi";
 
 const selectClass =
-  "mt-1 w-full rounded-lg border border-slate-700 bg-[#0B0F19] px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500/60";
+  "mt-1 w-full rounded-lg border border-slate-700 bg-fintech-header px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500/60";
 
 const fmtMin = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
@@ -196,7 +196,7 @@ export function PodcastPanel() {
 
           <h3 className="mt-5 text-sm font-semibold text-slate-100">{h.podcastEscaleta}</h3>
           <div className="mt-2 overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="fintech-table ">
               <thead>
                 <tr className="border-b border-slate-800 text-xs text-slate-500">
                   <th className="py-1.5 pr-3 font-medium">{h.podcastBloque}</th>
@@ -218,7 +218,7 @@ export function PodcastPanel() {
 
           <h3 className="mt-5 text-sm font-semibold text-slate-100">{h.podcastGuia}</h3>
           {escaleta.bloques.map((b) => (
-            <div key={b.id} className="mt-3 rounded-lg border border-slate-800 bg-[#0B0F19] px-3 py-2.5">
+            <div key={b.id} className="mt-3 rounded-lg border border-slate-800 bg-fintech-header px-3 py-2.5">
               <p className="text-sm font-semibold text-slate-100">
                 {b.nombre} <span className="text-xs font-normal text-slate-500">(~{fmtMin(b.minutos)} {h.podcastMin})</span>
               </p>

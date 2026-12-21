@@ -241,7 +241,7 @@ export function MarketPanel() {
               );
             })}
           </div>
-          <div aria-hidden="true" className="mt-5 flex items-center justify-between border-b border-white/5 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div aria-hidden="true" className="mt-5 flex items-center justify-between border-b border-white/5 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
             <span>{t.market.colAsset}</span>
             <span>{t.market.colPrice24h}</span>
           </div>

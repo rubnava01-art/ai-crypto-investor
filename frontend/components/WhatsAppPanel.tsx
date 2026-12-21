@@ -74,7 +74,7 @@ export function WhatsAppPanel() {
 
       {resultado?.ok ? (
         <CajaResultado titulo={h.whatsappEnlace}>
-          <p className="break-all rounded-lg border border-slate-700 bg-[#0B0F19] px-3.5 py-2.5 text-sm text-emerald-300">
+          <p className="break-all rounded-lg border border-slate-700 bg-fintech-header px-3.5 py-2.5 text-sm text-emerald-300">
             {resultado.valor}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">

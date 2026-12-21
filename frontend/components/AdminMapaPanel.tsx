@@ -39,7 +39,7 @@ export function AdminMapaPanel() {
   }, [isCancelled]);
 
   const card =
-    "flex min-h-[44px] flex-col justify-between gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 transition-colors hover:border-emerald-500/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
+    "fintech-card fintech-card-hover flex min-h-[44px] flex-col justify-between gap-1.5 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60";
   const num = (n: number | null) => (n === null ? "…" : String(n));
 
   return (

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, ApiError, logout, type AdminUser, type AdminUserDetail } from "../lib/api";
 import { Panel } from "./Panel";
 import { PwToggle } from "./PerfilPanel";
-import { useConfirm, Field, copyTextWithFallback } from "./ui";
+import { useConfirm, Field, SearchInput, copyTextWithFallback } from "./ui";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { isPlanKey, planNameForKey, planSearchTerms } from "../lib/planes";
@@ -435,8 +435,8 @@ export function UsersPanel() {
       ) : (
         <>
         <Field label={t.usuarios.searchAria}>
-          <input className={inputCls} placeholder={t.usuarios.searchPlaceholder} value={query}
-            onChange={(e) => setQuery(e.target.value)} aria-label={t.usuarios.searchAria} />
+          <SearchInput className={inputCls} placeholder={t.usuarios.searchPlaceholder} value={query}
+            onChange={setQuery} aria-label={t.usuarios.searchAria} />
         </Field>
         <Field label={t.usuarios.filterAria}>
           <select className={inputCls} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as typeof roleFilter)} aria-label={t.usuarios.filterAria}>

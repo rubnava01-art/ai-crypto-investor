@@ -143,7 +143,7 @@ export function ModuleShell({
             <span aria-hidden="true" className={`inline-block h-2 w-2 shrink-0 rounded-full ${accent.dot}`} />
             {t.header.brand}
           </p>
-          <h1 className="text-xl font-bold leading-tight tracking-tight sm:text-2xl">{moduleTitle}</h1>
+          <h1 className="fintech-h2 text-2xl sm:text-3xl">{moduleTitle}</h1>
           <p className="mt-0.5 text-sm leading-relaxed text-zinc-400">{subtitle}</p>
           <p className="mt-1 text-xs leading-relaxed text-zinc-400">{t.header.tagline}</p>
         </div>
@@ -155,21 +155,23 @@ export function ModuleShell({
         </div>
       </header>
 
-      <div className="mb-6 sm:mb-8">
-        <ModuleNav />
-      </div>
+      <div className="lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <div className="mb-6 sm:mb-8 lg:sticky lg:top-6 lg:mb-0 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:pr-1">
+          <ModuleNav />
+        </div>
 
-      <ColdStartNotice
-        loading={slowLoad}
-        elapsedSeconds={slowElapsed}
-        onRetry={retrySlowLoad}
-      />
+        <div className="min-w-0">
+          <ColdStartNotice
+            loading={slowLoad}
+            elapsedSeconds={slowElapsed}
+            onRetry={retrySlowLoad}
+          />
 
-      <div id="contenido" key={panelNonce} tabIndex={-1} className="outline-none">
+          <div id="contenido" key={panelNonce} tabIndex={-1} className="outline-none">
         {guestBlocked ? (
           <div
             role="status"
-            className="rounded-xl border border-emerald-700/60 bg-emerald-500/10 px-5 py-6 text-center"
+            className="fintech-card border-emerald-700/60 bg-emerald-500/10 px-5 py-6 text-center"
           >
             <p className="text-base font-semibold leading-relaxed text-emerald-200">
               {t.guest.inviteBlocked}
@@ -179,7 +181,7 @@ export function ModuleShell({
             </p>
             <Link
               href="/login?mode=register"
-              className="mt-5 inline-flex min-h-[44px] items-center rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+              className="fintech-btn fintech-btn-primary mt-5 px-5 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             >
               {t.guest.bannerCta}
             </Link>
@@ -187,6 +189,8 @@ export function ModuleShell({
         ) : (
           children
         )}
+          </div>
+        </div>
       </div>
 
       <Footer />

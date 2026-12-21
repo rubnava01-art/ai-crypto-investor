@@ -395,7 +395,7 @@ function BtcChart() {
           <details className="mt-3 rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2">
             <summary className="cursor-pointer py-1 text-sm font-semibold text-slate-200">{t.clases.chartTableTitle}</summary>
             <div className="overflow-auto">
-              <table className="mt-2 w-full text-left text-sm tabular-nums">
+              <table className="fintech-table mt-2">
                 <thead>
                   <tr className="text-xs uppercase tracking-wide text-slate-400">
                     <th scope="col" className="py-1.5 pr-2 font-semibold">{t.clases.chartTableTime}</th>

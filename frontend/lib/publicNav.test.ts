@@ -88,10 +88,13 @@ test("PublicNav pinta el modelo: Entrar, CTA destacado y un solo acceso con sesi
     !nav.includes("t.publicNav.register") && !nav.includes("t.publicNav.login"),
     "ya no hay pestañas Registrarse/Login",
   );
-  // Móvil 390px: menú en segunda fila con scroll horizontal propio y
-  // objetivos táctiles de 44px, sin scroll horizontal de página.
+  // Móvil 390px (pulido 2026-12-21, auditoría S-1): una sola fila con
+  // botón hamburguesa; el menú vive en un panel desplegable con
+  // objetivos de 44px, sin la fila recortada "Tien…" ni scroll de página.
   assert.ok(nav.includes("flex-wrap"), "la cabecera envuelve en móvil");
-  assert.ok(nav.includes("overflow-x-auto"), "el menú desplaza en su fila");
+  assert.ok(nav.includes("aria-expanded={menuOpen}"), "botón de menú móvil con estado");
+  assert.ok(nav.includes("t.publicNav.menuOpen"), "etiqueta localizada del botón de menú");
+  assert.ok(nav.includes("hidden min-w-0 items-center gap-1 sm:flex"), "el nav de escritorio no ocupa filas en móvil");
   assert.ok(nav.includes("min-h-[44px]"), "objetivos táctiles de 44px");
 });
 

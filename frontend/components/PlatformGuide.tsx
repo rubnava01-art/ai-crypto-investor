@@ -125,7 +125,7 @@ export function PlatformGuide() {
           sin token, sin datos falsos); el contenido de ejemplo va
           etiquetado "Ejemplo". */}
       <section aria-label={l.modulesTitle} className="border-t border-slate-800/80 py-14 sm:py-20">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.modulesTitle}</h2>
+        <h2 className="fintech-h2">{l.modulesTitle}</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
           {l.modulesIntro}
         </p>
@@ -136,7 +136,7 @@ export function PlatformGuide() {
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">{pillar.desc}</p>
               {/* Mini-panel Invertir: evaluador de estrategia (estático). */}
               {i === 0 && (
-                <div className="mt-4 rounded-lg border border-white/10 bg-[#0B0F19]/70 p-4">
+                <div className="mt-4 rounded-lg border border-white/10 bg-fintech-header/70 p-4">
                   <p className="text-sm font-semibold text-slate-100">{l.pillarInvertirPanelTitle}</p>
                   <p className="mt-1 text-sm leading-relaxed text-slate-400">{l.pillarInvertirPanelBody}</p>
                   <p className="mt-2 text-sm font-medium text-amber-400">{l.pillarInvertirSimNote}</p>
@@ -144,7 +144,7 @@ export function PlatformGuide() {
               )}
               {/* Mini-panel Estudiar: índice de las 6 herramientas de Clases. */}
               {i === 1 && (
-                <div className="mt-4 rounded-lg border border-white/10 bg-[#0B0F19]/70 p-4">
+                <div className="mt-4 rounded-lg border border-white/10 bg-fintech-header/70 p-4">
                   <p className="text-sm font-semibold text-slate-100">{l.pillarEstudiarPanelTitle}</p>
                   <ul className="mt-2 space-y-2">
                     {classTools.map((tool) => (
@@ -161,7 +161,7 @@ export function PlatformGuide() {
               {/* Mini-panel Crear: muestra del generador de logo (SVG en
                   navegador, sin backend), etiquetada como ejemplo. */}
               {i === 2 && (
-                <div className="mt-4 rounded-lg border border-white/10 bg-[#0B0F19]/70 p-4">
+                <div className="mt-4 rounded-lg border border-white/10 bg-fintech-header/70 p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-semibold text-slate-100">{l.pillarCrearPanelTitle}</p>
                     <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold text-slate-200">
@@ -181,7 +181,7 @@ export function PlatformGuide() {
               )}
               {/* Mini-panel Gestionar: contacto + plantilla de ejemplo. */}
               {i === 3 && (
-                <div className="mt-4 rounded-lg border border-white/10 bg-[#0B0F19]/70 p-4">
+                <div className="mt-4 rounded-lg border border-white/10 bg-fintech-header/70 p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-semibold text-slate-100">{l.pillarGestionarPanelTitle}</p>
                     <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold text-slate-200">
@@ -290,7 +290,7 @@ export function PlatformGuide() {
           Cada pregunta es su propio acordeón (lote C): se escanea
           por pregunta y la respuesta abre a un toque. */}
       <section id="preguntas-frecuentes" aria-label={l.faqTitle} className="scroll-mt-20 border-t border-slate-800/80 py-14 sm:py-20">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.faqTitle}</h2>
+        <h2 className="fintech-h2">{l.faqTitle}</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
           {l.faqIntro}
         </p>

@@ -94,18 +94,19 @@ export function EmpresaUsaPanel() {
 
   return (
     <div className="space-y-8">
-      <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-200">
+      <p className="rounded-lg border border-amber-500/30 border-l-4 border-l-amber-400 bg-amber-500/10 p-3.5 text-[13px] leading-relaxed text-amber-200">
         {e.verificadoLabel.replace("{fecha}", fecha)} {e.descargo}
       </p>
 
       <section aria-label={e.rutaTitle}>
-        <h2 className="text-xl font-bold text-slate-50">{e.rutaTitle}</h2>
+        <h2 className="fintech-h2 text-xl sm:text-2xl">{e.rutaTitle}</h2>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-400">{e.rutaDesc}</p>
         <div className="mt-3">
-          <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-800" role="progressbar" aria-valuenow={progreso.porcentaje} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-800" role="progressbar" aria-valuenow={progreso.porcentaje} aria-valuemin={0} aria-valuemax={100}>
             <div className="h-full rounded-full bg-amber-400 transition-all" style={{ width: `${progreso.porcentaje}%` }} />
           </div>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1.5 text-xs text-slate-400">
+            {`${progreso.porcentaje}% · `}
             {e.progresoLabel
               .replace("{hechos}", String(progreso.hechos))
               .replace("{total}", String(progreso.total))}
@@ -118,37 +119,40 @@ export function EmpresaUsaPanel() {
           {PASOS_EMPRESA_USA.map((paso) => {
             const hecho = marcados.has(paso.id);
             return (
-              <li key={paso.id} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
+              <li key={paso.id} className="fintech-card p-4">
                 <div className="flex items-start gap-3">
-                  <input
-                    type="checkbox"
-                    className="mt-1 h-5 w-5 shrink-0 accent-amber-400"
+                  <label className="flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-start justify-center pt-1.5">
+                    <input
+                      type="checkbox"
+                      className="h-6 w-6 shrink-0 accent-amber-400"
                     checked={hecho}
                     onChange={() => alternar(paso.id)}
-                    aria-label={e.marcarAria.replace("{paso}", e[paso.titleKey] ?? paso.id)}
-                  />
+                      aria-label={e.marcarAria.replace("{paso}", e[paso.titleKey] ?? paso.id)}
+                    />
+                  </label>
                   <div className="min-w-0">
                     <h3 className={`font-semibold ${hecho ? "text-slate-400 line-through" : "text-slate-50"}`}>
                       {e[paso.titleKey]}
                     </h3>
                     <p className="mt-1 text-sm leading-relaxed text-slate-300">{e[paso.descKey]}</p>
                     <p className="mt-1 text-sm leading-relaxed text-slate-400">{e[paso.accionKey]}</p>
-                    <p className="mt-2 text-xs text-slate-400">
-                      {paso.costoUsd === 0 ? e.pasoCostoGratis : e.pasoCostoEstado} · {e[paso.tiempoKey]}
+                    <p className="mt-2.5 flex flex-wrap gap-1.5">
+                      <span className="fintech-chip fintech-chip-gold">{paso.costoUsd === 0 ? e.pasoCostoGratis : e.pasoCostoEstado}</span>
+                      <span className="fintech-chip">{e[paso.tiempoKey]}</span>
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {paso.oficialUrl ? (
-                        <a className="rounded-lg border border-amber-500/40 px-3 py-1.5 text-xs font-medium text-amber-300" href={paso.oficialUrl} target="_blank" rel="noopener noreferrer">
+                        <a className="inline-flex min-h-[44px] items-center rounded-lg border border-amber-500/40 px-3.5 text-sm font-semibold text-amber-300 hover:bg-amber-500/10" href={paso.oficialUrl} target="_blank" rel="noopener noreferrer">
                           {e.pasoOficialCta}
                         </a>
                       ) : null}
                       {paso.id === "llc" ? (
-                        <Link className="rounded-lg border border-amber-500/40 px-3 py-1.5 text-xs font-medium text-amber-300" href="/herramientas/calculadora-empresa-usa">
+                        <Link className="inline-flex min-h-[44px] items-center rounded-lg border border-amber-500/40 px-3.5 text-sm font-semibold text-amber-300 hover:bg-amber-500/10" href="/herramientas/calculadora-empresa-usa">
                           {t.herramientas.calculadoraLlcTitle}
                         </Link>
                       ) : null}
                       {paso.growHref ? (
-                        <Link className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-medium text-slate-200" href={paso.growHref}>
+                        <Link className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 px-3.5 text-sm font-semibold text-slate-200 hover:bg-white/5" href={paso.growHref}>
                           {e.pasoGrowCta}
                         </Link>
                       ) : null}
@@ -162,10 +166,10 @@ export function EmpresaUsaPanel() {
       </section>
 
       <section aria-label={e.extTitle}>
-        <h2 className="text-xl font-bold text-slate-50">{e.extTitle}</h2>
+        <h2 className="fintech-h2 text-xl sm:text-2xl">{e.extTitle}</h2>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-400">{e.extDesc}</p>
-        <div className="mt-4 overflow-x-auto rounded-xl border border-zinc-800">
-          <table className="w-full min-w-[640px] text-left text-sm">
+        <div className="fintech-scroll-x mt-4 overflow-x-auto rounded-xl border border-zinc-800">
+          <table className="fintech-table min-w-[640px]">
             <thead>
               <tr className="bg-zinc-900 text-slate-200">
                 <th className="p-3 font-semibold">{e.extColHerramienta}</th>
@@ -180,11 +184,11 @@ export function EmpresaUsaPanel() {
                   <td className="p-3">
                     <span className="font-medium text-slate-100">{ext.nombre}</span>
                     <span className="mt-1 flex flex-wrap gap-2">
-                      <a className="text-xs text-amber-300 underline" href={ext.url} target="_blank" rel="noopener noreferrer">
+                      <a className="inline-flex min-h-[44px] items-center text-xs font-semibold text-amber-300 underline" href={ext.url} target="_blank" rel="noopener noreferrer">
                         {e.extOficialCta}
                       </a>
                       {ext.growHref ? (
-                        <Link className="text-xs text-slate-300 underline" href={ext.growHref}>
+                        <Link className="inline-flex min-h-[44px] items-center text-xs font-semibold text-slate-300 underline" href={ext.growHref}>
                           {e.extGrowCta}
                         </Link>
                       ) : null}
@@ -201,10 +205,10 @@ export function EmpresaUsaPanel() {
       </section>
 
       <section aria-label={e.ahorroTitle}>
-        <h2 className="text-xl font-bold text-slate-50">{e.ahorroTitle}</h2>
+        <h2 className="fintech-h2 text-xl sm:text-2xl">{e.ahorroTitle}</h2>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-400">{e.ahorroDesc}</p>
-        <div className="mt-4 overflow-x-auto rounded-xl border border-zinc-800">
-          <table className="w-full min-w-[520px] text-left text-sm">
+        <div className="fintech-scroll-x mt-4 overflow-x-auto rounded-xl border border-zinc-800">
+          <table className="fintech-table min-w-[520px]">
             <thead>
               <tr className="bg-zinc-900 text-slate-200">
                 <th className="p-3 font-semibold">{e.ahorroColConcepto}</th>
@@ -228,12 +232,12 @@ export function EmpresaUsaPanel() {
       </section>
 
       <section aria-label={e.creditoTitle} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5">
-        <h2 className="text-lg font-bold text-slate-50">{e.creditoTitle}</h2>
+        <h2 className="fintech-h2 text-lg sm:text-xl">{e.creditoTitle}</h2>
         <p className="mt-1 text-sm leading-relaxed text-slate-300">{e.creditoDesc}</p>
       </section>
 
       <section aria-label={e.pdfTitle} className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 sm:p-5">
-        <h2 className="text-lg font-bold text-slate-50">{e.pdfTitle}</h2>
+        <h2 className="fintech-h2 text-lg sm:text-xl">{e.pdfTitle}</h2>
         <p className="mt-1 text-sm leading-relaxed text-slate-300">{e.pdfDesc}</p>
         <p className="mt-1 text-xs leading-relaxed text-slate-400">{e.registroNota}</p>
         <div className="mt-3">
@@ -242,13 +246,13 @@ export function EmpresaUsaPanel() {
               type="button"
               onClick={descargar}
               disabled={descargando}
-              className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-zinc-950 disabled:opacity-60"
+              className="fintech-btn fintech-btn-primary px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
             >
               {descargando ? e.pdfDescargando : e.pdfCtaSesion}
             </button>
           ) : (
             <Link
-              className="inline-block rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-zinc-950"
+              className="fintech-btn fintech-btn-primary px-4 py-2.5 text-sm font-semibold"
               href="/registro?utm_source=empresa-usa&utm_medium=pack&utm_campaign=checklist-pdf"
             >
               {e.pdfCtaRegistro}
@@ -257,7 +261,7 @@ export function EmpresaUsaPanel() {
           {errorPdf ? <p className="mt-2 text-sm text-red-300">{e.pdfError}</p> : null}
         </div>
         <p className="mt-3">
-          <Link className="text-sm font-medium text-amber-300 underline" href="/herramientas/grants-usa">
+          <Link className="inline-flex min-h-[44px] items-center text-sm font-semibold text-amber-300 underline" href="/herramientas/grants-usa">
             {t.grantsUsa.title}
           </Link>
         </p>

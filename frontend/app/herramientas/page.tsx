@@ -41,7 +41,7 @@ export default async function HerramientasPage() {
   const { dictEs } = await import("../../lib/i18n/es");
   const faqJsonLd = herramientasFaqJsonLd(dictEs.herramientas);
   return (
-    <div className="min-h-dvh bg-[#030712] text-slate-100">
+    <div className="min-h-dvh bg-fintech-bg text-slate-100">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}

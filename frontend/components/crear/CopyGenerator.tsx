@@ -193,7 +193,7 @@ export function CopyGenerator({ isAdmin, profileLoading = false }: { isAdmin: bo
             ))}
           </div>
         ) : drafts.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-700 px-4 py-6 text-center">
+          <div className="fintech-empty px-4 py-6">
             <p className="text-sm text-zinc-400">{t.crear.emptyCopies}</p>
           </div>
         ) : (

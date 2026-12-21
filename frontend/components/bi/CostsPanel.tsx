@@ -141,7 +141,7 @@ export function CostsPanel({ isAdmin, range }: { isAdmin: boolean; range: { from
         ) : load.error ? (
           <ApiErrorBanner error={load.error} t={t} onRetry={load.reload} />
         ) : costs.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-700 px-4 py-6 text-center">
+          <div className="fintech-empty px-4 py-6">
             <p className="text-sm text-zinc-400">{t.bi.emptyCosts}</p>
           </div>
         ) : (
@@ -167,7 +167,7 @@ export function CostsPanel({ isAdmin, range }: { isAdmin: boolean; range: { from
               ))}
             </ul>
             <div className="hidden overflow-x-auto sm:block">
-              <table className="w-full min-w-[480px] text-left text-sm">
+              <table className="fintech-table min-w-[480px] ">
                 <thead>
                   <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-400">
                     <th className="py-3 pr-3 font-semibold">{t.bi.costConceptAria}</th>

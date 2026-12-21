@@ -298,7 +298,7 @@ export function CrmDashboard({
                 const isToday = d.etiqueta === "Hoy";
                 return (
                   <div key={d.fecha} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
-                    <span className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-[11px] tabular-nums text-zinc-300 sm:text-xs">{money(d.total)}</span>
+                    <span className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-xs tabular-nums text-zinc-300 sm:text-xs">{money(d.total)}</span>
                     <div
                       className={`w-full max-w-[48px] rounded-t-md ${isToday ? "bg-emerald-500" : "bg-blue-500/80"}`}
                       style={{ height: `${height}px` }}

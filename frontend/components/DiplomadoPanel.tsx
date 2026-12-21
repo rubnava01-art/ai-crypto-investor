@@ -97,7 +97,7 @@ function LeccionVista({
           type="button"
           onClick={() => setAbierta((v) => !v)}
           aria-expanded={abierta}
-          className="min-h-[44px] rounded-lg border border-fuchsia-800/70 px-3 py-2 text-xs font-semibold text-fuchsia-200 hover:bg-fuchsia-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+          className="inline-flex min-h-[44px] items-center rounded-lg border border-fuchsia-800/70 px-3.5 py-2 text-xs font-semibold text-fuchsia-200 hover:bg-fuchsia-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
         >
           {abierta ? d.ocultarLeccion : d.verLeccion}
         </button>
@@ -320,7 +320,7 @@ export function DiplomadoPanel({ paginaCompleta = false }: { paginaCompleta?: bo
           height={750}
           loading="lazy"
           decoding="async"
-          className="mb-4 aspect-[16/10] w-full rounded-2xl border border-fuchsia-900/40 object-cover"
+          className="mx-auto mb-4 aspect-[16/10] w-full max-w-xl rounded-2xl border border-fuchsia-900/40 object-cover shadow-fintech-md"
         />
         <p className="text-sm leading-relaxed text-zinc-300">{d.intro}</p>
         {esAdmin ? (
@@ -345,21 +345,21 @@ export function DiplomadoPanel({ paginaCompleta = false }: { paginaCompleta?: bo
               href={DIPLOMADO_SQUARE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg bg-fuchsia-700 px-3 py-2 text-xs font-semibold text-white hover:bg-fuchsia-800 active:bg-fuchsia-800 motion-safe:active:scale-[0.98]"
+              className="inline-flex min-h-[44px] items-center rounded-lg bg-fuchsia-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-fuchsia-800 active:bg-fuchsia-800 motion-safe:active:scale-[0.98]"
             >
               {d.comprar}
             </a>
           )}
           <a
             href="/contacto?producto=diplomado-inteligencia-artificial"
-            className="rounded-lg border border-fuchsia-800/70 px-3 py-2 text-xs font-semibold text-fuchsia-200 hover:bg-fuchsia-950/40 active:bg-fuchsia-950/60 motion-safe:active:scale-[0.98]"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-fuchsia-800/70 px-3.5 py-2 text-xs font-semibold text-fuchsia-200 hover:bg-fuchsia-950/40 active:bg-fuchsia-950/60 motion-safe:active:scale-[0.98]"
           >
             {d.contactoDudas}
           </a>
           {!paginaCompleta && (
             <a
               href="/estudiar/diplomado"
-              className="rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 active:bg-zinc-800 motion-safe:active:scale-[0.98]"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 active:bg-zinc-800 motion-safe:active:scale-[0.98]"
             >
               {d.abrirPaginaCompleta}
             </a>

@@ -38,7 +38,7 @@ export function LandingAi() {
 
   return (
     <section id="ia" aria-label={l.aiTitle} className="scroll-mt-20 border-t border-slate-800/80 py-14 sm:py-20">
-      <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.aiTitle}</h2>
+      <h2 className="fintech-h2">{l.aiTitle}</h2>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
         {l.aiIntro}
       </p>

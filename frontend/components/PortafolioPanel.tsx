@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { api, ApiError, type AcademyCourse } from "../lib/api";
 import { ajustadorApi, youtubeVideoId, type VideoEducativo } from "../lib/api/ajustador";
 import { useLanguage } from "../lib/i18n";
-import { isFreePrice } from "../lib/format";
+import { formatPriceUsd, isFreePrice } from "../lib/format";
 import { useCancelled } from "../lib/useLoad";
 import { safeHttpHref } from "../lib/urls";
 import { ShareButtons } from "./ShareButtons";
+import { productCover } from "../lib/productImages";
 
 /** Portafolio de Estudiar (2026-12-09): escaparate del trabajo
  * publicado de Rubén — sus guías, la Academia y su video más
@@ -40,7 +41,7 @@ function byNewest(a: VideoEducativo, b: VideoEducativo): number {
 }
 
 function priceLabel(course: AcademyCourse, freeLabel: string): string {
-  return isFreePrice(course.price_usd) ? freeLabel : `$${course.price_usd} USD`;
+  return isFreePrice(course.price_usd) ? freeLabel : formatPriceUsd(course.price_usd);
 }
 
 export function PortafolioPanel() {
@@ -108,17 +109,31 @@ export function PortafolioPanel() {
 
       {flagship && (
         <article className="mt-5 overflow-hidden rounded-xl border border-emerald-500/40 bg-zinc-900/70">
-          <div className="grid gap-0 sm:grid-cols-[10rem_1fr]">
+          <div className="grid gap-0 sm:grid-cols-[16rem_1fr]">
             {/* Portada tipográfica: inicial + color del tipo; el
               catálogo no guarda imágenes, así que no se finge una foto. */}
-            <div
-              aria-hidden="true"
-              className={`flex min-h-32 items-center justify-center ${kindCover[flagship.kind] ?? kindCover.ebook}`}
-            >
-              <span className="text-6xl font-black text-white/90">
-                {flagship.title.trim().charAt(0)}
-              </span>
-            </div>
+            {productCover(flagship.slug) ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={productCover(flagship.slug) ?? undefined}
+                alt=""
+                aria-hidden="true"
+                width={600}
+                height={375}
+                loading="lazy"
+                decoding="async"
+                className="h-full min-h-32 w-full bg-slate-950 object-contain"
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className={`flex min-h-32 items-center justify-center ${kindCover[flagship.kind] ?? kindCover.ebook}`}
+              >
+                <span className="text-6xl font-black text-white/90">
+                  {flagship.title.trim().charAt(0)}
+                </span>
+              </div>
+            )}
             <div className="p-4 sm:p-5">
               <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
                 {t.portafolio.flagship}
@@ -174,12 +189,26 @@ export function PortafolioPanel() {
                 key={c.id}
                 className="flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/70 transition-colors hover:border-emerald-500/60"
               >
-                <div
-                  aria-hidden="true"
-                  className={`flex h-24 items-center justify-center ${kindCover[c.kind] ?? kindCover.ebook}`}
-                >
-                  <span className="text-4xl font-black text-white/90">{c.title.trim().charAt(0)}</span>
-                </div>
+                {productCover(c.slug) ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={productCover(c.slug) ?? undefined}
+                    alt=""
+                    aria-hidden="true"
+                    width={600}
+                    height={375}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-24 w-full bg-slate-950 object-contain"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className={`flex h-24 items-center justify-center ${kindCover[c.kind] ?? kindCover.ebook}`}
+                  >
+                    <span className="text-4xl font-black text-white/90">{c.title.trim().charAt(0)}</span>
+                  </div>
+                )}
                 <div className="flex flex-1 flex-col gap-1.5 p-3">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${kindBadge[c.kind] ?? kindBadge.ebook}`}>
@@ -194,7 +223,7 @@ export function PortafolioPanel() {
                         href={safeBuyUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[40px] items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 active:bg-emerald-800 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                        className="inline-flex min-h-[44px] items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 active:bg-emerald-800 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                       >
                         {t.academy.buyLink}
                       </a>
@@ -204,7 +233,7 @@ export function PortafolioPanel() {
                         type="button"
                         onClick={() => downloadPdf(c)}
                         disabled={busyPdfId === c.id}
-                        className="inline-flex min-h-[40px] items-center rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 active:bg-sky-800 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:opacity-50"
+                        className="inline-flex min-h-[44px] items-center rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 active:bg-sky-800 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:opacity-50"
                       >
                         {busyPdfId === c.id ? t.academy.downloadBusy : t.academy.downloadPdf}
                       </button>

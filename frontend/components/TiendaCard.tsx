@@ -18,7 +18,7 @@ import { useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import type { TiendaProduct } from "../lib/api/types";
 import { SERVICIO_CONTACTO_HREF } from "../lib/contacto";
-import { formatMoney } from "../lib/format";
+import { formatPriceUsd } from "../lib/format";
 import { TIENDA_DIPLOMADO_SLUG, tiendaProductoContactoHref } from "../lib/tienda";
 import { productCover, productCoverSrcSet } from "../lib/productImages";
 
@@ -57,7 +57,7 @@ export function TiendaCard({ p, priority = false }: { p: TiendaProduct; priority
   // stock===0 se trata como no disponible (sin CTA, solo el aviso).
   const sellable = p.available && stock !== "out";
   return (
-    <article className="fintech-card flex flex-col overflow-hidden">
+    <article className="fintech-card fintech-card-hover flex flex-col overflow-hidden">
       {main && !imgError ? (
         <Link href={`/tienda/${p.slug}`} aria-label={`${r.viewDetails}: ${p.name}`} className="block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -78,24 +78,21 @@ export function TiendaCard({ p, priority = false }: { p: TiendaProduct; priority
           />
         </Link>
       ) : (
-        <div className="flex aspect-[16/10] w-full items-center justify-center border-b border-zinc-800 bg-zinc-900/60">
+        <div className="flex aspect-[16/10] w-full items-center justify-center border-b border-slate-800 bg-slate-900/60">
           <span className="text-xs font-semibold uppercase tracking-[0.15em] text-zinc-500">
             {p.type === "servicio" ? r.serviceBadge : r.productBadge}
           </span>
         </div>
       )}
-      <div className="flex min-w-0 flex-1 flex-col p-4">
+      <div className="flex min-w-0 flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="max-w-full truncate rounded-full bg-zinc-800 px-2.5 py-1 text-xs font-semibold text-zinc-300">{p.category}</span>
-          <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
-            {p.type === "servicio" ? r.serviceBadge : r.productBadge}
-          </span>
+          <span className="fintech-chip fintech-chip-neutral truncate">{p.category}</span>
           {p.status === "borrador" && (
-            <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-300">{r.draftBadge}</span>
+            <span className="fintech-chip fintech-chip-gold">{r.draftBadge}</span>
           )}
         </div>
         <h3 className="mt-2 text-base font-bold leading-snug text-zinc-50">
-          <Link href={`/tienda/${p.slug}`} className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+          <Link href={`/tienda/${p.slug}`} className="flex min-h-[44px] items-center hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
             {p.name}
           </Link>
         </h3>
@@ -107,11 +104,14 @@ export function TiendaCard({ p, priority = false }: { p: TiendaProduct; priority
           {p.sku && ` · ${r.skuLabel} ${p.sku}`}
         </p>
         <div className="mt-3 flex items-baseline justify-between gap-2">
-          <p className="text-lg font-extrabold tracking-tight text-zinc-50">
+          <p className="fintech-price text-xl">
             {p.price_cents === null ? (
-              <span className="text-base font-bold text-emerald-300">{r.quotePrice}</span>
+              <span className="text-base font-bold text-slate-200">{r.quotePriceShort}</span>
             ) : (
-              formatMoney(p.price_cents / 100, "USD", locale)
+              <>
+                {formatPriceUsd(p.price_cents / 100)}
+                <span className="ml-1 text-xs font-semibold text-slate-400">USD</span>
+              </>
             )}
           </p>
         </div>
@@ -125,14 +125,14 @@ export function TiendaCard({ p, priority = false }: { p: TiendaProduct; priority
                   href={cta.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                  className="fintech-btn fintech-btn-primary flex-1 px-4 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                 >
-                  {r.externalSquare}
+                  {r.buyCta}
                 </a>
               ) : (
                 <Link
                   href={cta.href}
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                  className="fintech-btn fintech-btn-primary flex-1 px-4 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                 >
                   {cta.buy ? r.buyCta : r.quoteCta}
                 </Link>
@@ -146,6 +146,7 @@ export function TiendaCard({ p, priority = false }: { p: TiendaProduct; priority
             </>
           )}
         </div>
+        {sellable && cta.external && <p className="mt-2 text-xs text-slate-400">{r.squareNote}</p>}
       </div>
     </article>
   );

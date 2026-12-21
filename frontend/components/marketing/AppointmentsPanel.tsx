@@ -181,7 +181,7 @@ export function AppointmentsPanel({
               <ApiErrorBanner error={load.error} t={t} onRetry={load.reload} />
             )
           ) : upcoming.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-zinc-700 px-4 py-6 text-center">
+            <div className="fintech-empty px-4 py-6">
               <p className="text-sm text-zinc-400">
                 {t.citas.emptyAppointments}
                 {statusFilter ? t.citas.emptyForFilter : ""}
@@ -220,7 +220,7 @@ export function AppointmentsPanel({
                 ))}
               </ul>
               <div className="hidden overflow-x-auto sm:block">
-                <table className="w-full min-w-[640px] text-left text-sm">
+                <table className="fintech-table min-w-[640px] ">
                   <thead>
                     <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-400">
                       <th className="py-3 pr-3 font-semibold">{t.citas.thClient}</th>

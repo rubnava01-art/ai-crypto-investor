@@ -309,7 +309,7 @@ export default function DashboardPage() {
             <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
             {t.header.brand}
           </p>
-          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t.dashboard.title}</h1>
+          <h1 className="fintech-h2 text-2xl sm:text-3xl">{t.dashboard.title}</h1>
           <p className="text-sm text-slate-400">
             Grow Business Platform — {system ? <>{t.dashboard.modeLabel} <span>{system.mode}</span></> : t.dashboard.loading}
           </p>
@@ -338,9 +338,11 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <div className="mb-10">
-        <ModuleNav />
-      </div>
+      <div className="lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <div className="mb-10 lg:sticky lg:top-6 lg:mb-0 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:pr-1">
+          <ModuleNav />
+        </div>
+        <div className="min-w-0">
 
       {/* Mapa del administrador (2026-12-20): herramientas, cursos,
           perfiles y pruebas de un vistazo, solo para admin. */}
@@ -370,7 +372,7 @@ export default function DashboardPage() {
       {novedad && (
         <div className="mb-5 rounded-xl border border-emerald-900/60 bg-emerald-500/10 px-4 py-3.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+            <span className="fintech-chip fintech-chip-success">
               {t.inicio.systemNews}
             </span>
             <span className="text-sm font-semibold text-slate-100">{novedad.title}</span>
@@ -759,6 +761,9 @@ export default function DashboardPage() {
 
         {/* AI assistant (read-only technical) */}
         <AiAssistant />
+      </div>
+
+        </div>
       </div>
 
       <Footer />

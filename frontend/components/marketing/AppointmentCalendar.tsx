@@ -111,7 +111,7 @@ export function AppointmentCalendar({
           {list.slice(0, 3).map((a) => (
             <span key={a.id} className={`h-1.5 w-1.5 rounded-full ${statusDot(a.status)}`} />
           ))}
-          {list.length > 3 && <span className="text-[10px] leading-none text-zinc-400">+{list.length - 3}</span>}
+          {list.length > 3 && <span className="text-xs leading-none text-zinc-400">+{list.length - 3}</span>}
         </span>
       </button>
     );

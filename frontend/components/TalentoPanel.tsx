@@ -8,7 +8,7 @@ import { EmptyState } from "./badges";
 import { ListSkeleton } from "./Skeleton";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
-import { ApiErrorBanner, useConfirm, Field } from "./ui";
+import { ApiErrorBanner, useConfirm, Field, SearchInput } from "./ui";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
@@ -173,8 +173,8 @@ export function TalentoPanel() {
         </p>
         <div className="mb-4">
           <Field label={t.talento.searchAria}>
-            <input className={inputCls} placeholder={t.talento.searchPlaceholder} value={query}
-              onChange={(e) => setQuery(e.target.value)} aria-label={t.talento.searchAria} />
+            <SearchInput className={inputCls} placeholder={t.talento.searchPlaceholder} value={query}
+              onChange={setQuery} aria-label={t.talento.searchAria} />
           </Field>
           <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t.talento.filterAria}>
             {(["todos", "activo", "inactivo"] as const).map((f) => (
@@ -231,7 +231,7 @@ export function TalentoPanel() {
               ))}
             </ul>
             <div className="hidden overflow-x-auto sm:block">
-              <table className="w-full min-w-[640px] text-left text-sm">
+              <table className="fintech-table min-w-[640px] ">
                 <thead>
                   <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-400">
                     <th className="py-3 pr-3 font-semibold">{t.talento.thNombre}</th>

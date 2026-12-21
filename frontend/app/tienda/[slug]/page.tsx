@@ -92,7 +92,7 @@ export default async function TiendaDetailPage({ params }: { params: Promise<{ s
     related = [];
   }
   return (
-    <div className="min-h-dvh bg-[#030712] text-slate-100">
+    <div className="min-h-dvh bg-fintech-bg text-slate-100">
       <PublicNav />
       <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-4 pt-6 outline-none sm:px-6 sm:pt-8">
         <TiendaDetail product={product} related={related} />

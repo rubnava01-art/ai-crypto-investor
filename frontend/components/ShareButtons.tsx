@@ -50,7 +50,7 @@ export function ShareButtons({
   };
 
   const btn =
-    "inline-flex min-h-[40px] items-center rounded-lg border border-zinc-700 px-2.5 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 active:bg-zinc-800 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
+    "inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 active:bg-zinc-800 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
   const wrap = compact ? "flex flex-wrap items-center gap-1.5" : "flex flex-wrap items-center gap-2";
 
   return (

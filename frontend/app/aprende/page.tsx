@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function AprendePage() {
   return (
-    <div className="min-h-dvh bg-[#070B14] text-slate-100">
+    <div className="min-h-dvh bg-fintech-bg text-slate-100">
       <PublicNav />
       <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-4 outline-none sm:px-6">
         <AprendeSection headingLevel="h1" />

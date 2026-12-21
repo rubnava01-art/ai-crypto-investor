@@ -47,9 +47,16 @@ export const portalApi = {
     request<BrandBrief>(`/api/business/marketing/portal/brief${previewQs(contactId)}`, {
       auth: true, retry: true, signal: opts?.signal,
     }),
+  // Guardar el brief desde el portal escribe la misma fila que lee
+  // el Content Engine: invalida el memo de briefs (2026-12-21,
+  // lib/api/contenido.ts) para que la vista admin no muestre el
+  // brief viejo tras guardar en la vista previa.
   savePortalBrief: (body: BrandBriefInput, contactId?: number) =>
     request<BrandBrief>(`/api/business/marketing/portal/brief${previewQs(contactId)}`, {
       method: "PUT", auth: true, body,
+    }).then((res) => {
+      catalogMemo.invalidate("/api/business/marketing/contenido/briefs");
+      return res;
     }),
   // ---------- Vínculos usuario↔cliente (solo admin) ----------
   // Mejora diaria 2026-12-15 (velocidad/Acceso): la lista de vínculos

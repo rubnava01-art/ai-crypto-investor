@@ -53,7 +53,7 @@ export function ContadorRedesPanel() {
       <CajaResultado titulo={h.nuevaResultado}>
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {cifras.map((c) => (
-            <div key={c.label} className="rounded-lg border border-slate-800 bg-[#0B0F19] px-3 py-2.5">
+            <div key={c.label} className="rounded-lg border border-slate-800 bg-fintech-header px-3 py-2.5">
               <dt className="text-xs text-slate-500">{c.label}</dt>
               <dd className="text-lg font-bold tabular-nums text-slate-100">
                 {fmtNum(c.valor, locale)}

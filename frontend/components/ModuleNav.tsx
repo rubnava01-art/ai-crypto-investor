@@ -57,6 +57,14 @@ export function ModuleNav() {
   // en el primer segundo, antes de que el perfil resuelva. El menú
   // sigue filtrándose por el perfil del servidor, como antes.
   const [guestLocal, setGuestLocal] = useState(false);
+  const [pruebaBannerOff, setPruebaBannerOff] = useState(false);
+  useEffect(() => {
+    try {
+      setPruebaBannerOff(window.sessionStorage.getItem("aci_banner_prueba_off") === "1");
+    } catch {
+      setPruebaBannerOff(false);
+    }
+  }, []);
   useEffect(() => {
     setGuestLocal(isGuest());
   }, []);
@@ -207,13 +215,32 @@ export function ModuleNav() {
           </Link>
         </div>
       )}
-      {role === "prueba" && (
+      {role === "prueba" && !pruebaBannerOff && (
         <div
           role="status"
-          className="mb-4 rounded-xl border border-sky-700/60 bg-sky-500/10 px-4 py-3 text-sm leading-relaxed text-sky-300"
+          className="mb-4 flex items-start gap-3 rounded-xl border border-sky-700/60 bg-sky-500/10 px-4 py-3 text-sm leading-relaxed text-sky-300"
         >
-          <strong className="font-semibold">{t.dashboard.testModeTitle}</strong>{" "}
-          {t.dashboard.testModeBody}
+          <p className="min-w-0 flex-1">
+            <strong className="font-semibold">{t.dashboard.testModeTitle}</strong>{" "}
+            {t.dashboard.testModeBody}
+          </p>
+          <button
+            type="button"
+            aria-label={t.common.close}
+            onClick={() => {
+              setPruebaBannerOff(true);
+              try {
+                window.sessionStorage.setItem("aci_banner_prueba_off", "1");
+              } catch {
+                // Sin storage: se oculta solo en esta vista.
+              }
+            }}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-sky-200 hover:bg-sky-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60"
+          >
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </button>
         </div>
       )}
       {isCliente && (
@@ -329,9 +356,11 @@ export function ModuleNav() {
                     <div className="space-y-3 p-2 pt-0">
                       {groups.map(({ g, items }) => (
                         <div key={g.key}>
-                          <p className="px-2 pb-1 pt-1 text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
-                            {t.navGroups[g.key] ?? g.key}
-                          </p>
+                          {groups.length > 1 && (
+                            <p className="px-2 pb-1 pt-1 text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
+                              {t.navGroups[g.key] ?? g.key}
+                            </p>
+                          )}
                           <div className="flex flex-col gap-2">{items.map(link)}</div>
                         </div>
                       ))}
@@ -400,9 +429,11 @@ export function ModuleNav() {
                 <div className="space-y-3">
                   {groups.map(({ g, items }) => (
                     <div key={g.key}>
-                      <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
-                        {t.navGroups[g.key] ?? g.key}
-                      </h3>
+                      {groups.length > 1 && (
+                        <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
+                          {t.navGroups[g.key] ?? g.key}
+                        </h3>
+                      )}
                       <div className="flex flex-wrap gap-2">{items.map(link)}</div>
                     </div>
                   ))}

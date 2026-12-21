@@ -169,7 +169,7 @@ export function GuestTrialButton({ variant = "button" }: { variant?: "button" | 
         onFocus={prefetchIntent}
         className={
           variant === "link"
-            ? "inline-flex min-h-[44px] items-center rounded-lg px-2 py-2 text-sm font-semibold text-slate-300 underline-offset-2 transition-colors hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+            ? "fintech-btn fintech-btn-secondary px-4 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
             : "fintech-btn fintech-btn-secondary w-full justify-center sm:w-auto"
         }
       >
@@ -187,7 +187,7 @@ export function GuestTrialButton({ variant = "button" }: { variant?: "button" | 
           <form
             onSubmit={start}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-slate-700 bg-[#0B0F19] p-6 shadow-2xl"
+            className="w-full max-w-sm rounded-2xl border border-slate-700 bg-fintech-header p-6 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3">
               <h2 className="text-lg font-bold text-slate-50">{t.guest.challengeTitle}</h2>
@@ -217,7 +217,7 @@ export function GuestTrialButton({ variant = "button" }: { variant?: "button" | 
               <input
                 ref={inputRef}
                 data-no-swipe
-                className="mt-1 w-full min-h-[44px] rounded-lg border border-slate-700 bg-[#0B0F19] px-3.5 py-2.5 text-sm text-slate-100 tabular-nums focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
+                className="mt-1 w-full min-h-[44px] rounded-lg border border-slate-700 bg-fintech-header px-3.5 py-2.5 text-sm text-slate-100 tabular-nums focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
                 type="text"
                 inputMode="numeric"
                 pattern="[0-9]*"
@@ -241,7 +241,7 @@ export function GuestTrialButton({ variant = "button" }: { variant?: "button" | 
                 <button
                   type="button"
                   onClick={() => void loadChallenge()}
-                  className="mt-3 inline-flex min-h-[44px] items-center rounded-lg border border-amber-500/60 px-4 py-2.5 text-sm font-semibold text-amber-200 hover:bg-amber-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60"
+                  className="fintech-btn fintech-btn-secondary mt-3 px-4 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
                 >
                   {t.guest.challengeRetry}
                 </button>

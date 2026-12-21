@@ -196,7 +196,7 @@ export function CopyTemplatePicker({ isAdmin }: { isAdmin: boolean }) {
             <ApiErrorBanner error={load.error} t={t} onRetry={load.reload} />
           )
         ) : templates.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-700 px-4 py-6 text-center">
+          <div className="fintech-empty px-4 py-6">
             <p className="text-sm text-zinc-400">{t.contenido.emptyTemplates}</p>
           </div>
         ) : (

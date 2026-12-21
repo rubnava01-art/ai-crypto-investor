@@ -75,7 +75,7 @@ export function FounderSection() {
             height={945}
             decoding="async"
             fetchPriority="high"
-            className="w-36 shrink-0 rounded-2xl object-cover shadow-2xl shadow-black/60 ring-1 ring-amber-400/50 sm:w-44"
+            className="mx-auto w-36 shrink-0 rounded-2xl object-cover shadow-2xl shadow-black/60 ring-1 ring-amber-400/50 sm:mx-0 sm:w-44"
           />
           <div className="min-w-0">
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">{f.kicker}</p>
@@ -85,6 +85,13 @@ export function FounderSection() {
             </h1>
             <p className="mt-1 text-sm font-semibold text-amber-300 sm:text-base">{f.role}</p>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">{f.intro}</p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {[f.edu1Title, f.edu2Title, f.pub0Title].map((cred) => (
+                <li key={cred} className="fintech-chip fintech-chip-gold">
+                  {cred}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
@@ -106,7 +113,7 @@ export function FounderSection() {
               height={1040}
               loading="lazy"
               decoding="async"
-              className="w-36 shrink-0 rounded-2xl object-cover shadow-2xl shadow-black/60 ring-1 ring-amber-400/50 sm:w-44"
+              className="mx-auto w-36 shrink-0 rounded-2xl object-cover shadow-2xl shadow-black/60 ring-1 ring-amber-400/50 sm:mx-0 sm:w-44"
             />
             <div className="min-w-0">
               <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">{f.cofTitle}</p>
@@ -132,7 +139,7 @@ export function FounderSection() {
       </section>
 
       <section aria-label={f.storyTitle} className="mt-10">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-50">{f.storyTitle}</h2>
+        <h2 className="fintech-h2">{f.storyTitle}</h2>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">{f.story1}</p>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">{f.story2}</p>
         <blockquote className="mt-4 max-w-3xl border-l-4 border-amber-400 pl-4 text-base font-semibold italic leading-relaxed text-slate-100">
@@ -141,7 +148,7 @@ export function FounderSection() {
       </section>
 
       <section aria-label={f.eduTitle} className="mt-10">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-50">{f.eduTitle}</h2>
+        <h2 className="fintech-h2">{f.eduTitle}</h2>
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {education.map((e) => (
             <article key={e.title} className="fintech-card p-5">
@@ -153,7 +160,7 @@ export function FounderSection() {
       </section>
 
       <section aria-label={f.pubTitle} className="mt-10">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-50">{f.pubTitle}</h2>
+        <h2 className="fintech-h2">{f.pubTitle}</h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-400 sm:text-base">{f.pubIntro}</p>
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {PUBLICATIONS.map((pub) => (
@@ -176,7 +183,7 @@ export function FounderSection() {
       </section>
 
       <section aria-label={f.expTitle} className="mt-10">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-50">{f.expTitle}</h2>
+        <h2 className="fintech-h2">{f.expTitle}</h2>
         <ul className="mt-5 space-y-3">
           {experience.map((item) => (
             <li key={item} className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-slate-300">
@@ -187,7 +194,7 @@ export function FounderSection() {
       </section>
 
       <section aria-label={f.ctaTitle} className="mt-12 text-center">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{f.ctaTitle}</h2>
+        <h2 className="fintech-h2">{f.ctaTitle}</h2>
         <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">{f.ctaDesc}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link

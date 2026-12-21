@@ -267,7 +267,7 @@ export function MapaCalorPanel() {
             onClick={() => setMode(tab.id)}
             className={
               mode === tab.id
-                ? "inline-flex min-h-11 items-center justify-center rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                ? "inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
                 : btnChip
             }
           >
@@ -325,7 +325,7 @@ export function MapaCalorPanel() {
                 onClick={() => setFoldMode("desktop")}
                 className={
                   foldMode === "desktop"
-                    ? "inline-flex min-h-11 items-center justify-center rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                    ? "inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
                     : btnChip
                 }
               >
@@ -337,7 +337,7 @@ export function MapaCalorPanel() {
                 onClick={() => setFoldMode("mobile")}
                 className={
                   foldMode === "mobile"
-                    ? "inline-flex min-h-11 items-center justify-center rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                    ? "inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
                     : btnChip
                 }
               >
@@ -379,7 +379,7 @@ export function MapaCalorPanel() {
                         className={`block w-5 rounded-t ${selectedFrame === i ? "bg-amber-400" : "bg-slate-600"}`}
                         style={{ height: `${8 + f.total * 0.6}px` }}
                       />
-                      <span className="text-[11px] tabular-nums text-slate-400">
+                      <span className="text-xs tabular-nums text-slate-400">
                         {fill(h.mcVideoFrame, { s: f.t })}
                       </span>
                     </button>
@@ -475,7 +475,7 @@ export function MapaCalorPanel() {
                       })}
                 </p>
                 <div className="mt-3 overflow-x-auto">
-                  <table className="w-full text-left text-sm">
+                  <table className="fintech-table ">
                     <thead>
                       <tr className="border-b border-slate-800 text-xs text-slate-400">
                         <th className="py-1.5 pr-3 font-medium">{h.mcScoreTitle}</th>

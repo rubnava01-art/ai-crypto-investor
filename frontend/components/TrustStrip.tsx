@@ -34,7 +34,7 @@ export function TrustStrip({
           <div key={item.label} className="flex min-w-0 flex-col items-center px-4 text-center">
             {/* Master 2026-12-18: dt antes que dd en el DOM (orden
                 válido); el orden visual lo dan las clases order-*. */}
-            <dt className="order-2 mt-1 block break-words text-xs font-medium leading-relaxed text-slate-400 sm:text-sm">
+            <dt className="order-2 mt-1 block min-h-[2.25rem] break-words text-xs font-medium leading-snug text-slate-400 sm:min-h-0 sm:text-sm">
               {item.label}
             </dt>
             <dd className="fintech-nums order-1 break-words text-3xl font-extrabold tracking-tight text-amber-300 sm:text-4xl">

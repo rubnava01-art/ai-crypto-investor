@@ -294,7 +294,7 @@ const ChatBubble = memo(function ChatBubble({
           )}
         </p>
         {/* F3-1: marca temporal local en cada mensaje. */}
-        <p className="mt-1 text-[11px] leading-relaxed text-zinc-300">
+        <p className="mt-1 text-xs leading-relaxed text-zinc-300">
           {fmtTime(m.created_at)}
         </p>
         {m.role === "assistant" && m.sin_respuesta && (
@@ -396,7 +396,7 @@ const ChatBubble = memo(function ChatBubble({
                 <>
                   <span className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-zinc-100">{r.titulo}</span>
-                    <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                    <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 text-xs font-bold text-emerald-300">
                       {labels.resourceType(r.tipo)}
                     </span>
                   </span>
@@ -1397,7 +1397,7 @@ export function AsistenteChat() {
         aria-label={open ? t.asistente.closeAria : t.asistente.openAria}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-20 right-4 z-50 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-700 text-white shadow-2xl ring-4 ring-zinc-900/60 transition-colors hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:bottom-6 sm:right-6"
+        className="fixed bottom-24 right-4 z-50 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-emerald-700 text-white shadow-2xl ring-4 ring-zinc-900/60 transition-colors hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:bottom-6 sm:right-6"
       >
         {open ? (
           <span aria-hidden="true" className="text-2xl leading-none">×</span>

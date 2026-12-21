@@ -98,7 +98,7 @@ export function CompoundCalculator({ idPrefix = "calc", compact = false, onUsed 
   const hintId = `${idPrefix}-rate-hint`;
   const monthlyHintId = `${idPrefix}-monthly-hint`;
   const inputClass =
-    "mt-1 w-full min-h-[44px] rounded-lg border border-slate-700 bg-[#0B0F19] px-3.5 py-2.5 text-sm text-slate-100 tabular-nums placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40";
+    "mt-1 w-full min-h-[44px] rounded-lg border border-slate-700 bg-fintech-header px-3.5 py-2.5 text-sm text-slate-100 tabular-nums placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40";
   const sliderClass = "mt-1.5 w-full accent-emerald-500";
 
   // Gráfica anual (SVG hecha a mano, como BtcChart).
@@ -299,7 +299,7 @@ export function CompoundCalculator({ idPrefix = "calc", compact = false, onUsed 
                 <svg
                   ref={svgRef}
                   viewBox={`0 0 ${chartW} ${chartH}`}
-                  className="w-full rounded-lg border border-slate-800 bg-[#0B0F19]"
+                  className="w-full rounded-lg border border-slate-800 bg-fintech-header"
                   role="img"
                   tabIndex={0}
                   aria-label={`${t.clases.calcChartTitle}: ${t.clases.calcChartHint}`}
@@ -329,7 +329,7 @@ export function CompoundCalculator({ idPrefix = "calc", compact = false, onUsed 
                 {hoverYear !== null && hoveredNo !== null && (
                   <div
                     role="status"
-                    className="pointer-events-none absolute left-2 top-2 max-w-[90%] rounded-lg border border-slate-700 bg-[#0B0F19]/95 px-3 py-2 text-xs leading-relaxed text-slate-200 shadow-lg"
+                    className="pointer-events-none absolute left-2 top-2 max-w-[90%] rounded-lg border border-slate-700 bg-fintech-header/95 px-3 py-2 text-xs leading-relaxed text-slate-200 shadow-lg"
                   >
                     <p className="font-semibold">
                       {t.clases.calcTableYear} {hoverYear}
@@ -350,10 +350,10 @@ export function CompoundCalculator({ idPrefix = "calc", compact = false, onUsed 
                 {seriesWith && <span><span className="text-sky-400">—</span> {t.clases.calcChartWithContrib}</span>}
               </p>
               <p className="mt-1 text-xs text-slate-400">{t.clases.calcChartHint}</p>
-              <details className="mt-3 rounded-lg border border-slate-800 bg-[#0B0F19]/60 px-3 py-2">
+              <details className="mt-3 rounded-lg border border-slate-800 bg-fintech-header/60 px-3 py-2">
                 <summary className="cursor-pointer py-1 text-sm font-semibold text-slate-200">{t.clases.calcTableTitle}</summary>
                 <div className="max-h-64 overflow-auto">
-                  <table className="mt-2 w-full text-left text-sm tabular-nums">
+                  <table className="fintech-table mt-2">
                     <thead>
                       <tr className="text-xs uppercase tracking-wide text-slate-400">
                         <th scope="col" className="py-1.5 pr-2 font-semibold">{t.clases.calcTableYear}</th>

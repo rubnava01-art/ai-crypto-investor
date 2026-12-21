@@ -169,6 +169,15 @@
 // invalida su prefijo (/ideas o /calendario, que cubre todos los
 // filtros y rangos guardados). Las plantillas de contenido no se
 // memoizan en este lote.
+// Excepción desde 2026-12-21: la lista y el detalle de briefs de
+// marca en lib/api/contenido.ts — ambos GET exigen require_admin,
+// mismas filas para todo lector admin, solo el admin escribe; el
+// backend NO les pone Cache-Control y solo aplica este memo, que se
+// vacía al cambiar el token. Guardar un brief invalida el prefijo
+// /briefs; las mutaciones de contactos del CRM también lo invalidan
+// (la lista muestra nombres y progreso por contacto) y guardar el
+// brief desde el portal también (misma fila), como las facturas
+// invalidan BI.
 // Talento y
 // Planillas devuelven [] para prueba y la lista completa para admin,
 // pero el memo vive en el navegador de una sola sesión y se vacía al

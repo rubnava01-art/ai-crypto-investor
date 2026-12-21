@@ -685,7 +685,7 @@ function LogsPanel({ isAdmin, refreshKey }: { isAdmin: boolean; refreshKey: numb
         <EmptyState text={t.correos.emptyLogs} />
         )
       ) : visible.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-zinc-700 px-4 py-6 text-center">
+        <div className="fintech-empty px-4 py-6">
           <p className="text-sm text-zinc-400">{t.correos.emptyFilteredLogs}</p>
         </div>
       ) : (
@@ -837,7 +837,7 @@ function MensajesContactoPanel({ isAdmin }: { isAdmin: boolean }) {
           <ListSkeleton />
         ) : rows.length === 0 ? (
           forbidden ? null : (
-            <div className="rounded-xl border border-dashed border-zinc-700 px-4 py-6 text-center">
+            <div className="fintech-empty px-4 py-6">
               <p className="text-sm text-zinc-400">{c.inboxEmpty}</p>
             </div>
           )

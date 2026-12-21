@@ -49,7 +49,7 @@ const GuestTrialButton = dynamic(
  * marca, saludo y CTA también con cookie (RootGate). */
 
 const CTA_CLASS =
-  "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition-colors duration-200 hover:bg-blue-700 hover:shadow-blue-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:w-auto";
+  "fintech-btn fintech-btn-primary w-full px-6 py-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:w-auto";
 
 /** Ids de ancla de las tarjetas de plan resumidas: los mismos que
  * PlanesPanel (plan-esencial, plan-crecimiento, plan-total) para que
@@ -219,7 +219,7 @@ export function Landing() {
   ];
 
   return (
-    <div className="min-h-dvh bg-[#070B14] text-slate-100 pb-20 sm:pb-0">
+    <div className="min-h-dvh bg-fintech-bg text-slate-100 pb-20 sm:pb-0">
       {/* Master 2026-12-18: el SkipLink va antes de la navegación
           para ser el primer elemento enfocable con teclado. */}
       <SkipLink label={t.shell.skipLink} />
@@ -264,13 +264,12 @@ export function Landing() {
             descripción traducidos + icono SVG + enlace a cada área.
             El detalle con mini-paneles vive en /herramientas. */}
         <section id="pilares" aria-label={l.modulesTitle} className="scroll-mt-20 py-12 sm:py-16">
-          <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="h-px w-8 shrink-0 bg-amber-400/70" />
-            <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.modulesTitle}</h2>
+          <div className="fintech-section-head">
+            <h2 className="fintech-h2">{l.modulesTitle}</h2>
           </div>
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {pillars.map((pillar) => (
-              <article key={pillar.id} id={pillar.id} aria-label={pillar.title} className="fintech-card group flex scroll-mt-20 flex-col p-6 transition hover:-translate-y-0.5 hover:border-amber-400/40">
+              <article key={pillar.id} id={pillar.id} aria-label={pillar.title} className="fintech-card fintech-card-hover group flex scroll-mt-20 flex-col p-6">
                 <div className="flex items-center gap-3">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/20">
                     <PillarIcon kind={pillar.icon} />
@@ -308,7 +307,7 @@ export function Landing() {
         <section aria-label={l.simSectionTitle} className="border-t border-slate-800/80 py-12 sm:py-16">
           {/* Ronda 3: banda serena integrada (superficie neutra, icono
               ámbar) — visible sin parecer banner de error. */}
-          <div className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:items-center sm:p-6">
+          <div className="fintech-card flex items-start gap-4 p-5 sm:items-center sm:p-6">
             <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/25">
               <svg fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="h-5 w-5">
                 <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />
@@ -326,15 +325,14 @@ export function Landing() {
             Platform (suscripción), con los planes resumidos y las
             anclas #plan-*; el detalle vive en /planes. */}
         <section id="planes" aria-label={l.plansTitle} className="scroll-mt-20 border-t border-slate-800/80 py-12 sm:py-16">
-          <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="h-px w-8 shrink-0 bg-amber-400/70" />
-            <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.plansTitle}</h2>
+          <div className="fintech-section-head">
+            <h2 className="fintech-h2">{l.plansTitle}</h2>
           </div>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
             {l.plansIntro}
           </p>
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <article className="flex flex-col rounded-2xl border border-amber-400/40 bg-amber-400/[0.06] p-6">
+            <article className="fintech-card flex flex-col border-amber-400/40 bg-amber-400/[0.06] p-6">
               <h3 className="text-lg font-bold text-amber-200">{l.academiaPathTitle}</h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-300">{l.academiaPathDesc}</p>
               <p className="mt-3 self-start rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-bold text-amber-100">{l.academiaPriceLine}</p>
@@ -349,7 +347,7 @@ export function Landing() {
                 </Link>
               </div>
             </article>
-            <article className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+            <article className="fintech-card flex flex-col p-6">
               <h3 className="text-lg font-bold text-slate-50">{l.platformPathTitle}</h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-300">{l.platformPathDesc}</p>
               <div className="mt-auto flex flex-wrap gap-x-4 pt-2">
@@ -379,17 +377,17 @@ export function Landing() {
                   <h3 className="flex flex-wrap items-center gap-2 text-base font-bold text-slate-50">
                     {plan.name}
                     {plan.recommended && (
-                      <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-950">
+                      <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-slate-950">
                         {l.planRecommended}
                       </span>
                     )}
                   </h3>
                   <p className="mt-1 text-sm text-slate-400">
-                    <span className="text-2xl font-extrabold tabular-nums tracking-tight text-slate-50">{plan.price}</span>
+                    <span className="fintech-price text-2xl">{plan.price}</span>
                     {p.perMonth}
                   </p>
                 </div>
-                <Link href={`/login?mode=register&plan=${plan.planKey}`} className="mt-auto inline-flex min-h-[44px] items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">
+                <Link href={`/login?mode=register&plan=${plan.planKey}`} className="fintech-btn fintech-btn-primary mt-auto w-full px-4 py-2.5 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">
                   {p.startWith.replace("{plan}", plan.name)}
                 </Link>
               </article>
@@ -415,10 +413,10 @@ export function Landing() {
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070B14]/95 via-[#070B14]/75 to-[#070B14]/40"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#030712]/95 via-[#030712]/75 to-[#030712]/40"
             />
             <div className="relative">
-              <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.founderTitle}</h2>
+              <h2 className="fintech-h2">{l.founderTitle}</h2>
               {/* Ronda 3: fundador y cofundadora como dos personas
                   alineadas (mismo retrato, nombre + banderas, rol y
                   una línea), sin anidar a Betsain en el texto de Rubén. */}
@@ -477,7 +475,7 @@ export function Landing() {
           <p className="text-center">
             <Link
               href="/herramientas#preguntas-frecuentes"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 py-2.5 text-base font-bold text-blue-300 transition-colors hover:text-blue-200 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+              className="fintech-btn fintech-btn-secondary gap-2 px-5 py-3 text-base font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
             >
               {l.faqTitle}
               <span aria-hidden="true">→</span>
@@ -489,7 +487,7 @@ export function Landing() {
             activación (viven en el registro y el FAQ). */}
         <section aria-label={l.finalTitle} className="border-t border-slate-800/80 py-12 text-center sm:py-16">
           <span aria-hidden="true" className="mx-auto mb-6 block h-px w-16 bg-[linear-gradient(90deg,transparent,rgb(245_158_11/0.7),transparent)]" />
-          <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{l.finalTitle}</h2>
+          <h2 className="fintech-h2">{l.finalTitle}</h2>
           {/* Ronda 3: un solo CTA protagonista; Aprende gratis queda
               como enlace menor para no competir. */}
           <div className="mt-7 flex flex-col items-center gap-2">
@@ -508,13 +506,13 @@ export function Landing() {
           raíz lleva pb-20 en móvil para que esta barra fija no tape
           el cierre ni el footer al llegar al final. */}
       {showStickyCta && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800/80 bg-[#0B0F19] sm:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800/80 bg-fintech-header/95 backdrop-blur sm:hidden">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
             <p className="min-w-0 text-xs leading-snug text-slate-400">
               {p.trialBadge}, {p.nameEsencial} {p.priceEsencial}
               {p.perMonth}
             </p>
-            <Link href="/login?mode=register" className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">
+            <Link href="/login?mode=register" className="fintech-btn fintech-btn-primary shrink-0 px-4 py-2.5 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">
               {l.ctaStartFree}
             </Link>
           </div>

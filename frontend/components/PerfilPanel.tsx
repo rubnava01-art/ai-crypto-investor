@@ -136,7 +136,7 @@ function ProfileBottomNav() {
   useDialogFocus({ open: moreOpen, onEscape: () => setMoreOpen(false), dialogRef: moreDialogRef });
 
   const itemCls = (active: boolean) =>
-    `flex min-h-[48px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[11px] font-semibold transition-colors ${
+    `flex min-h-[48px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs font-semibold transition-colors ${
       active ? "text-emerald-400" : "text-zinc-400 hover:text-zinc-100"
     }`;
 

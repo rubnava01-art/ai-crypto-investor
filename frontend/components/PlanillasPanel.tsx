@@ -8,7 +8,7 @@ import { EmptyState } from "./badges";
 import { ListSkeleton } from "./Skeleton";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
-import { ApiErrorBanner, useConfirm, Field } from "./ui";
+import { ApiErrorBanner, useConfirm, Field, SearchInput } from "./ui";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
@@ -201,8 +201,8 @@ export function PlanillasPanel() {
         )}
         <div className="mb-4">
           <Field label={t.planillas.filterAria}>
-            <input className={inputCls} placeholder={t.planillas.filterPlaceholder} value={periodoFilter}
-              onChange={(e) => setPeriodoFilter(e.target.value)} aria-label={t.planillas.filterAria} />
+            <SearchInput className={inputCls} placeholder={t.planillas.filterPlaceholder} value={periodoFilter}
+              onChange={setPeriodoFilter} aria-label={t.planillas.filterAria} />
           </Field>
           <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t.planillas.filterEstadoAria}>
             {(["", "pendiente", "pagado"] as const).map((f) => (

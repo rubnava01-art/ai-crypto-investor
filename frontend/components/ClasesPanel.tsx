@@ -11,10 +11,11 @@ import { Skeleton } from "./Skeleton";
 import { ClasesHerramientas } from "./ClasesHerramientas";
 import { ClassQuiz } from "./ClassQuiz";
 import { ShareButtons } from "./ShareButtons";
-import { useConfirm, Field, ApiErrorBanner, apiErrorText } from "./ui";
+import { useConfirm, Field, ApiErrorBanner, apiErrorText, SearchInput } from "./ui";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { normalizeClassUrl } from "../lib/urls";
+import { matchesClasesSearch } from "../lib/clasesSearch";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-400 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40";
@@ -82,13 +83,15 @@ function ClassSection({ kind, isAdmin, progress, onToggleComplete }: {
     // Búsqueda ampliada (2026-12-13): también por URL, para encontrar
     // una clase pegando parte de su enlace (YouTube, Zoom) sin
     // recordar el título exacto. Solo filtra en cliente.
-    return (rows ?? []).filter(
-      (c) =>
-        c.title.toLowerCase().includes(q) ||
-        c.description.toLowerCase().includes(q) ||
-        c.url.toLowerCase().includes(q)
+    // Ampliada de nuevo (2026-12-21, Estudiar/Clases): también por
+    // fecha programada (ISO y formateada, p. ej. "2026-12"), duración
+    // ("60 min") y fecha de alta, con el texto buscable en
+    // lib/clasesSearch.ts y tests, mismo patrón que Inventario
+    // (2026-12-20).
+    return (rows ?? []).filter((c) =>
+      matchesClasesSearch(c, q, { fmtDateTime: (iso) => fmtDateTime(iso, locale) }),
     );
-  }, [rows, search]);
+  }, [rows, search, locale]);
   // Conteo filtrado (2026-11-25): con búsqueda activa el badge muestra
   // "visibles / total", mismo patrón que Talento, Riesgos, Planillas y
   // Facturas; sin búsqueda, solo el total como antes.
@@ -217,14 +220,13 @@ function ClassSection({ kind, isAdmin, progress, onToggleComplete }: {
 
       {rows !== null && rows.length > 0 && (
         <div data-no-swipe className="mb-3">
-          <input
+          <SearchInput
             aria-label={t.clases.searchAria}
             className={inputCls}
             placeholder={t.clases.searchPlaceholder}
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={setSearch}
             maxLength={200}
-            autoComplete="off"
           />
         </div>
       )}

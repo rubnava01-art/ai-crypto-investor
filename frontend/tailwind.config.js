@@ -26,6 +26,26 @@ module.exports = {
       // Mismos valores que los tokens CSS; no cambia ningún estilo
       // existente por sí solo.
       colors: {
+        // Pulido pro (2026-12-21): una sola escala de grises. Los
+        // paneles históricos usan clases zinc-* (gris neutro) y el
+        // sistema fintech es slate (gris azulado de marca): dos
+        // grises conviviendo se leían como dos productos. zinc se
+        // aliasa a la escala slate — mismas clases, un solo gris.
+        // Contraste: slate-400 sobre oscuro = 7,85:1 (AA, medido
+        // en globals.css); zinc-400 era 7,76:1 — sin regresión.
+        zinc: {
+          50: "#f8fafc",
+          100: "#f1f5f9",
+          200: "#e2e8f0",
+          300: "#cbd5e1",
+          400: "#94a3b8",
+          500: "#64748b",
+          600: "#475569",
+          700: "#334155",
+          800: "#1e293b",
+          900: "#0f172a",
+          950: "#020617",
+        },
         fintech: {
           bg: "#030712",
           surface: "#0f172a",
@@ -43,7 +63,20 @@ module.exports = {
           danger: "#ef4444",
           text: "#f9fafb",
           "text-muted": "#94a3b8",
+          // Pulido pro (2026-12-21): fondo de barras fijas (nav
+          // pública, CTA sticky móvil) tokenizado — antes #0B0F19
+          // repetido a mano en 25 sitios y tres negros de página
+          // distintos (#030712/#070B14/#0A0E1A).
+          header: "#0b0f19",
         },
+      },
+      // Pulido pro (2026-12-21): radios espejados de los tokens
+      // --fintech-radius-* para usarlos como clases (rounded-fintech-*).
+      borderRadius: {
+        "fintech-sm": "0.5rem",
+        "fintech-md": "0.75rem",
+        "fintech-lg": "1rem",
+        "fintech-xl": "1.5rem",
       },
       boxShadow: {
         "fintech-sm": "0 1px 2px rgb(0 0 0 / 0.4)",
