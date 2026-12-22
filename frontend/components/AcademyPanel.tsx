@@ -6,6 +6,7 @@ import {
   type AcademyCourse, type AcademyCourseDetail, type AcademyEnrollment, type AcademySort, type CourseKind, type CrmContact, type MeResponse,
 } from "../lib/api";
 import { pdfCount, savingsInfo } from "../lib/academyDetail";
+import { matchesAcademySearch } from "../lib/academySearch";
 import { DIPLOMADO_MODULOS, DIPLOMADO_SQUARE_URL, DIPLOMADO_TOTAL_LECCIONES, diplomadoHorasEstimadas } from "../lib/diplomado";
 import { Panel } from "./Panel";
 import { ShareButtons } from "./ShareButtons";
@@ -96,10 +97,15 @@ function CertificateSection({ course }: { course: AcademyCourse }) {
     setEmitiendo(true);
     setCertError(false);
     try {
+      // Atestación registrada en servidor antes de emitir
+      // (2026-12-22): la bandera del cliente ya no basta.
+      await api.marcarProgreso({
+        course_slug: `academia:${course.slug}`,
+        lesson_id: "finalizado",
+        completed: true,
+      });
       const emitido = await api.emitirCertificado({
         course_slug: `academia:${course.slug}`,
-        holder_name: cleanName,
-        confirmed: true,
       });
       setCertEmitidoId(emitido.public_id);
       const origin = window.location.origin;
@@ -454,7 +460,8 @@ function DetailSection({ course, onJump }: { course: AcademyCourse; onJump: (id:
 
 export function AcademyPanel() {
   const isCancelled = useCancelled();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const locale = lang === "en" ? "en-US" : "es-MX";
   const kindLabel = (k: string) => (k === "ebook" ? t.academy.kindEbook : k === "pack" ? t.academy.kindPack : k === "academia" ? t.academy.kindAcademia : k === "guia" ? t.academy.kindGuia : k === "diplomado" ? t.academy.kindDiplomado : k);
   const [me, setMe] = useState<MeResponse | null>(null);
   const isAdmin = !!me?.is_admin;
@@ -478,23 +485,19 @@ export function AcademyPanel() {
   // encuentra su curso. Solo filtra en cliente, mismo patrón que
   // Talento (2026-12-07) y Planillas (2026-12-06).
   const [search, setSearch] = useState("");
+  // Búsqueda ampliada (2026-12-22): también etiqueta localizada del
+  // tipo, precio, «Gratis»/«Free» y fecha de alta (lib/academySearch.ts).
   const visibleCourses = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return courses ?? [];
     return (courses ?? []).filter((c) =>
-      [
-        c.title,
-        c.description ?? "",
-        c.slug,
-        c.kind,
-        c.delivery_note ?? "",
-        ...(c.downloads ?? []).flatMap((d) => [d.title, d.filename]),
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(q),
+      matchesAcademySearch(c, q, {
+        kindLabel: kindLabel(c.kind),
+        freeLabel: t.academy.free,
+        fmtDate: (iso) => fmtDate(iso, locale),
+      }),
     );
-  }, [courses, search]);
+  }, [courses, search, t, locale]);
   const searching = search.trim() !== "" || kindFilter !== "all";
 
   useEffect(() => {

@@ -84,9 +84,11 @@ test("emisión real cableada: Diplomado emite, admin no; verificar es público",
   const diplomado = readSrc("components/DiplomadoPanel.tsx");
   assert.ok(diplomado.includes("emitirCertificado"), "el Diplomado emite en el servidor");
   assert.ok(diplomado.includes("preview: true"), "la vista previa admin marca preview");
-  assert.ok(diplomado.includes("lesson_ids"), "envía las lecciones completadas");
+  assert.ok(diplomado.includes("sincronizarProgreso"), "sincroniza el progreso al servidor antes de emitir");
+  assert.ok(diplomado.includes("marcarProgreso"), "marca cada lección en el servidor");
   const academia = readSrc("components/AcademyPanel.tsx");
   assert.ok(academia.includes("academia:${course.slug}"), "la Academia emite por curso");
+  assert.ok(academia.includes("marcarProgreso"), "la Academia registra la atestación en servidor");
   const verificar = readSrc("components/VerificarCertificado.tsx");
   assert.ok(verificar.includes("verificarCertificado"), "la página pública verifica por ID");
   const admin = readSrc("components/AdminMapaPanel.tsx");

@@ -8,15 +8,18 @@ y estado — nunca correos ni IDs internos. La vista previa de
 administrador no emite: el frontend no llama a emitir en modo admin
 y este endpoint rechaza cualquier emisión marcada como vista previa.
 
-Validación de finalización por curso:
-- diplomado-ia: el cliente envía los IDs de lección completadas y el
-  servidor exige las 24 del programa (lista espejo de
-  frontend/lib/diplomado.ts).
+Validación de finalización por curso (2026-12-22, arreglo Nukitch:
+antes se confiaba en lesson_ids/confirmed del cliente y cualquier
+cuenta podía auto-emitirse un certificado a cualquier nombre):
+- diplomado-ia: el servidor exige las 24 lecciones registradas en
+  `curso_progreso` para la cuenta (ver app/api/progreso_cursos.py).
 - clases-grabada / clases-envivo: el servidor comprueba el progreso
   real en EduProgress (100% con al menos una clase).
-- academia:<slug>: el curso debe existir y el usuario confirma la
-  finalización (mismo nivel de atestación que el certificado actual
-  de la Academia).
+- academia:<slug>: el curso debe existir y debe constar en servidor
+  la atestación de finalización (lección "finalizado" en
+  `curso_progreso`, con fecha registrada).
+El titular sale de la cuenta en servidor (display_name o username);
+cualquier holder_name del cliente se ignora.
 
 Idempotencia: si ya existe un certificado vigente del usuario para el
 curso, se devuelve el mismo (no duplica). Si el anterior fue
@@ -36,7 +39,14 @@ from sqlalchemy.orm import Session
 
 from app.core.security import get_current_user, require_admin
 from app.database import get_db
-from app.models.tables import CertificateRecord, Course, EduClass, EduProgress, User
+from app.models.tables import (
+    CertificateRecord,
+    Course,
+    CourseProgress,
+    EduClass,
+    EduProgress,
+    User,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -84,7 +94,16 @@ def _validar_finalizacion(
 ) -> str:
     """Devuelve el título del curso si la finalización es válida."""
     if course_slug == "diplomado-ia":
-        hechas = set(payload.lesson_ids or [])
+        hechas = {
+            r[0]
+            for r in db.query(CourseProgress.lesson_id)
+            .filter(
+                CourseProgress.user_id == user.id,
+                CourseProgress.course_slug == "diplomado-ia",
+                CourseProgress.completed.is_(True),
+            )
+            .all()
+        }
         if not DIPLOMADO_LECCIONES.issubset(hechas):
             raise HTTPException(
                 status_code=422,
@@ -115,10 +134,20 @@ def _validar_finalizacion(
         curso = db.query(Course).filter(Course.slug == slug).first()
         if curso is None:
             raise HTTPException(status_code=404, detail="Curso no encontrado")
-        if not payload.confirmed:
+        atestiguado = (
+            db.query(CourseProgress.id)
+            .filter(
+                CourseProgress.user_id == user.id,
+                CourseProgress.course_slug == course_slug,
+                CourseProgress.lesson_id == "finalizado",
+                CourseProgress.completed.is_(True),
+            )
+            .first()
+        )
+        if atestiguado is None:
             raise HTTPException(
                 status_code=422,
-                detail="Falta la confirmación de finalización del contenido",
+                detail="Falta la confirmación de finalización registrada en el servidor",
             )
         return curso.title
     raise HTTPException(status_code=422, detail="Curso no certificable")
@@ -126,7 +155,10 @@ def _validar_finalizacion(
 
 class EmitirIn(BaseModel):
     course_slug: str = Field(min_length=1, max_length=120)
-    holder_name: str = Field(min_length=1, max_length=120)
+    # Compatibilidad: se aceptan pero se IGNORAN. El titular sale de
+    # la cuenta en servidor y la finalización se valida contra
+    # `curso_progreso`, nunca contra datos del cliente.
+    holder_name: str = Field(default="", max_length=120)
     lesson_ids: list[str] | None = None
     confirmed: bool = False
     # La vista previa de administrador jamás emite: si el cliente la
@@ -189,9 +221,8 @@ def emitir_certificado(
             status_code=422,
             detail="La vista previa de administrador no emite certificados",
         )
-    nombre = payload.holder_name.strip()
-    if not nombre:
-        raise HTTPException(status_code=422, detail="Falta el nombre del titular")
+    # Titular desde la cuenta en servidor, nunca texto libre del cliente.
+    nombre = (user.display_name or "").strip() or user.username
     titulo = _validar_finalizacion(db, user, payload.course_slug, payload)
 
     vigente = (

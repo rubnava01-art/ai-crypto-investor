@@ -402,7 +402,7 @@ async def _scanner_loop() -> None:
 
 def create_app() -> FastAPI:
     from app.ai import api as ai_api
-    from app.api import academy, acceso, certificados, analitica, auditoria, ajustador, analizador, asistente, auth, auditor, backtest, bi, business, chat, clases, contacto, contenido, correos, crear, crm, dashboard, desarrollo, empresa_usa, espacio, grants_usa, asesoria_deudas, diplomado_muestra, exchange, facturas, inicio, inventario, market, marketing, misc, portfolio, portal, privacidad, profile, public_market, recomendaciones, referrals, signals, strategy, suscripciones, system, talento_riesgos_planillas, tendencias, tienda, two_factor, users, mis_datos
+    from app.api import academy, acceso, certificados, progreso_cursos, analitica, auditoria, ajustador, analizador, asistente, auth, auditor, backtest, bi, business, chat, clases, contacto, contenido, correos, crear, crm, dashboard, desarrollo, empresa_usa, espacio, grants_usa, asesoria_deudas, diplomado_muestra, exchange, facturas, inicio, inventario, market, marketing, misc, portfolio, portal, privacidad, profile, public_market, recomendaciones, referrals, signals, strategy, suscripciones, system, talento_riesgos_planillas, tendencias, tienda, two_factor, users, mis_datos
 
     app = FastAPI(
         title=settings.app_name,
@@ -503,6 +503,7 @@ def create_app() -> FastAPI:
     app.include_router(asesoria_deudas.router)
     app.include_router(diplomado_muestra.router)
     app.include_router(certificados.router)
+    app.include_router(progreso_cursos.router)
     app.include_router(crear.router)
     app.include_router(referrals.router)
     app.include_router(business.router)

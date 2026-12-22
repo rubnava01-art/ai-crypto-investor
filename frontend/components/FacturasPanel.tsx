@@ -10,7 +10,7 @@ import { EmptyState } from "./badges";
 import { ListSkeleton } from "./Skeleton";
 import { useLanguage } from "../lib/i18n";
 import { useAsyncLoad, useCancelled } from "../lib/useLoad";
-import { ApiErrorBanner, isAdminOnlyForbidden, useConfirm, Field } from "./ui";
+import { ApiErrorBanner, isAdminOnlyForbidden, useConfirm, Field, SearchInput } from "./ui";
 import { formatDate, formatMoney } from "../lib/format";
 import { formatDateOnly } from "../lib/dates";
 import { buildInvoiceHtml, invoiceTotals } from "../lib/invoiceHtml";
@@ -440,14 +440,12 @@ function InvoiceGenerator({ isAdmin }: { isAdmin: boolean }) {
           {saved !== null && saved.length > 0 && (
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               <Field label={tt.facturas.searchAria}>
-                <input
+                <SearchInput
                   className={inputCls}
-                  type="search"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={setSearch}
                   placeholder={tt.facturas.searchPlaceholder}
                   aria-label={tt.facturas.searchAria}
-                  autoComplete="off"
                 />
               </Field>
               <Field label={tt.facturas.filterAria}>

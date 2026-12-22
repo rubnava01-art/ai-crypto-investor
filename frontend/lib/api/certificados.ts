@@ -8,11 +8,24 @@ import type {
 } from "./types";
 
 export const certificadosApi = {
+  // Progreso en servidor (2026-12-22): la emisión del certificado
+  // valida contra estas filas, nunca contra datos del cliente.
+  marcarProgreso: (body: {
+    course_slug: string;
+    lesson_id: string;
+    completed?: boolean;
+  }) =>
+    request<{ course_slug: string; lesson_ids: string[]; total: number }>(
+      "/api/progreso/marcar",
+      { method: "POST", auth: true, body },
+    ),
+  sincronizarProgreso: (body: { course_slug: string; lesson_ids: string[] }) =>
+    request<{ course_slug: string; lesson_ids: string[]; total: number }>(
+      "/api/progreso/sincronizar",
+      { method: "POST", auth: true, body },
+    ),
   emitirCertificado: (body: {
     course_slug: string;
-    holder_name: string;
-    lesson_ids?: string[];
-    confirmed?: boolean;
     preview?: boolean;
   }) =>
     request<CertificadoEmitido>("/api/certificados/emitir", {

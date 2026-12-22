@@ -11,7 +11,7 @@ import { EmptyState } from "./badges";
 import { ListSkeleton } from "./Skeleton";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
-import { ApiErrorBanner, isAdminOnlyForbidden, useConfirm, Field } from "./ui";
+import { ApiErrorBanner, isAdminOnlyForbidden, useConfirm, Field, SearchInput } from "./ui";
 
 // Carga diferida (optimización): Historial y Asistente van debajo del panel
 // principal del CRM, fuera de la vista inicial — se descargan solo cuando
@@ -394,11 +394,11 @@ export function CrmPanel({
       {!forbidden && (
       <div className={`mb-4 grid grid-cols-1 gap-3 ${controlledQuery === undefined ? "sm:grid-cols-[1fr_200px_200px_200px]" : "sm:grid-cols-[200px_200px_200px]"}`}>
         {controlledQuery === undefined && (
-        <Field label={t.crm.searchAria}><input
+        <Field label={t.crm.searchAria}><SearchInput
           className={inputCls}
           placeholder={t.crm.searchPlaceholder}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={setQuery}
           aria-label={t.crm.searchAria}
         /></Field>
         )}

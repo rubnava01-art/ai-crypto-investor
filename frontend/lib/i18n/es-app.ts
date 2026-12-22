@@ -887,7 +887,7 @@ export const dictEsApp = {
   "emptyTitle": "Sin contenido",
   "emptyText": "El catálogo está vacío.",
   "searchAria": "Buscar en el catálogo",
-  "searchPlaceholder": "Buscar por título o descripción…",
+  "searchPlaceholder": "Buscar por título, tipo, precio o fecha…",
   "emptyFiltered": "Ningún producto coincide con esa búsqueda.",
   "buyLink": "Link de compra ↗",
   "students": "Alumnos",

@@ -9,7 +9,7 @@ import { useCancelled } from "../lib/useLoad";
 import { Panel } from "./Panel";
 import { EmptyState } from "./badges";
 import { ListSkeleton } from "./Skeleton";
-import { useConfirm, Field, ApiErrorBanner } from "./ui";
+import { useConfirm, Field, ApiErrorBanner, SearchInput } from "./ui";
 
 const inputCls =
   "w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950";
@@ -299,12 +299,11 @@ export function InventarioPanel() {
       )}
 
       <div className="mt-4 border-t border-zinc-800 pt-3">
-        <Field label={t.inventario.searchAria}><input aria-label={t.inventario.searchAria}
+        <Field label={t.inventario.searchAria}><SearchInput aria-label={t.inventario.searchAria}
           className={inputCls}
           placeholder={t.inventario.searchPlaceholder}
           value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          autoComplete="off"
+          onChange={setFilter}
         /></Field>
         <label className="mt-2 flex min-h-[44px] cursor-pointer items-center gap-2 text-sm text-zinc-300">
           <input

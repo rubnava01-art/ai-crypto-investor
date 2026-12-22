@@ -179,7 +179,7 @@ def test_n2_una_sola_cabeza_alembic():
     backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     cfg = Config()
     cfg.set_main_option("script_location", os.path.join(backend_dir, "alembic"))
-    assert ScriptDirectory.from_config(cfg).get_heads() == ["c20261221a01"]
+    assert ScriptDirectory.from_config(cfg).get_heads() == ["p20261222a01"]
 
 
 def test_n2_login_http_bloquea_y_persiste(client, admin_headers):

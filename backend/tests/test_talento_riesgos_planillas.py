@@ -322,8 +322,8 @@ def test_migration_single_head_and_new_tables(tmp_path):
     # 2026-12-21 (certificados verificables): la cabeza es
     # c20261221a01 (tabla certificados_emitidos), que revisa
     # u20261217a01.
-    assert head_rev.revision == "c20261221a01"
-    assert head_rev.down_revision == "u20261217a01"
+    assert head_rev.revision == "p20261222a01"
+    assert head_rev.down_revision == "c20261221a01"
 
     # Fresh DB: upgrade head creates the three tables with model columns.
     db_file = tmp_path / "fresh.db"

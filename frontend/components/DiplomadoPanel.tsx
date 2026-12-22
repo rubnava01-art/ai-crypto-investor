@@ -218,7 +218,24 @@ export function DiplomadoPanel({ paginaCompleta = false }: { paginaCompleta?: bo
   const [certError, setCertError] = useState(false);
 
   useEffect(() => {
-    setCompletadas(leerProgreso());
+    const local = leerProgreso();
+    setCompletadas(local);
+    // Migración suave: sube una vez el progreso previo del navegador
+    // y fusiona lo que ya conste en servidor (otro dispositivo).
+    if (local.size > 0) {
+      api
+        .sincronizarProgreso({ course_slug: "diplomado-ia", lesson_ids: [...local] })
+        .then((r) => {
+          const fusion = new Set([...local, ...r.lesson_ids]);
+          setCompletadas(fusion);
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...fusion]));
+          } catch {
+            // Sin almacenamiento: el progreso vive en sesión + servidor.
+          }
+        })
+        .catch(() => undefined);
+    }
     api
       .listCourses({ kind: "diplomado" })
       .then((rows) => {
@@ -251,6 +268,10 @@ export function DiplomadoPanel({ paginaCompleta = false }: { paginaCompleta?: bo
       }
       return next;
     });
+    // Registro en servidor: sin esto el certificado no se emite.
+    api
+      .marcarProgreso({ course_slug: "diplomado-ia", lesson_id: id, completed: done })
+      .catch(() => undefined);
   };
 
   const marcarTodoPrueba = () => {
@@ -264,6 +285,12 @@ export function DiplomadoPanel({ paginaCompleta = false }: { paginaCompleta?: bo
   };
 
   const reiniciarProgreso = () => {
+    // Desmarca también en servidor: reiniciar es reiniciar.
+    for (const id of completadas) {
+      api
+        .marcarProgreso({ course_slug: "diplomado-ia", lesson_id: id, completed: false })
+        .catch(() => undefined);
+    }
     setCompletadas(new Set());
     try {
       window.localStorage.removeItem(STORAGE_KEY);
@@ -323,10 +350,14 @@ export function DiplomadoPanel({ paginaCompleta = false }: { paginaCompleta?: bo
     setEmitiendo(true);
     setCertError(false);
     try {
+      // Asegura el progreso en servidor antes de emitir: la
+      // emisión valida contra curso_progreso, no contra el cliente.
+      await api.sincronizarProgreso({
+        course_slug: "diplomado-ia",
+        lesson_ids: [...completadas],
+      });
       const emitido = await api.emitirCertificado({
         course_slug: "diplomado-ia",
-        holder_name: nombreLimpio,
-        lesson_ids: [...completadas],
       });
       setCertEmitidoId(emitido.public_id);
       const verifyUrl = `${origin}${emitido.verify_path}`;

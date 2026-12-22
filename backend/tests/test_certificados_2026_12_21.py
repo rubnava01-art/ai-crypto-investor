@@ -1,7 +1,9 @@
-"""Certificados verificables (2026-12-21, orden de Rubén).
+"""Certificados verificables (2026-12-21; arreglo Nukitch 2026-12-22).
 
-Emisión real con registro, verificación pública por ID y revocación
-admin. La vista previa de administrador no crea registro verificable.
+Emisión real con registro SOLO contra progreso en servidor
+(`curso_progreso`): lesson_ids/confirmed/holder_name del cliente se
+ignoran. Verificación pública por ID y revocación admin. La vista
+previa de administrador no crea registro verificable.
 """
 
 import re
@@ -27,7 +29,31 @@ def _emitir(client, headers, **extra):
     return client.post("/api/certificados/emitir", json=payload, headers=headers)
 
 
+def _sincronizar(client, headers, lesson_ids, course_slug="diplomado-ia"):
+    return client.post(
+        "/api/progreso/sincronizar",
+        json={"course_slug": course_slug, "lesson_ids": lesson_ids},
+        headers=headers,
+    )
+
+
+def test_autoemision_sin_progreso_en_servidor_rechazada(client, viewer_headers):
+    # Hallazgo Nukitch: enviar las 24 lecciones desde el cliente ya
+    # NO basta; sin progreso registrado en servidor es 422.
+    r = _emitir(client, viewer_headers)
+    assert r.status_code == 422, r.text
+    # Progreso parcial en servidor tampoco basta.
+    parcial = _sincronizar(client, viewer_headers, TODAS[:-1])
+    assert parcial.status_code == 200, parcial.text
+    assert len(parcial.json()["lesson_ids"]) == 23
+    r2 = _emitir(client, viewer_headers)
+    assert r2.status_code == 422, r2.text
+
+
 def test_emitir_diplomado_completo_crea_id_verificable(client, viewer_headers):
+    sync = _sincronizar(client, viewer_headers, TODAS)
+    assert sync.status_code == 200, sync.text
+    assert sync.json()["total"] == 24
     r = _emitir(client, viewer_headers)
     assert r.status_code == 200, r.text
     cert = r.json()
@@ -41,7 +67,9 @@ def test_emitir_diplomado_completo_crea_id_verificable(client, viewer_headers):
     datos = v.json()
     assert datos["found"] is True
     assert datos["valid"] is True
-    assert datos["holder_name"] == "Alumna Ejemplo"
+    # Titular desde la cuenta en servidor (username suiteviewer),
+    # nunca el holder_name libre del cliente.
+    assert datos["holder_name"] == "suiteviewer"
     assert datos["course_title"] == "Diplomado de Inteligencia Artificial"
     assert datos["issued_at"]
 
@@ -57,9 +85,30 @@ def test_emitir_es_idempotente_no_duplica(client, viewer_headers):
     assert len(diplomado) == 1
 
 
-def test_emitir_incompleto_rechazado(client, viewer_headers):
-    r = _emitir(client, viewer_headers, lesson_ids=TODAS[:-1])
+def test_holder_name_del_cliente_se_ignora(client, viewer_headers):
+    r = _emitir(client, viewer_headers, holder_name="Otra Persona")
+    assert r.status_code == 200, r.text
+    assert r.json()["holder_name"] == "suiteviewer"
+
+
+def test_marcar_leccion_invalida_y_curso_desconocido(client, viewer_headers):
+    r = client.post(
+        "/api/progreso/marcar",
+        json={"course_slug": "diplomado-ia", "lesson_id": "no-existe"},
+        headers=viewer_headers,
+    )
     assert r.status_code == 422, r.text
+    r2 = client.post(
+        "/api/progreso/marcar",
+        json={"course_slug": "otro-curso", "lesson_id": "x"},
+        headers=viewer_headers,
+    )
+    assert r2.status_code == 422, r2.text
+    r3 = client.post(
+        "/api/progreso/marcar",
+        json={"course_slug": "diplomado-ia", "lesson_id": TODAS[0]},
+    )
+    assert r3.status_code == 401, r3.text
 
 
 def test_vista_previa_admin_no_emite(client, admin_headers):
@@ -150,13 +199,26 @@ def test_emitir_academia_requiere_confirmacion_y_curso_real(client, viewer_heade
         headers=viewer_headers,
     )
     assert sin_confirmar.status_code == 422, sin_confirmar.text
-    ok = client.post(
+    # La bandera confirmed del cliente sola ya no emite (Nukitch).
+    solo_bandera = client.post(
         "/api/certificados/emitir",
         json={
             "course_slug": f"academia:{slug}",
             "holder_name": "Alumna Ejemplo",
             "confirmed": True,
         },
+        headers=viewer_headers,
+    )
+    assert solo_bandera.status_code == 422, solo_bandera.text
+    marca = client.post(
+        "/api/progreso/marcar",
+        json={"course_slug": f"academia:{slug}", "lesson_id": "finalizado"},
+        headers=viewer_headers,
+    )
+    assert marca.status_code == 200, marca.text
+    ok = client.post(
+        "/api/certificados/emitir",
+        json={"course_slug": f"academia:{slug}", "holder_name": "Alumna Ejemplo"},
         headers=viewer_headers,
     )
     assert ok.status_code == 200, ok.text

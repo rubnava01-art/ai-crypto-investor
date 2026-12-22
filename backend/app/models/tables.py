@@ -2215,3 +2215,42 @@ class CertificateRecord(Base):
     created_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, nullable=False
     )
+
+
+class CourseProgress(Base):
+    """Progreso de curso en servidor (2026-12-22, arreglo Nukitch).
+
+    Una fila por (usuario, curso, lección). La emisión del certificado
+    verificable valida contra estas filas, nunca contra lesson_ids o
+    banderas que envíe el cliente. `course_slug`: "diplomado-ia" o
+    "academia:<slug>" (en Academia la única lección es "finalizado":
+    el contenido vive fuera de la plataforma y la fila registra la
+    atestación con fecha en el servidor). La muestra gratuita
+    (MUESTRA2026) no crea filas: no da progreso ni certificado.
+    """
+
+    __tablename__ = "curso_progreso"
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id", "course_slug", "lesson_id",
+            name="uq_curso_progreso_user_course_lesson",
+        ),
+        Index("ix_curso_progreso_user_course", "user_id", "course_slug"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    course_slug: Mapped[str] = mapped_column(String(120), nullable=False)
+    lesson_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    completed: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    completed_at: Mapped[dt.datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+    updated_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )

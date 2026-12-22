@@ -60,7 +60,6 @@ export default function CertificadoPage({ params }: { params: Promise<{ kind: st
       try {
         const r = await api.emitirCertificado({
           course_slug: `clases-${kind}`,
-          holder_name: cert.user_name,
         });
         if (isCancelled()) return;
         setEmitido(r);

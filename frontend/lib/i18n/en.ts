@@ -893,7 +893,7 @@ export const dictEn: Dictionary = {
       emptyTitle: "No content",
       emptyText: "The catalog is empty.",
       searchAria: "Search the catalog",
-      searchPlaceholder: "Search by title or description…",
+      searchPlaceholder: "Search by title, type, price or date…",
       emptyFiltered: "No product matches that search.",
       buyLink: "Purchase link ↗",
       students: "Students",
