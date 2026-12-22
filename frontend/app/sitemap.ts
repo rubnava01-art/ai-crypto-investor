@@ -112,6 +112,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    // Asesoría de Deudas (2026-12-21): página pública propia,
+    // mismo patrón que /herramientas/envios.
+    {
+      url: `${base}/herramientas/asesoria-deudas`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
     // Verificación pública de certificados (2026-12-21).
     {
       url: `${base}/verificar`,

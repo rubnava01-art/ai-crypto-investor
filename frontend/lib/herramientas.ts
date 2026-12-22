@@ -2,7 +2,8 @@
 // Módulo PURO (sin React ni imports de componentes): lo consumen el
 // componente <HerramientasSection /> y el test lib/herramientas.test.ts.
 //
-// CORTE DE LANZAMIENTO (A-4): las 38 herramientas: 26 con plan asignado
+// CORTE DE LANZAMIENTO (A-4): las 39 herramientas (38 al corte +
+// Asesoría de Deudas 2026-12-21): 26 con plan asignado
 // por PLAN_FEATURE_KEYS (auditoría Agente 1, tabla §3) y 8 de acceso
 // libre sin plan (Envíos + las 5 públicas 2026-12-11 + Asesor de
 // podcast 2026-12-14 + Mapa de calor publicitario 2026-12-19). Las 11 «plan por
@@ -70,7 +71,8 @@ export type HerramientaId =
   | "empresaUsa"
   | "calculadoraLlc"
   | "grantsUsa"
-  | "verificadorGrants";
+  | "verificadorGrants"
+  | "asesoriaDeudas";
 
 export interface HerramientaDef {
   id: HerramientaId;
@@ -160,6 +162,12 @@ export const HERRAMIENTAS: HerramientaDef[] = [
   // STEP/Façade/ETP en página propia. PDF tras registro.
   { id: "grantsUsa", categoria: "gestiona", featureKey: null, href: "/herramientas/grants-usa", free: true },
   { id: "verificadorGrants", categoria: "gestiona", featureKey: null, href: "/herramientas/verificador-grants-usa", free: true },
+  // Asesoría de Deudas (2026-12-21, orden de Rubén: herramienta
+  // gratuita, imán de registro): calculadora avalancha/bola de
+  // nieve/solo mínimos con semáforo tras vivienda y guía honesta
+  // en página pública propia; el PDF del plan pide registro
+  // (session-only). Estimaciones educativas, sin promesas.
+  { id: "asesoriaDeudas", categoria: "gestiona", featureKey: null, href: "/herramientas/asesoria-deudas", free: true },
 ];
 
 /** Evento para abrir el Asistente flotante desde la sección (lo escucha

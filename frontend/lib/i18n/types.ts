@@ -169,6 +169,8 @@ export type Dictionary = {
   empresaUsa: Record<string, string>;
   // Grants USA (2026-12-20): buscador, verificador y calculadora.
   grantsUsa: Record<string, string>;
+  // Asesoría de Deudas (2026-12-21): calculadora + guía honesta.
+  asesoriaDeudas: Record<string, string>;
   // Recursos (2026-12-06): página pública /recursos — problemas, camino
   // guiado, catálogo y calculadora de publicidad. Mismo patrón Record.
   recursos: Record<string, string>;

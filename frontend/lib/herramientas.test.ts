@@ -29,9 +29,9 @@ function planIndexForFeature(featureKey: string): number {
   return includedByPlan.findIndex((included) => included.has(featureKey));
 }
 
-test("corte de lanzamiento: exactamente 38 herramientas, ids únicos", () => {
-  assert.equal(HERRAMIENTAS.length, 38);
-  assert.equal(new Set(HERRAMIENTAS.map((t) => t.id)).size, 38);
+test("corte de lanzamiento: exactamente 39 herramientas, ids únicos", () => {
+  assert.equal(HERRAMIENTAS.length, 39);
+  assert.equal(new Set(HERRAMIENTAS.map((t) => t.id)).size, 39);
 });
 
 test("nunca: ajustador, terminal, usuarios, privacidad, perfil ni chat", () => {
@@ -45,7 +45,7 @@ test("cada herramienta tiene plan válido derivado de PLAN_FEATURE_KEYS, salvo l
   const allFeatures = new Set(PLAN_FEATURE_KEYS.flat());
   // Sin plan asignado (acceso libre): Envíos (prototipo 2026-11-25) y las
   // 5 públicas 2026-12-11 (acceso libre decidido por Rubén 2026-12-12).
-  const sinPlan = new Set(["envios", "precioVenta", "whatsapp", "contadorRedes", "puntoEquilibrio", "descuento", "asesorPodcast", "mapaCalor", "empresaUsa", "calculadoraLlc", "grantsUsa", "verificadorGrants"]);
+  const sinPlan = new Set(["envios", "precioVenta", "whatsapp", "contadorRedes", "puntoEquilibrio", "descuento", "asesorPodcast", "mapaCalor", "empresaUsa", "calculadoraLlc", "grantsUsa", "verificadorGrants", "asesoriaDeudas"]);
   for (const tool of HERRAMIENTAS) {
     if (tool.featureKey === null) {
       assert.ok(sinPlan.has(tool.id), `solo las libres sin plan pueden tener featureKey null, no ${tool.id}`);
@@ -67,9 +67,9 @@ test("categorías válidas y Espacio en Gestiona", () => {
   assert.equal(HERRAMIENTAS.find((t) => t.id === "espacio")?.categoria, "gestiona");
 });
 
-test("solo las 14 de acceso libre llevan el gancho sin cuenta", () => {
+test("solo las 15 de acceso libre llevan el gancho sin cuenta", () => {
   const free = HERRAMIENTAS.filter((t) => t.free).map((t) => t.id).sort();
-  assert.deepEqual(free, ["asesorPodcast", "bitcoin", "calculadora", "calculadoraLlc", "contadorRedes", "descuento", "empresaUsa", "envios", "grantsUsa", "mapaCalor", "precioVenta", "puntoEquilibrio", "verificadorGrants", "whatsapp"]);
+  assert.deepEqual(free, ["asesorPodcast", "asesoriaDeudas", "bitcoin", "calculadora", "calculadoraLlc", "contadorRedes", "descuento", "empresaUsa", "envios", "grantsUsa", "mapaCalor", "precioVenta", "puntoEquilibrio", "verificadorGrants", "whatsapp"]);
 });
 
 test("cada herramienta tiene ruta existente y, si lleva ancla, ancla existente", () => {
@@ -121,20 +121,20 @@ test("ninguna tarjeta promete ganancias ni inventa precios", () => {
 
 // Pack SEO herramientas (Gemini, 2026-11-26; fuente:
 // ~/workspace/gemini-tareas/pack-seo-herramientas-2026-11-26.md):
-// 38 títulos SEO, 38 meta descripciones y 38 FAQs como claves i18n
+// 39 títulos SEO, 39 meta descripciones y 39 FAQs como claves i18n
 // (herramientas.<id>SeoTitle|SeoDesc|SeoFaqQ|SeoFaqA). ES es copia
 // exacta del pack; EN es su traducción. El título no puede pasar de 60
 // caracteres ni la descripción de 160 (límites de Google en resultados).
 // Ojo: los conteos que trae el propio pack están mal en varios ítems
 // (p. ej. invertir dice 58/145 y el texto real mide 57/142): lo que
 // vale es la longitud real del texto, que es lo que mide este test.
-test("pack SEO: 38 títulos ≤60, 38 descripciones ≤160, 38 FAQs presentes, ES y EN", () => {
+test("pack SEO: 39 títulos ≤60, 39 descripciones ≤160, 39 FAQs presentes, ES y EN", () => {
   for (const [lang, dict] of [
     ["es", dictEs],
     ["en", dictEn],
   ] as const) {
     const seo = getHerramientasSeo(dict.herramientas);
-    assert.equal(seo.length, 38, `pack SEO ${lang}: deben ser 38 entradas`);
+    assert.equal(seo.length, 39, `pack SEO ${lang}: deben ser 39 entradas`);
     assert.deepEqual(
       seo.map((s) => s.id),
       HERRAMIENTAS.map((t) => t.id),
@@ -155,10 +155,10 @@ test("pack SEO: 38 títulos ≤60, 38 descripciones ≤160, 38 FAQs presentes, E
   }
 });
 
-test("pack SEO: FAQPage JSON-LD con 38 preguntas y respuestas no vacías", () => {
+test("pack SEO: FAQPage JSON-LD con 39 preguntas y respuestas no vacías", () => {
   const ld = herramientasFaqJsonLd(dictEs.herramientas);
   assert.equal(ld["@type"], "FAQPage");
-  assert.equal(ld.mainEntity.length, 38);
+  assert.equal(ld.mainEntity.length, 39);
   for (const q of ld.mainEntity) {
     assert.equal(q["@type"], "Question");
     assert.ok(q.name.trim() !== "" && q.name.endsWith("?"), `pregunta vacía o sin ?: ${q.name}`);

@@ -1834,6 +1834,19 @@ def _h_herramientas(norm: str) -> dict:
          "enlace": h["enlace"], "ruta": h["ruta"]}
         for h in HERRAMIENTAS_CLASES
     ]
+    if "deuda" in norm or "tarjeta" in norm and "pagar" in norm:
+        return _respuesta(
+            "Asesoría de Deudas (/herramientas/asesoria-deudas): "
+            "calculadora gratuita que compara solo mínimos, avalancha "
+            "(APR mayor primero) y bola de nieve (saldo menor primero), "
+            "con semáforo según lo que queda tras tu vivienda y una guía "
+            "honesta (hardship, DMP sin fines de lucro NFCC, señales de "
+            "estafa). Son estimaciones educativas, sin promesas: no somos "
+            "asesores financieros licenciados y la consejería NFCC es "
+            "gratuita (nfcc.org).",
+            tipo="herramientas", datos={"herramientas": herramientas},
+            fuente={"nombre": "Asesoría de Deudas",
+                    "url": "/herramientas/asesoria-deudas"})
     if "grant" in norm or "subvencion" in norm:
         return _respuesta(
             "Grants USA sin humo (/herramientas/grants-usa): grants, "
@@ -3331,7 +3344,7 @@ _INTENCIONES: list[tuple[str, tuple[str, ...], frozenset]] = [
     # calcularla (sin números no hay cálculo); «calcula la
     # rentabilidad con ingresos…» no trae «calculadora», así que
     # sigue llegando a rentabilidad.
-    ("herramientas", ("herramienta", "herramientas", "calculadora", "llc", "empresa usa", "grant", "grants", "subvencion"), frozenset()),
+    ("herramientas", ("herramienta", "herramientas", "calculadora", "llc", "empresa usa", "grant", "grants", "subvencion", "deuda", "deudas"), frozenset()),
     ("rentabilidad", ("rentabilidad",), frozenset()),
     ("facturas", ("factura", "venta", "vendid", "ingresos"),
      frozenset(("venta", "vendid"))),

@@ -1,7 +1,7 @@
 "use client";
 
 // Mapa del administrador (2026-12-20, orden de Rubén): de un vistazo,
-// todo lo que el admin controla — las 38 herramientas integradas, los
+// todo lo que el admin controla — las 39 herramientas integradas, los
 // cursos (Diplomado + Academia), los usuarios/perfiles y las cuentas
 // de prueba marcadas. Solo se muestra a sesiones admin; los conteos
 // salen de las mismas APIs que usa el resto del panel.

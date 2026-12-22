@@ -34,7 +34,7 @@ const GuestTrialButton = dynamic(
  * Orden: héroe elegante (promesa + línea de confianza + arte de
  * Canva + CTA «Empieza 14 días gratis» y «Explorar la plataforma»,
  * con la prueba sin registro de 15 min como acción menor) → franja
- * de confianza (38 herramientas, 14 días) → 4 pilares una sola vez
+ * de confianza (39 herramientas, 14 días) → 4 pilares una sola vez
  * (INVEST / LEARN / CREATE / MANAGE) con un solo enlace a
  * /herramientas → capturas reales → UNA sección transparente de
  * simulación → dos caminos (Academia pago único vs GROW Platform
@@ -209,7 +209,7 @@ export function Landing() {
     return () => clearInterval(timer);
   }, []);
   // Cifras del hero (2026-12-16, hero de negocio pequeño): solo las
-  // dos verificadas — 38 herramientas derivadas del catálogo real y
+  // dos verificadas — 39 herramientas derivadas del catálogo real y
   // 14 días de prueba gratis. «28 módulos», «4 pilares» y «2 idiomas»
   // salieron como cifras del hero. Nada de usuarios ni volumen.
   const trustItems = [
