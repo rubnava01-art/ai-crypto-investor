@@ -41,6 +41,7 @@ import { guestApi } from "./api/guest";
 import { hoyApi } from "./api/hoy";
 import { tiendaApi } from "./api/tienda";
 import { certificadosApi } from "./api/certificados";
+import { diplomadoMuestraApi } from "./api/diplomadoMuestra";
 
 export const api = {
   ...systemApi,
@@ -77,4 +78,5 @@ export const api = {
   ...hoyApi,
   ...tiendaApi,
   ...certificadosApi,
+  ...diplomadoMuestraApi,
 };

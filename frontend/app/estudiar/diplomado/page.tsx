@@ -24,7 +24,9 @@ export default function DiplomadoPage() {
           ← {t.estudiarGestos.backToEstudiar}
         </Link>
       </p>
-      <DiplomadoPanel paginaCompleta />
+      <div className="premium-scope premium-diplomado" data-canva-slot="diplomado-banner">
+        <DiplomadoPanel paginaCompleta />
+      </div>
     </ModuleShell>
   );
 }

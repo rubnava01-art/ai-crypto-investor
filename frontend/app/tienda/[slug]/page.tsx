@@ -94,7 +94,7 @@ export default async function TiendaDetailPage({ params }: { params: Promise<{ s
   return (
     <div className="min-h-dvh bg-fintech-bg text-slate-100">
       <PublicNav />
-      <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-4 pt-6 outline-none sm:px-6 sm:pt-8">
+      <main id="contenido" tabIndex={-1} className="premium-scope premium-ficha mx-auto max-w-6xl px-4 pb-4 pt-6 outline-none sm:px-6 sm:pt-8" data-canva-slot="diplomado-banner">
         <TiendaDetail product={product} related={related} />
       </main>
       <Footer />

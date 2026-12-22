@@ -219,8 +219,10 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
 
   return (
     <section id="herramientas" aria-label={h.sectionAria} className="scroll-mt-20 border-t border-slate-800/80 py-14 sm:py-20">
-      <div className="fintech-section-head"><Heading className="fintech-h2">{h.title}</Heading></div>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">{h.intro}</p>
+      <div className="premium-page-head" data-canva-slot="herramientas-banner">
+        <div className="fintech-section-head"><Heading className="premium-h1">{h.title}</Heading></div>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">{h.intro}</p>
+      </div>
 
       {/* Filtro por categoría + buscador. */}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -306,7 +308,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
               <article
                 key={tool.id}
                 aria-label={`${titles[tool.id]} — ${badge}`}
-                className="fintech-card fintech-card-hover flex flex-col p-5"
+                className="premium-card premium-card-hover flex flex-col p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   {/* Estética 2026-12-03 (S14): sin ícono de categoría —
@@ -314,7 +316,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
                       Servicios. La tarjeta ya no es "ícono + título". */}
                   <p className="min-h-[2rem] text-xs font-semibold uppercase leading-snug tracking-wide text-slate-400">{categoryTitle[tool.categoria]}</p>
                   {badge && (
-                    <span className="fintech-chip fintech-chip-success shrink-0 px-3 font-bold">
+                    <span className="premium-badge-gold shrink-0 px-3">
                       {badge}
                     </span>
                   )}
@@ -380,7 +382,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
             return (
               <article
                 key={servicio}
-                className="fintech-card fintech-card-hover flex flex-col p-5"
+                className="premium-card premium-card-hover flex flex-col p-5"
               >
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{h.serviciosEyebrow}</p>
                 <h3 className="mt-3 text-lg font-bold text-slate-50">{title}</h3>

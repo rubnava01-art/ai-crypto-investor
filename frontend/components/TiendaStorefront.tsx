@@ -77,9 +77,9 @@ export function TiendaStorefront({
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="premium-page-head flex flex-wrap items-start justify-between gap-3" data-canva-slot="tienda-banner">
         <div>
-          <h1 className="fintech-h1">{r.title}</h1>
+          <h1 className="premium-h1">{r.title}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">{r.subtitle}</p>
         </div>
         {isAdmin && (
@@ -97,11 +97,11 @@ export function TiendaStorefront({
           sistema completo vive en Planes como plan mensual sin
           cobro automático. Sin prometer ingresos. */}
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <article className="fintech-card border-amber-400/40 bg-amber-400/[0.06] p-6">
+        <article className="premium-card p-6" data-canva-slot="diplomado-banner">
           <h2 className="text-base font-bold text-amber-200">{t.landing.oneTimeTitle}</h2>
           <p className="mt-1 text-sm leading-relaxed text-slate-300">{t.landing.oneTimeDesc}</p>
         </article>
-        <article className="fintech-card p-6">
+        <article className="premium-card p-6">
           <h2 className="text-base font-bold text-slate-50">{t.landing.monthlyTitle}</h2>
           <p className="mt-1 text-sm leading-relaxed text-slate-300">{t.landing.monthlyDesc}</p>
           <Link href="/planes" className="mt-3 inline-flex min-h-[44px] items-center rounded-lg px-2 py-2 text-sm font-bold text-blue-300 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">

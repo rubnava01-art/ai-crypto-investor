@@ -57,7 +57,7 @@ export function TiendaCard({ p, priority = false }: { p: TiendaProduct; priority
   // stock===0 se trata como no disponible (sin CTA, solo el aviso).
   const sellable = p.available && stock !== "out";
   return (
-    <article className="fintech-card fintech-card-hover flex flex-col overflow-hidden">
+    <article className="premium-card premium-card-hover flex flex-col overflow-hidden">
       {main && !imgError ? (
         <Link href={`/tienda/${p.slug}`} aria-label={`${r.viewDetails}: ${p.name}`} className="block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -104,7 +104,7 @@ export function TiendaCard({ p, priority = false }: { p: TiendaProduct; priority
           {p.sku && ` · ${r.skuLabel} ${p.sku}`}
         </p>
         <div className="mt-3 flex items-baseline justify-between gap-2">
-          <p className="fintech-price text-xl">
+          <p className="fintech-price text-2xl">
             {p.price_cents === null ? (
               <span className="text-base font-bold text-slate-200">{r.quotePriceShort}</span>
             ) : (

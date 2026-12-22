@@ -55,12 +55,12 @@ export function Hero({
   children,
 }: HeroProps) {
   return (
-    <section className="relative overflow-hidden rounded-fintech-xl border border-white/[0.06] bg-fintech-header shadow-fintech-lg px-5 py-7 sm:py-16 sm:px-12">
+    <section className="premium-hero relative overflow-hidden px-5 py-7 sm:py-16 sm:px-12" data-canva-slot="hero">
       {/* Filete dorado superior (portada elegante, 2026-12-17): un
           acento fino de marca sin saturar la composición. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgb(245_158_11/0.55),rgb(244_114_182/0.35),transparent)]"
+        className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgb(227_197_101/0.8),transparent)]"
       />
       {/* Fondo humano (lote B, 2026-12-16, pedido de Rubén: la página
           se veía "frontend de IA" y le faltaba un fondo que
@@ -122,7 +122,7 @@ export function Hero({
           {/* Titular elegante (2026-12-17): jerarquía refinada con
               balanceo y un degradado cálido sutil en el texto, sin
               bajar el contraste (slate-50 → ámbar claro sobre navy). */}
-          <h1 className="max-w-3xl text-balance bg-[linear-gradient(100deg,#f8fafc_55%,#fcd34d_130%)] bg-clip-text text-[2.35rem] font-extrabold leading-[1.02] tracking-[-0.02em] text-transparent sm:text-6xl lg:text-[3.9rem]">
+          <h1 className="premium-hero-title max-w-3xl">
             {title}
           </h1>
           {subtitle ? (
@@ -135,7 +135,7 @@ export function Hero({
               {tagline.split("·").map((part) => (
                 <span
                   key={part}
-                  className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-slate-200"
+                  className="premium-tag-chip inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em]"
                 >
                   {part.trim()}
                 </span>
@@ -147,12 +147,12 @@ export function Hero({
               ocupan todo el ancho para un objetivo táctil cómodo; en
               escritorio vuelven a su ancho natural. */}
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href={primaryHref} className="fintech-btn fintech-btn-primary w-full justify-center sm:w-auto px-7 py-3.5 text-[15px] [border-radius:999px]">
+            <Link href={primaryHref} className="fintech-btn fintech-btn-primary w-full justify-center sm:w-auto px-7 py-3.5 text-[15px] premium-cta">
               {primaryLabel}
             </Link>
             {secondaryButton ??
               (secondaryLabel && secondaryHref ? (
-                <Link href={secondaryHref} className="fintech-btn fintech-btn-secondary w-full justify-center sm:w-auto px-7 py-3.5 text-[15px] [border-radius:999px]">
+                <Link href={secondaryHref} className="fintech-btn fintech-btn-secondary w-full justify-center sm:w-auto px-7 py-3.5 text-[15px] premium-cta">
                   {secondaryLabel}
                 </Link>
               ) : null)}

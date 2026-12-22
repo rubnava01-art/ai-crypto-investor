@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { PublicNav } from "../../../components/PublicNav";
 import { GrantsUsaPanel } from "../../../components/GrantsUsaPanel";
 import { Footer } from "../../../components/Footer";
@@ -24,13 +25,13 @@ export default function GrantsUsaPage() {
   return (
     <div className="min-h-dvh bg-fintech-bg text-slate-100">
       <PublicNav />
-      <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-4 outline-none sm:px-6">
-        <h1 className="fintech-h1 pt-6">
+      <main id="contenido" tabIndex={-1} className="premium-scope mx-auto max-w-6xl px-4 pb-4 outline-none sm:px-6">
+        <div className="premium-page-head mt-6" data-canva-slot="grants-usa" style={{ "--premium-banner-image": "url(/premium-grants.webp)" } as CSSProperties}><h1 className="premium-h1">
           {g.title}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
           {g.subtitle}
-        </p>
+        </p></div>
         <div className="mt-5">
           <GrantsUsaPanel />
         </div>

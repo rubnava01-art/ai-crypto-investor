@@ -165,6 +165,16 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
           {product.external_url && extKind && sellable && (
             <p className="mt-2 text-xs leading-relaxed text-zinc-500">{r.externalNote}</p>
           )}
+          {product.slug === "diplomado-inteligencia-artificial" && (
+            <p className="mt-3">
+              <Link
+                href="/estudiar/diplomado/muestra"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-fuchsia-800/70 px-5 py-3 text-sm font-semibold text-fuchsia-200 transition-colors hover:bg-fuchsia-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+              >
+                {t.diplomado.muestraCta}
+              </Link>
+            </p>
+          )}
         </div>
       </div>
 

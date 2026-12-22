@@ -120,6 +120,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    // Muestra gratuita del Módulo 1 del Diplomado (2026-12-21):
+    // página pública con código especial.
+    {
+      url: `${base}/estudiar/diplomado/muestra`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
     // Verificación pública de certificados (2026-12-21).
     {
       url: `${base}/verificar`,

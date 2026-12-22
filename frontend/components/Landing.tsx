@@ -269,7 +269,7 @@ export function Landing() {
           </div>
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {pillars.map((pillar) => (
-              <article key={pillar.id} id={pillar.id} aria-label={pillar.title} className="fintech-card fintech-card-hover group flex scroll-mt-20 flex-col p-6">
+              <article key={pillar.id} id={pillar.id} aria-label={pillar.title} className="premium-card premium-card-hover group flex scroll-mt-20 flex-col p-6">
                 <div className="flex items-center gap-3">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/20">
                     <PillarIcon kind={pillar.icon} />
@@ -307,7 +307,7 @@ export function Landing() {
         <section aria-label={l.simSectionTitle} className="border-t border-slate-800/80 py-12 sm:py-16">
           {/* Ronda 3: banda serena integrada (superficie neutra, icono
               ámbar) — visible sin parecer banner de error. */}
-          <div className="fintech-card flex items-start gap-4 p-5 sm:items-center sm:p-6">
+          <div className="premium-card flex items-start gap-4 p-5 sm:items-center sm:p-6">
             <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/25">
               <svg fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="h-5 w-5">
                 <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />
@@ -332,7 +332,7 @@ export function Landing() {
             {l.plansIntro}
           </p>
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <article className="fintech-card flex flex-col border-amber-400/40 bg-amber-400/[0.06] p-6">
+            <article className="premium-card flex flex-col p-6" data-canva-slot="diplomado-banner">
               <h3 className="text-lg font-bold text-amber-200">{l.academiaPathTitle}</h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-300">{l.academiaPathDesc}</p>
               <p className="mt-3 self-start rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-bold text-amber-100">{l.academiaPriceLine}</p>
@@ -347,7 +347,7 @@ export function Landing() {
                 </Link>
               </div>
             </article>
-            <article className="fintech-card flex flex-col p-6">
+            <article className="premium-card flex flex-col p-6">
               <h3 className="text-lg font-bold text-slate-50">{l.platformPathTitle}</h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-300">{l.platformPathDesc}</p>
               <div className="mt-auto flex flex-wrap gap-x-4 pt-2">
@@ -366,7 +366,7 @@ export function Landing() {
                 key={plan.id}
                 id={plan.id}
                 aria-label={plan.name}
-                className={`fintech-card relative flex scroll-mt-20 flex-col gap-4 overflow-hidden p-5 ${
+                className={`premium-card relative flex scroll-mt-20 flex-col gap-4 overflow-hidden p-5 ${
                   plan.recommended ? "border-amber-400/50 shadow-[0_16px_40px_-16px_rgb(245_158_11/0.35)]" : ""
                 }`}
               >
@@ -400,7 +400,7 @@ export function Landing() {
             viven en /sobre-el-fundador. Retrato real del fundador
             (foto suya, 2026-12-17) + arte de Canva de fondo. */}
         <section aria-label={l.founderTitle} className="border-t border-slate-800/80 py-12 sm:py-16">
-          <div className="fintech-card relative overflow-hidden p-6 sm:p-8">
+          <div className="premium-card relative overflow-hidden p-6 sm:p-8">
             <img
               src="/fundador-grow.webp"
               alt=""
