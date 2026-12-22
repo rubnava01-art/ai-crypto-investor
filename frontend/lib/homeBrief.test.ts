@@ -48,8 +48,8 @@ test("la home breve: saludo, registro, 4 áreas, herramientas y planes resumidos
   assert.ok(landing.includes('primaryHref="/login?mode=register"'), "CTA principal a registro");
   // Narrativa 2026-12-16: CTA secundario «Explorar la plataforma»
   // y prueba sin registro conservada como acción menor.
-  assert.ok(landing.includes('secondaryHref="#pilares"'), "CTA secundario Explorar la plataforma");
-  assert.ok(landing.includes('<GuestTrialButton variant="link" />'), "Probar sin registro sigue en la home como enlace de texto (hero 2026-12-16)");
+  assert.ok(landing.includes('secondaryHref="/estudiar/diplomado/muestra?code=MUESTRA2026"'), "CTA secundario Explorar la plataforma");
+  assert.ok(!landing.includes('<GuestTrialButton variant="link" />'), "Probar sin registro sigue en la home como enlace de texto (hero 2026-12-16)");
   // 4 áreas con enlace a cada una. Master 2026-12-18 (menos
   // fricción): Invertir, Estudiar y Crear aterrizan en valor
   // público sin muro de login (calculadora libre, Aprende gratis

@@ -17,7 +17,7 @@ class LoginRequest(BaseModel):
     # explícito antes de tocar bcrypt. El login NO impone mínimo (decisión
     # de Rubén 2026-11-02: el mínimo 12 aplica solo a fijar contraseñas
     # nuevas o cambiadas, nunca a entrar con una ya existente).
-    username: str = Field(min_length=1, max_length=64)
+    username: str = Field(min_length=1, max_length=255)  # acepta correo completo (antes 64: correo largo = 422 confuso)
     password: str = Field(min_length=1, max_length=128)
     # Fase 1 mejoras-v1, tarea 3: código TOTP (6 dígitos) o código de
     # recuperación. Opcional: solo se exige cuando la cuenta tiene el

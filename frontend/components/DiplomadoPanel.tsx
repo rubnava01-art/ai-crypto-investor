@@ -129,12 +129,12 @@ function LeccionVista({
             <p className="font-semibold text-zinc-100">{d.videos}</p>
             <ul className="mt-1 space-y-1">
               {leccion.videos.map((v) => (
-                <li key={v.url} className="flex flex-wrap items-baseline gap-x-2">
+                <li key={v.url} className="flex flex-wrap items-center gap-x-2">
                   <a
                     href={v.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-sky-300 underline-offset-2 hover:underline"
+                    className="inline-flex min-h-[44px] items-center font-semibold text-sky-300 underline-offset-2 hover:underline"
                   >
                     {v.titulo} · {d.verVideo}
                   </a>
@@ -440,7 +440,7 @@ export function DiplomadoPanel({ paginaCompleta = false }: { paginaCompleta?: bo
           </a>
           {!esAdmin && (
             <a
-              href="/estudiar/diplomado/muestra"
+              href="/estudiar/diplomado/muestra?code=MUESTRA2026"
               className="inline-flex min-h-[44px] items-center rounded-lg border border-fuchsia-800/70 px-3.5 py-2 text-xs font-semibold text-fuchsia-200 hover:bg-fuchsia-950/40 active:bg-fuchsia-950/60 motion-safe:active:scale-[0.98]"
             >
               {d.muestraCta}
@@ -559,7 +559,7 @@ export function DiplomadoPanel({ paginaCompleta = false }: { paginaCompleta?: bo
             [d.faq4q, d.faq4a],
           ].map(([q, a]) => (
             <details key={q} className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3">
-              <summary className="cursor-pointer text-sm font-semibold text-zinc-100">{q}</summary>
+              <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-semibold text-zinc-100">{q}</summary>
               <p className="mt-2 text-sm leading-relaxed text-zinc-300">{a}</p>
             </details>
           ))}
@@ -597,7 +597,7 @@ export function DiplomadoPanel({ paginaCompleta = false }: { paginaCompleta?: bo
                 {d.certEmitido.replace("{id}", certEmitidoId)}{" "}
                 <a
                   href={`/verificar/${certEmitidoId}`}
-                  className="font-semibold underline underline-offset-2 hover:text-emerald-200"
+                  className="inline-flex min-h-[44px] items-center align-middle font-semibold underline underline-offset-2 hover:text-emerald-200"
                 >
                   {d.certVerificarLink}
                 </a>

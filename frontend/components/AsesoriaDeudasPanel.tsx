@@ -54,7 +54,7 @@ export function AsesoriaDeudasPanel() {
   const [ingreso, setIngreso] = useState(String(EJEMPLO_INGRESO));
   const [vivienda, setVivienda] = useState(String(EJEMPLO_VIVIENDA));
   const [extra, setExtra] = useState(String(EJEMPLO_EXTRA));
-  const [conSesion, setConSesion] = useState(false);
+  const [conSesion, setConSesion] = useState<boolean | null>(null);
   const [descargando, setDescargando] = useState(false);
   const [errorPdf, setErrorPdf] = useState(false);
 
@@ -145,7 +145,7 @@ export function AsesoriaDeudasPanel() {
       <p className="rounded-lg border border-amber-500/30 border-l-4 border-l-amber-400 bg-amber-500/10 p-3.5 text-[13px] leading-relaxed text-amber-200">
         {e.descargo}{" "}
         <a
-          className="font-semibold underline"
+          className="inline-flex min-h-[44px] items-center align-middle font-semibold underline"
           href="https://www.nfcc.org"
           target="_blank"
           rel="noopener noreferrer"
@@ -476,7 +476,11 @@ export function AsesoriaDeudasPanel() {
           {e.registroNota}
         </p>
         <div className="mt-3">
-          {conSesion ? (
+          {conSesion === null ? (
+            <span aria-hidden="true" className="fintech-btn invisible px-4 py-2.5 text-sm font-semibold">
+              {"\u00a0"}
+            </span>
+          ) : conSesion ? (
             <button
               type="button"
               onClick={descargar}

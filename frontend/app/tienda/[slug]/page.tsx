@@ -7,7 +7,7 @@ import { Footer } from "../../../components/Footer";
 import { ApiError } from "../../../lib/api/client";
 import { tiendaApi, TIENDA_REVALIDATE_S } from "../../../lib/api/tienda";
 import type { TiendaProduct } from "../../../lib/api/types";
-import { shareMetadata, OG_IMAGE } from "../../../lib/seo";
+import { shareMetadata, OG_IMAGE, SITE_URL } from "../../../lib/seo";
 import { DIPLOMADO_OG } from "../../../lib/productImages";
 
 /** Detalle público /tienda/[slug] (2026-12-03).
@@ -91,8 +91,48 @@ export default async function TiendaDetailPage({ params }: { params: Promise<{ s
   } catch {
     related = [];
   }
+  // JSON-LD Course (2026-12-22) SOLO en la ficha del Diplomado:
+  // datos reales y visibles — 6 módulos, 24 lecciones, certificado
+  // de finalización verificable con QR (no título acreditado ni
+  // promesa de empleo/ingresos) y la oferta con el MISMO precio que
+  // muestra la ficha (price_cents de la API; semilla $49.99 USD), así
+  // el schema nunca diverge del precio visible. Sin aggregateRating
+  // ni reseñas inventadas. La muestra emite el mismo Course.
+  const courseJsonLd =
+    product.slug === "diplomado-inteligencia-artificial"
+      ? {
+          "@context": "https://schema.org",
+          "@type": "Course",
+          name: "Diplomado de Inteligencia Artificial",
+          description:
+            "Diplomado de Inteligencia Artificial: 6 módulos y 24 lecciones con certificado de finalización verificable con QR. No es un título acreditado ni promete empleo o ingresos.",
+          url: `${SITE_URL}/tienda/diplomado-inteligencia-artificial`,
+          image: `${SITE_URL}/diplomado-og.jpg`,
+          provider: {
+            "@type": "Organization",
+            name: "Grow Business Platform",
+            url: SITE_URL,
+          },
+          ...(product.price_cents !== null
+            ? {
+                offers: {
+                  "@type": "Offer",
+                  price: (product.price_cents / 100).toFixed(2),
+                  priceCurrency: product.currency,
+                  url: `${SITE_URL}/tienda/diplomado-inteligencia-artificial`,
+                },
+              }
+            : {}),
+        }
+      : null;
   return (
     <div className="min-h-dvh bg-fintech-bg text-slate-100">
+      {courseJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd) }}
+        />
+      )}
       <PublicNav />
       <main id="contenido" tabIndex={-1} className="premium-scope premium-ficha mx-auto max-w-6xl px-4 pb-4 pt-6 outline-none sm:px-6 sm:pt-8" data-canva-slot="diplomado-banner">
         <TiendaDetail product={product} related={related} />

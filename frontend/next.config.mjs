@@ -50,7 +50,7 @@ const nextConfig = {
     return [
       {
         source: "/sounds/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=604800" }],
       },
       // Assets de public/ (2026-12-17): hero, OG y portadas salían
       // con max-age=0 y cada visita repetida revalidaba con ETag.

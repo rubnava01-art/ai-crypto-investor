@@ -455,6 +455,9 @@ def create_app() -> FastAPI:
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
+        # Optimiza 2026-12-22: preflight cacheado 1 día (antes ~600 s
+        # por defecto): menos OPTIONS en visitas repetidas.
+        max_age=86400,
     )
     from app.core.hardening import SecurityHeadersMiddleware
     from app.core.metrics import MetricsMiddleware
@@ -470,7 +473,7 @@ def create_app() -> FastAPI:
     # Added last = outermost: compresses every JSON response (typical
     # list/dashboard payloads shrink ~70-80% on the wire). Binary PDF
     # downloads are already compressed and stay untouched in practice.
-    app.add_middleware(GZipMiddleware, minimum_size=1000)
+    app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=6)  # nivel 6: casi mismo tamaño, menos CPU que el 9 por defecto (2026-12-22)
     # Outermost of all (added last): global 120s request timeout (M16).
     from app.core.timeout import RequestTimeoutMiddleware
 

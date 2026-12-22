@@ -585,6 +585,9 @@ input[type="radio"] {
   [role="button"] {
     min-height: 44px;
   }
+  summary {
+    min-height: 44px;
+  }
   input[type="checkbox"],
   input[type="radio"] {
     width: 1.5rem;

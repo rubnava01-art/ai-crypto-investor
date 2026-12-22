@@ -41,7 +41,7 @@ export function EmpresaUsaPanel() {
   const e = t.empresaUsa;
   const locale = lang === "en" ? "en-US" : "es-MX";
   const [marcados, setMarcados] = useState<Set<PasoEmpresaId>>(new Set());
-  const [conSesion, setConSesion] = useState(false);
+  const [conSesion, setConSesion] = useState<boolean | null>(null);
   const [descargando, setDescargando] = useState(false);
   const [errorPdf, setErrorPdf] = useState(false);
 
@@ -241,7 +241,11 @@ export function EmpresaUsaPanel() {
         <p className="mt-1 text-sm leading-relaxed text-slate-300">{e.pdfDesc}</p>
         <p className="mt-1 text-xs leading-relaxed text-slate-400">{e.registroNota}</p>
         <div className="mt-3">
-          {conSesion ? (
+          {conSesion === null ? (
+            <span aria-hidden="true" className="fintech-btn invisible px-4 py-2.5 text-sm font-semibold">
+              {"\u00a0"}
+            </span>
+          ) : conSesion ? (
             <button
               type="button"
               onClick={descargar}

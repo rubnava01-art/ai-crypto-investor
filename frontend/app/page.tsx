@@ -25,11 +25,11 @@ import { RootGate } from "../components/RootGate";
  * dice RECONCILIADO desde 2026-11-26 — el comentario anterior, que
  * decía que sus archivos no existían, quedó obsoleto (F17, 2026-12-02). */
 export const metadata: Metadata = {
-  title: "Grow Business Platform — Ordena tu negocio, invierte sin riesgo",
-  // Hero de negocio pequeño (2026-12-16): la descripción es el
-  // subtítulo del hero, sin cifras nuevas.
+  title: "Grow Business Platform — Gestiona tu negocio con inteligencia artificial",
+  // Hero de gestión profesional con IA (2026-12-22): la descripción
+  // sigue al subtítulo del hero, sin cifras nuevas.
   description:
-    "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual. 14 días gratis, sin tarjeta y sin cobro automático.",
+    "Herramientas y formación práctica para administrar, vender y ordenar tu negocio con IA, más simulación sin dinero real. 14 días gratis, sin tarjeta y sin cobro automático.",
   alternates: {
     canonical: "https://crypto-investor-web.onrender.com/",
     // El idioma cambia en el cliente sobre la misma URL: hreflang
@@ -42,9 +42,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Grow Business Platform — Ordena tu negocio, invierte sin riesgo",
+    title: "Grow Business Platform — Gestiona tu negocio con inteligencia artificial",
     description:
-      "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual. 14 días gratis, sin tarjeta y sin cobro automático.",
+      "Herramientas y formación práctica para administrar, vender y ordenar tu negocio con IA, más simulación sin dinero real. 14 días gratis, sin tarjeta y sin cobro automático.",
     url: "https://crypto-investor-web.onrender.com",
     siteName: "Grow Business Platform",
     locale: "es_MX",
@@ -60,9 +60,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Grow Business Platform — Ordena tu negocio, invierte sin riesgo",
+    title: "Grow Business Platform — Gestiona tu negocio con inteligencia artificial",
     description:
-      "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual. 14 días gratis, sin tarjeta y sin cobro automático.",
+      "Herramientas y formación práctica para administrar, vender y ordenar tu negocio con IA, más simulación sin dinero real. 14 días gratis, sin tarjeta y sin cobro automático.",
     images: ["/og.jpg"],
   },
 };

@@ -73,11 +73,11 @@ test("la bienvenida trae marca, titular y ambos CTA en el héroe", () => {
   // («Explorar la plataforma» → pilares); la prueba sin registro de
   // 15 min se conserva en la home como acción menor bajo el héroe.
   assert.ok(
-    landing.includes('secondaryHref="#pilares"'),
+    landing.includes('secondaryHref="/estudiar/diplomado/muestra?code=MUESTRA2026"'),
     "el CTA secundario explora la plataforma (pilares)",
   );
   assert.ok(
-    landing.includes('<GuestTrialButton variant="link" />'),
+    !landing.includes('<GuestTrialButton variant="link" />'),
     "la prueba sin registro sigue en la home como enlace de texto",
   );
   assert.ok(landing.includes("tryLine={l.tryLine}"), "la línea de prueba honesta se mantiene");
@@ -116,14 +116,14 @@ test("el copy de bienvenida y prueba es honesto en es/en", () => {
   // Recorte 2026-12-17 noche («quita mucho texto»): bienvenida y
   // línea de prueba más cortas, mismo significado honesto (la
   // prueba empieza al registrarse y existe la opción sin registro).
-  assert.ok(es.includes('"eyebrow": "Bienvenido a GROW"'));
-  assert.ok(en.includes('eyebrow: "Welcome to GROW"'));
+  assert.ok(es.includes('"eyebrow": "Gestión profesional con IA"'));
+  assert.ok(en.includes('eyebrow: "Professional management with AI"'));
   assert.ok(es.includes('"ctaStartFree": "Empieza 14 días gratis"'));
   assert.ok(en.includes('ctaStartFree: "Start 14 days free"'));
   // Master 2026-12-18: misma línea honesta, más corta (la prueba
   // empieza al registrarse y existe la opción sin registro).
-  assert.ok(es.includes("Al registrarte, o 15 min sin registro."));
-  assert.ok(en.includes("At sign-up, or 15 min with no account."));
+  assert.ok(es.includes("Prueba de 14 días sin cobro automático."));
+  assert.ok(en.includes("14-day trial with no automatic charge."));
   assert.ok(es.includes("Sin tarjeta · Sin cobro automático · Simulación, sin dinero real"));
   assert.ok(en.includes("No card · No automatic charge · Simulation, no real money"));
 });

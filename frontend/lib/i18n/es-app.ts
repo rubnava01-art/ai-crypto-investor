@@ -1057,7 +1057,13 @@ export const dictEsApp = {
   "muestraCtaNota": "¿Te gustó la muestra? El Diplomado completo son 6 módulos y 24 lecciones con certificado de finalización verificable, pago único de $49.99 USD con Square.",
   "muestraVerFicha": "Ver la ficha del Diplomado",
   "muestraHonesto": "Muestra del Módulo 1 de 6. El certificado es de finalización de Grow Business Platform: no es un título acreditado ni promete empleo o ingresos.",
-  "muestraVolver": "Volver al Diplomado"
+  "muestraVolver": "Volver al Diplomado",
+  "muestraTemarioTitulo": "Temario completo del Diplomado",
+  "muestraTemarioNota": "El Módulo 1 es la muestra gratuita con código. Los módulos 2–6 se desbloquean con el Diplomado completo.",
+  "muestraTemarioGratis": "Muestra gratis",
+  "muestraTemarioBloqueado": "Se desbloquea con el Diplomado completo",
+  "muestraTemarioResumen": "{lecciones} lecciones · ~{minutos} min",
+  "muestraPagoSeguro": "Pago seguro con Square · acceso con tu recibo · certificado de finalización verificable con QR"
  },
  "analizador": {
   "pageTitle": "Analizador IA",

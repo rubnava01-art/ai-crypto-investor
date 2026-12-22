@@ -168,7 +168,7 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
           {product.slug === "diplomado-inteligencia-artificial" && (
             <p className="mt-3">
               <Link
-                href="/estudiar/diplomado/muestra"
+                href="/estudiar/diplomado/muestra?code=MUESTRA2026"
                 className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-fuchsia-800/70 px-5 py-3 text-sm font-semibold text-fuchsia-200 transition-colors hover:bg-fuchsia-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
               >
                 {t.diplomado.muestraCta}

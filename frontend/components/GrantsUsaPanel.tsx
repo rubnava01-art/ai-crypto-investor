@@ -39,7 +39,7 @@ export function GrantsUsaPanel() {
   const [exporta, setExporta] = useState(false);
   const [innovacion, setInnovacion] = useState(false);
   const [mujeres, setMujeres] = useState(false);
-  const [conSesion, setConSesion] = useState(false);
+  const [conSesion, setConSesion] = useState<boolean | null>(null);
   const [descargando, setDescargando] = useState(false);
   const [errorPdf, setErrorPdf] = useState(false);
 
@@ -150,7 +150,7 @@ export function GrantsUsaPanel() {
             </select>
           </label>
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-3">
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {check(g.filtroSoloAbiertos, soloAbiertos, setSoloAbiertos)}
           {check(g.filtroLocal, local, setLocal)}
           {check(g.filtroEmpleados, empleados, setEmpleados)}
@@ -254,7 +254,11 @@ export function GrantsUsaPanel() {
         <p className="mt-1 text-sm leading-relaxed text-slate-300">{g.pdfDesc}</p>
         <p className="mt-1 text-xs leading-relaxed text-slate-400">{g.registroNota}</p>
         <div className="mt-3">
-          {conSesion ? (
+          {conSesion === null ? (
+            <span aria-hidden="true" className="fintech-btn invisible px-4 py-2.5 text-sm font-semibold">
+              {"\u00a0"}
+            </span>
+          ) : conSesion ? (
             <button type="button" onClick={descargar} disabled={descargando} className="fintech-btn fintech-btn-primary px-4 py-2.5 text-sm font-semibold disabled:opacity-60">
               {descargando ? g.pdfDescargando : g.pdfCtaSesion}
             </button>

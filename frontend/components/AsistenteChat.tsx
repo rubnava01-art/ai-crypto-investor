@@ -376,7 +376,7 @@ const ChatBubble = memo(function ChatBubble({
             {m.ruta && m.ruta.startsWith("/") && (
               <Link
                 href={m.ruta}
-                className="mt-2 inline-flex min-h-[36px] items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                className="mt-2 inline-flex min-h-[44px] items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               >
                 {labels.goToModule}
               </Link>
@@ -570,7 +570,7 @@ const ChatBubble = memo(function ChatBubble({
                 )}
                 <Link
                   href={dest.ruta}
-                  className="mt-2 inline-flex min-h-[36px] items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                  className="mt-2 inline-flex min-h-[44px] items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                 >
                   {labels.viewInModule.replace("{modulo}", labels.moduloLabel(dest.modulo))}
                 </Link>
@@ -591,7 +591,7 @@ const ChatBubble = memo(function ChatBubble({
           <div className="mt-2">
             <Link
               href={loginUrl(typeof window !== "undefined" ? window.location.pathname : "/asistente")}
-              className="inline-flex min-h-[36px] items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+              className="inline-flex min-h-[44px] items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             >
               {labels.loginCta}
             </Link>
@@ -603,7 +603,7 @@ const ChatBubble = memo(function ChatBubble({
           <div className="mt-2">
             <Link
               href="/planes"
-              className="inline-flex min-h-[36px] items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+              className="inline-flex min-h-[44px] items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             >
               {labels.viewPlans}
             </Link>
@@ -1366,7 +1366,7 @@ export function AsistenteChat() {
                 <Link
                   href="/asistente"
                   onClick={() => setOpen(false)}
-                  className="min-h-[36px] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-300 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                  className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-300 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                 >
                   {t.asistente.teachLink.replace("{n}", String(preguntasCount))}
                 </Link>
@@ -1374,7 +1374,7 @@ export function AsistenteChat() {
               <Link
                 href="/asistente"
                 onClick={() => setOpen(false)}
-                className="min-h-[36px] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               >
                 {t.asistente.openFullPage}
               </Link>
@@ -1382,7 +1382,7 @@ export function AsistenteChat() {
                 type="button"
                 aria-label={t.asistente.closeAria}
                 onClick={() => setOpen(false)}
-                className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               >
                 <span aria-hidden="true" className="text-lg leading-none">×</span>
               </button>

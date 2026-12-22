@@ -126,7 +126,7 @@ export function VerificarCertificado({ initialId = "" }: { initialId?: string })
                   <dd className="text-emerald-900">{v.estadoVigente}</dd>
                 </div>
               </dl>
-              <p className="mt-3 font-mono text-xs tracking-wide text-emerald-800">{resultado.public_id}</p>
+              <p className="mt-3 break-all font-mono text-xs tracking-wide text-emerald-800">{resultado.public_id}</p>
             </section>
           )}
 
@@ -150,7 +150,7 @@ export function VerificarCertificado({ initialId = "" }: { initialId?: string })
                   <dd className="text-rose-900">{v.estadoRevocado}</dd>
                 </div>
               </dl>
-              <p className="mt-3 font-mono text-xs tracking-wide text-rose-800">{resultado.public_id}</p>
+              <p className="mt-3 break-all font-mono text-xs tracking-wide text-rose-800">{resultado.public_id}</p>
             </section>
           )}
 

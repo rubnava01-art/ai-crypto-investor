@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import { PublicNav } from "./PublicNav";
@@ -13,14 +12,6 @@ import { Hero } from "./Hero";
 import { TrustStrip } from "./TrustStrip";
 import { OriginFlags } from "./OriginFlags";
 
-// Velocidad (ronda 2, 2026-12-18): la prueba sin registro trae su
-// diálogo y el cliente API de invitado; es una acción menor bajo el
-// héroe, así que su JS se difiere fuera del First Load de la home.
-const GuestTrialButton = dynamic(
-  () => import("./GuestTrial").then((m) => m.GuestTrialButton),
-  { ssr: false },
-);
-
 /** Home pública de Grow Business Platform — narrativa de ecosistema
  * (2026-12-16) con recorte puntual (2026-12-17, orden de Rubén:
  * menos texto, sin sección de Herramientas ni explicación de
@@ -31,9 +22,12 @@ const GuestTrialButton = dynamic(
  * el FAQ completo sigue en /herramientas) y pilares en fila de 4
  * en escritorio para escanear sin leer párrafos.
  *
- * Orden: héroe elegante (promesa + línea de confianza + arte de
- * Canva + CTA «Empieza 14 días gratis» y «Explorar la plataforma»,
- * con la prueba sin registro de 15 min como acción menor) → franja
+ * Orden: héroe de gestión profesional con IA (2026-12-22, orden de
+ * Rubén: «Mejora el Mensaje solo Gestion profesional con Enfoque de
+ * ia» + «un CTA en home»): promesa + línea de confianza + arte de
+ * Canva + UN CTA primario «Empieza 14 días gratis» y UN secundario
+ * «Muestra gratis del Diplomado» (sin CTA que compitan en el héroe)
+ * → franja
  * de confianza (39 herramientas, 14 días) → 4 pilares una sola vez
  * (INVEST / LEARN / CREATE / MANAGE) con un solo enlace a
  * /herramientas → capturas reales → UNA sección transparente de
@@ -225,10 +219,9 @@ export function Landing() {
       <SkipLink label={t.shell.skipLink} />
       <PublicNav />
       <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 outline-none sm:px-6">
-        {/* Héroe del ecosistema: promesa, tagline y doble CTA
-            (registro protagonista + explorar). La prueba sin registro
-            de 15 min se conserva como acción menor junto a la línea
-            de prueba, sin competir con los dos CTA principales. */}
+        {/* Héroe de gestión profesional con IA: promesa, tagline y
+            doble CTA (registro protagonista + muestra gratis del
+            Diplomado). Sin otros CTA en el héroe que compitan. */}
         <section ref={heroRef}>
           {guestExpired && (
             <div role="status" className="mb-4 rounded-xl border border-amber-700/60 bg-amber-500/10 px-4 py-3.5 text-sm leading-relaxed text-amber-300">
@@ -246,14 +239,11 @@ export function Landing() {
             bgImage={{ src: "/hero-grow.webp", srcSm: "/hero-grow-sm.webp", alt: l.heroArtAlt }}
             primaryLabel={l.ctaStartFree}
             primaryHref="/login?mode=register"
-            secondaryLabel={l.ctaExplore}
-            secondaryHref="#pilares"
+            secondaryLabel={l.ctaMuestraGratis}
+            secondaryHref="/estudiar/diplomado/muestra?code=MUESTRA2026"
             tryLine={l.tryLine}
             simBadge={l.simSeal}
           />
-          <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <GuestTrialButton variant="link" />
-          </div>
         </section>
 
 

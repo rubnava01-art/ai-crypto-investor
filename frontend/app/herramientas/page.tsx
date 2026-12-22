@@ -1,8 +1,17 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import { PublicNav } from "../../components/PublicNav";
 import { HerramientasSection } from "../../components/HerramientasSection";
-import { PlatformGuide } from "../../components/PlatformGuide";
 import { Footer } from "../../components/Footer";
+
+// Guía de la plataforma en chunk diferido (2026-12-22): ssr:true
+// mantiene el HTML completo en servidor (SEO y primer pintado
+// intactos); solo su JS viaja en un chunk aparte del inicial de
+// /herramientas, porque la guía vive bajo el catálogo.
+const PlatformGuide = dynamic(
+  () => import("../../components/PlatformGuide").then((m) => m.PlatformGuide),
+  { ssr: true },
+);
 import { herramientasFaqJsonLd } from "../../lib/herramientasSeo";
 import { shareMetadata } from "../../lib/seo";
 

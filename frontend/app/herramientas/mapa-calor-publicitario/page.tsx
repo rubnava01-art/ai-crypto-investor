@@ -3,6 +3,7 @@ import { PublicNav } from "../../../components/PublicNav";
 import { MapaCalorPanel } from "../../../components/MapaCalorPanel";
 import { Footer } from "../../../components/Footer";
 import { dictEs } from "../../../lib/i18n/es";
+import { shareMetadata } from "../../../lib/seo";
 
 /** Página pública /herramientas/mapa-calor-publicitario (mapa de
  * calor de atención para creativos, 2026-12-19). SIN ModuleShell:
@@ -13,10 +14,13 @@ import { dictEs } from "../../../lib/i18n/es";
  * archivo se sube a un servidor. */
 export async function generateMetadata(): Promise<Metadata> {
   const h = dictEs.herramientas;
-  return {
+  // SEO compartir (2026-12-22): canonical/OG/Twitter propios
+  // (antes heredaba los de la home).
+  return shareMetadata({
     title: h.mcPageMetaTitle,
     description: h.mcPageMetaDesc,
-  };
+    path: "/herramientas/mapa-calor-publicitario",
+  });
 }
 
 export default function MapaCalorPublicitarioPage() {
