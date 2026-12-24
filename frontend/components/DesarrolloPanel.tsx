@@ -14,6 +14,7 @@ import { Panel } from "./Panel";
 import { useConfirm, Field } from "./ui";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
+import { matchesDesarrolloSearch } from "../lib/desarrolloSearch";
 
 const inputCls =
   "w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40";
@@ -128,7 +129,8 @@ function ProjectTasks({ project, isAdmin }: { project: DigitalProject; isAdmin: 
 
 export function DesarrolloPanel() {
   const isCancelled = useCancelled();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const locale = lang === "en" ? "en-US" : "es-MX";
   const { confirm, dialog } = useConfirm(t);
   const stages: { value: DigitalStage; label: string }[] = [
     { value: "diagnostico", label: t.desarrollo.stageDiagnostico },
@@ -152,19 +154,24 @@ export function DesarrolloPanel() {
   // o notas; se combina con la etapa, mismo patrón que Referidos/
   // Riesgos/Planillas (useMemo + badge "visibles / total" + vacío
   // filtrado diferenciado). La lista ya viene del memo 60 s del
-  // cliente, así que filtrar no pega a la red.
+  // cliente, así que filtrar no pega a la red. Desde 2026-12-23 la
+  // búsqueda también mira la etapa (API + etiqueta localizada), el
+  // avance «2/5» y las fechas (lib/desarrolloSearch.ts).
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState<DigitalStage | "">("");
   const visibleProjects = useMemo(
     () => {
       const q = search.trim().toLowerCase();
+      const fmtDate = (iso: string | null) =>
+        iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : null;
       return (projects ?? []).filter((p) => {
         if (stageFilter && p.stage !== stageFilter) return false;
-        if (!q) return true;
-        return [p.title, p.contact_name ?? "", p.notes ?? ""].join(" ").toLowerCase().includes(q);
+        return matchesDesarrolloSearch(p, q, { stageLabel: stageLabel(p.stage), fmtDate });
       });
     },
-    [projects, search, stageFilter],
+    // stageLabel depende de t (idioma); locale lo cubre.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [projects, search, stageFilter, locale],
   );
   const filtering = search.trim() !== "" || stageFilter !== "";
 

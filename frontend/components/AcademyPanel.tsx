@@ -10,7 +10,7 @@ import { matchesAcademySearch } from "../lib/academySearch";
 import { DIPLOMADO_MODULOS, DIPLOMADO_SQUARE_URL, DIPLOMADO_TOTAL_LECCIONES, diplomadoHorasEstimadas } from "../lib/diplomado";
 import { Panel } from "./Panel";
 import { ShareButtons } from "./ShareButtons";
-import { Field, useConfirm } from "./ui";
+import { Field, SearchInput, useConfirm } from "./ui";
 import { useLanguage } from "../lib/i18n";
 import { isFreePrice } from "../lib/format";
 import { useCancelled } from "../lib/useLoad";
@@ -540,7 +540,7 @@ export function AcademyPanel() {
         </div>
         <div className="mt-3">
           <Field label={t.academy.searchAria}>
-            <input className={inputCls} placeholder={t.academy.searchPlaceholder} value={search} onChange={(e) => setSearch(e.target.value)} aria-label={t.academy.searchAria} autoComplete="off" />
+            <SearchInput className={inputCls} placeholder={t.academy.searchPlaceholder} value={search} onChange={setSearch} aria-label={t.academy.searchAria} />
           </Field>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={t.academy.filterAria}>

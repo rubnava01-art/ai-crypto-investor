@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, ApiError, type MeResponse, type Recommendation, type RecommendationCategory } from "../lib/api";
 import { Panel } from "./Panel";
 import { ShareButtons } from "./ShareButtons";
-import { useConfirm, Field } from "./ui";
+import { useConfirm, Field, SearchInput } from "./ui";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { safeHttpHref } from "../lib/urls";
@@ -187,14 +187,12 @@ export function RecomendacionesPanel() {
         {rows !== null && rows.length > 0 && (
           <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
             <Field label={t.recomendaciones.searchAria}>
-              <input
+              <SearchInput
                 className={inputCls}
-                type="search"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={setSearch}
                 placeholder={t.recomendaciones.searchPlaceholder}
                 aria-label={t.recomendaciones.searchAria}
-                autoComplete="off"
               />
             </Field>
             <label className="block">

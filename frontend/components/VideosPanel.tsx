@@ -9,7 +9,7 @@ import { Skeleton } from "./Skeleton";
 import { ShareButtons } from "./ShareButtons";
 import { useLanguage, type Lang } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
-import { ApiErrorBanner, useConfirm, Field } from "./ui";
+import { ApiErrorBanner, useConfirm, Field, SearchInput } from "./ui";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-slate-100 placeholder-slate-400 transition-colors focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60";
@@ -259,14 +259,13 @@ export function VideosPanel() {
 
             {/* Búsqueda y orden (solo con los campos de la API). */}
             <div data-no-swipe className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
-              <input
+              <SearchInput
                 aria-label={t.videos.searchAria}
                 className={inputCls}
                 placeholder={t.videos.searchPlaceholder}
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={setSearch}
                 maxLength={200}
-                autoComplete="off"
               />
               <label className="flex items-center gap-2 text-sm text-slate-300">
                 <span className="sr-only">{t.videos.sortAria}</span>

@@ -178,6 +178,14 @@
 // (la lista muestra nombres y progreso por contacto) y guardar el
 // brief desde el portal también (misma fila), como las facturas
 // invalidan BI.
+// Excepción desde 2026-12-23: los comentarios de Inicio en
+// lib/api/inicio.ts — mismas filas para todo lector autenticado,
+// abrir/cerrar el hilo re-pedía la lista en cada apertura; el
+// backend NO les pone Cache-Control y solo aplica este memo, que se
+// vacía al cambiar el token. Crear o borrar un comentario invalida
+// el prefijo /api/inicio/posts/ (con barra final, no toca la lista
+// de posts); un comentario de otra persona puede tardar hasta 60 s
+// en verse, el mismo margen ya aceptado en las demás listas.
 // Talento y
 // Planillas devuelven [] para prueba y la lista completa para admin,
 // pero el memo vive en el navegador de una sola sesión y se vacía al

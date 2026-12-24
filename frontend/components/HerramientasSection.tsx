@@ -43,6 +43,7 @@ import {
   type HerramientaId,
 } from "../lib/herramientas";
 import { PLAN_CARD_IDS, PLAN_FEATURE_KEYS, PLAN_KEYS, planNameForKey } from "../lib/planes";
+import { CLIENTES_REALES, OBJETIVOS, TOOL_META, type Objetivo } from "../lib/portfolioGrid";
 import { SimSeal } from "./SimSeal";
 
 /** Normaliza para el buscador (patrón ModuleNav): minúsculas, sin acentos. */
@@ -70,6 +71,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
   const l = t.landing;
   const p = t.planes;
   const [category, setCategory] = useState<HerramientaCategoria | "todas">("todas");
+  const [objetivo, setObjetivo] = useState<Objetivo | "todos">("todos");
   const [query, setQuery] = useState("");
 
   // Títulos reales por herramienta (explícitos, sin acceso dinámico):
@@ -181,16 +183,22 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
     [l],
   );
 
+  const objetivoTitle: Record<Objetivo, string> = useMemo(
+    () => ({ abrir: h.objAbrir, fondos: h.objFondos, deudas: h.objDeudas, vender: h.objVender, gestionar: h.objGestionar }),
+    [h],
+  );
+
   // 39 herramientas: el filtrado es trivial, sin memoizar.
   const q = norm(query.trim());
   const filtered = useMemo(() => {
-    if (!q) return category === "todas" ? HERRAMIENTAS : HERRAMIENTAS.filter((tool) => tool.categoria === category);
     return HERRAMIENTAS.filter((tool) => {
       if (category !== "todas" && tool.categoria !== category) return false;
+      if (objetivo !== "todos" && TOOL_META[tool.id].objetivo !== objetivo) return false;
+      if (!q) return true;
       const haystack = norm(`${titles[tool.id]} ${texts[tool.id].desc} ${categoryTitle[tool.categoria]}`);
       return haystack.includes(q);
     });
-  }, [q, category, titles, texts, categoryTitle]);
+  }, [q, category, objetivo, titles, texts, categoryTitle]);
 
   const openAsistente = () => {
     window.dispatchEvent(new CustomEvent(OPEN_ASISTENTE_EVENT));
@@ -255,6 +263,15 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
             </button>
           ))}
         </div>
+        <div role="group" aria-label={h.objFilterAria} className="flex flex-wrap gap-2">
+          {OBJETIVOS.map((obj) => (
+            <button key={obj} type="button" aria-pressed={objetivo === obj}
+              onClick={() => setObjetivo(objetivo === obj ? "todos" : obj)}
+              className={`inline-flex min-h-[44px] items-center rounded-full border px-4 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60 ${objetivo === obj ? "border-amber-400 bg-amber-400 text-slate-900" : "border-white/10 bg-white/[0.03] text-slate-200 hover:border-amber-400/40"}`}>
+              {objetivoTitle[obj]}
+            </button>
+          ))}
+        </div>
         <label className="sr-only" htmlFor="herramientas-buscar">
           {h.searchAria}
         </label>
@@ -275,7 +292,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
           {h.noResults}
         </p>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {filtered.map((tool: HerramientaDef) => {
             // featureKey null = acceso libre sin plan asignado todavía
             // (solo Envíos, prototipo 2026-11-25): badge «Acceso libre»,
@@ -308,7 +325,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
               <article
                 key={tool.id}
                 aria-label={`${titles[tool.id]} — ${badge}`}
-                className="premium-card premium-card-hover flex flex-col p-5"
+                className="premium-card premium-card-hover flex flex-col p-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   {/* Estética 2026-12-03 (S14): sin ícono de categoría —
@@ -322,7 +339,8 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
                   )}
                 </div>
                 <h3 className="mt-3 text-lg font-bold text-slate-50">{titles[tool.id]}</h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-400">{texts[tool.id].desc}</p>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-400 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3] overflow-hidden">{texts[tool.id].desc}</p>
+                <p className="mt-2 text-xs font-semibold text-slate-400">{objetivoTitle[TOOL_META[tool.id].objetivo]} · {h.minutosLabel.replace("{n}", String(TOOL_META[tool.id].minutos))}</p>
                 {tool.categoria === "invierte" && (
                   <div className="mt-3">
                     <SimSeal />
@@ -373,6 +391,18 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
           clientes, sin testimonios, sin cifras. BLOQUEADOR P0 (plan D-3): /contacto hoy no tiene
           formulario ni datos de contacto — la banda se construye pero
           NO se publica hasta resolverlo. */}
+      {/* Muro de confianza honesto (2026-12-23): clientes reales de
+          diseño, solo nombres; sin testimonios ni cifras inventadas. */}
+      <section aria-label={h.muroTitle} className="mt-10">
+        <div className="fintech-section-head"><h3 className="fintech-h2">{h.muroTitle}</h3></div>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">{h.muroDesc}</p>
+        <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {CLIENTES_REALES.map((nombre) => (
+            <p key={nombre} className="premium-card flex min-h-[72px] items-center justify-center p-4 text-center text-base font-bold text-slate-50">{nombre}</p>
+          ))}
+        </div>
+      </section>
+
       <section aria-label={h.serviciosTitle} className="mt-8">
         <div className="fintech-section-head"><h3 className="fintech-h2">{h.serviciosTitle}</h3></div>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">{h.serviciosIntro}</p>
