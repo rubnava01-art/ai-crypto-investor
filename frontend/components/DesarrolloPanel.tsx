@@ -11,7 +11,7 @@ import {
   type MeResponse,
 } from "../lib/api";
 import { Panel } from "./Panel";
-import { useConfirm, Field } from "./ui";
+import { useConfirm, Field, SearchInput } from "./ui";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { matchesDesarrolloSearch } from "../lib/desarrolloSearch";
@@ -299,7 +299,7 @@ export function DesarrolloPanel() {
       <div className="mt-4 space-y-3 border-t border-zinc-800 pt-3">
         {projects !== null && projects.length > 0 && (
           <div className="flex flex-wrap items-end gap-3">
-            <Field label={t.desarrollo.searchAria} className="min-w-[220px] flex-1"><input aria-label={t.desarrollo.searchAria} className={inputCls} placeholder={t.desarrollo.searchPlaceholder} value={search} onChange={(e) => setSearch(e.target.value)} /></Field>
+            <Field label={t.desarrollo.searchAria} className="min-w-[220px] flex-1"><SearchInput aria-label={t.desarrollo.searchAria} className={inputCls} placeholder={t.desarrollo.searchPlaceholder} value={search} onChange={setSearch} /></Field>
             <label className="flex items-center gap-2 text-sm text-zinc-400">
               {t.desarrollo.stageLabel}
               <select className={inputCls} style={{ width: "auto" }} value={stageFilter} onChange={(e) => setStageFilter(e.target.value as DigitalStage | "")} aria-label={t.desarrollo.filterStageAria}>

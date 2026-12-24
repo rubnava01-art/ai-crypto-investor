@@ -29,29 +29,29 @@ function LeccionMuestra({ leccion }: { leccion: DiplomadoLeccion }) {
   const [abierta, setAbierta] = useState(false);
   const texto = lang === "en" ? leccion.en : leccion.es;
   return (
-    <li className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3">
+    <li className="rounded-xl border border-zinc-800 bg-slate-900/60 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="min-w-0 flex-1 text-sm font-semibold text-zinc-100">{texto.titulo}</span>
-        <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-300">
+        <span className="min-w-0 flex-1 text-sm font-semibold text-slate-100">{texto.titulo}</span>
+        <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300">
           {d.minutos.replace("{n}", String(leccion.minutos))}
         </span>
         <button
           type="button"
           onClick={() => setAbierta((v) => !v)}
           aria-expanded={abierta}
-          className="inline-flex min-h-[44px] items-center rounded-lg border border-fuchsia-800/70 px-3.5 py-2 text-xs font-semibold text-fuchsia-200 hover:bg-fuchsia-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+          className="inline-flex min-h-[44px] items-center rounded-lg border border-amber-400/40 px-3.5 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
         >
           {abierta ? d.ocultarLeccion : d.verLeccion}
         </button>
       </div>
       {abierta && (
-        <div className="mt-3 space-y-3 text-sm leading-relaxed text-zinc-300">
+        <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-300">
           <p>
-            <strong className="text-zinc-100">{d.objetivo}: </strong>
+            <strong className="text-slate-100">{d.objetivo}: </strong>
             {texto.objetivo}
           </p>
           <div>
-            <p className="font-semibold text-zinc-100">{d.conceptos}</p>
+            <p className="font-semibold text-slate-100">{d.conceptos}</p>
             <ul className="mt-1 list-disc space-y-1 pl-5">
               {texto.conceptos.map((c) => (
                 <li key={c}>{c}</li>
@@ -59,16 +59,16 @@ function LeccionMuestra({ leccion }: { leccion: DiplomadoLeccion }) {
             </ul>
           </div>
           <p>
-            <strong className="text-zinc-100">{d.estrategia}: </strong>
+            <strong className="text-slate-100">{d.estrategia}: </strong>
             {texto.estrategia}
           </p>
           <p>
-            <strong className="text-zinc-100">{d.reto}: </strong>
+            <strong className="text-slate-100">{d.reto}: </strong>
             {texto.reto}
           </p>
           {leccion.videos.length > 0 && (
             <div>
-              <p className="font-semibold text-zinc-100">{d.videos}</p>
+              <p className="font-semibold text-slate-100">{d.videos}</p>
               <ul className="mt-1 space-y-1">
                 {leccion.videos.map((v) => (
                   <li key={v.url}>
@@ -76,7 +76,7 @@ function LeccionMuestra({ leccion }: { leccion: DiplomadoLeccion }) {
                       href={v.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center font-semibold text-fuchsia-300 hover:text-fuchsia-200"
+                      className="inline-flex min-h-[44px] items-center font-semibold text-amber-300 hover:text-amber-200"
                     >
                       {d.verVideo} {v.titulo}
                     </a>
@@ -164,16 +164,16 @@ export function MuestraDiplomadoPanel() {
       <p className="mb-4">
         <Link
           href="/estudiar/diplomado"
-          className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+          className="inline-flex min-h-[44px] items-center rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
         >
           ← {d.muestraVolver}
         </Link>
       </p>
-      <span className="rounded-full bg-fuchsia-500/15 px-2.5 py-1 text-xs font-semibold text-fuchsia-300">
+      <span className="rounded-full bg-amber-400/15 px-2.5 py-1 text-xs font-semibold text-amber-300">
         {d.muestraBadge}
       </span>
       <h1 className="mt-3 text-2xl font-bold tracking-tight text-zinc-50">{d.muestraTitulo}</h1>
-      <p className="mt-2 text-sm leading-relaxed text-zinc-300">{d.muestraIntro}</p>
+      <p className="mt-2 text-sm leading-relaxed text-slate-300">{d.muestraIntro}</p>
       <p className="mt-2 text-sm leading-relaxed text-zinc-400">{d.muestraIncluye}</p>
       <p className="mt-1 text-xs leading-relaxed text-zinc-400">{d.muestraNoIncluye}</p>
 
@@ -181,7 +181,7 @@ export function MuestraDiplomadoPanel() {
         <p
           role="status"
           aria-live="polite"
-          className="mt-5 rounded-2xl border border-zinc-800 bg-zinc-950/40 p-4 text-sm font-semibold text-zinc-200"
+          className="mt-5 rounded-2xl border border-zinc-800 bg-zinc-950/40 p-4 text-sm font-semibold text-slate-200"
         >
           {d.muestraDesbloqueando}
         </p>
@@ -193,7 +193,7 @@ export function MuestraDiplomadoPanel() {
             void desbloquear();
           }}
         >
-          <label htmlFor="muestra-codigo" className="text-sm font-semibold text-zinc-100">
+          <label htmlFor="muestra-codigo" className="text-sm font-semibold text-slate-100">
             {d.muestraCodigoLabel}
           </label>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row">
@@ -204,12 +204,12 @@ export function MuestraDiplomadoPanel() {
               onChange={(e) => setCodigo(e.target.value)}
               placeholder={d.muestraCodigoPlaceholder}
               autoComplete="off"
-              className="min-h-[44px] flex-1 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500/60"
+              className="min-h-[44px] flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
             />
             <button
               type="submit"
               disabled={enviando || !codigo.trim()}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-fuchsia-700 px-4 py-2 text-sm font-semibold text-white hover:bg-fuchsia-800 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
             >
               {enviando ? d.muestraDesbloqueando : d.muestraDesbloquear}
             </button>
@@ -249,23 +249,23 @@ export function MuestraDiplomadoPanel() {
           {temarioMuestra().map((m) => (
             <li
               key={m.id}
-              className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3"
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-800 bg-slate-900/60 p-3"
             >
               {!m.esMuestra && (
                 <span aria-hidden="true" className="text-sm">
                   🔒
                 </span>
               )}
-              <span className="min-w-0 flex-1 text-sm font-semibold text-zinc-100">
+              <span className="min-w-0 flex-1 text-sm font-semibold text-slate-100">
                 {lang === "en" ? m.en.titulo : m.es.titulo}
               </span>
-              <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-300">
+              <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300">
                 {d.muestraTemarioResumen
                   .replace("{lecciones}", String(m.lecciones))
                   .replace("{minutos}", String(m.minutos))}
               </span>
               {m.esMuestra ? (
-                <span className="rounded-full bg-fuchsia-500/15 px-2 py-0.5 text-xs font-semibold text-fuchsia-300">
+                <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-semibold text-amber-300">
                   {d.muestraTemarioGratis}
                 </span>
               ) : (
@@ -278,25 +278,25 @@ export function MuestraDiplomadoPanel() {
         </ul>
       </section>
 
-      <section className="mt-6 rounded-2xl border border-fuchsia-900/40 bg-fuchsia-950/20 p-4">
-        <p className="text-sm leading-relaxed text-zinc-200">{d.muestraCtaNota}</p>
+      <section className="mt-6 rounded-2xl border border-amber-400/30 bg-amber-400/5 p-4">
+        <p className="text-sm leading-relaxed text-slate-200">{d.muestraCtaNota}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <a
             href={DIPLOMADO_SQUARE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center rounded-lg bg-fuchsia-700 px-4 py-2 text-sm font-semibold text-white hover:bg-fuchsia-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+            className="inline-flex min-h-[44px] items-center rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           >
             {d.muestraCtaComprar}
           </a>
           <Link
             href="/tienda/diplomado-inteligencia-artificial"
-            className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-200 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           >
             {d.muestraVerFicha}
           </Link>
         </div>
-        <p className="mt-3 text-xs font-semibold leading-relaxed text-zinc-300">
+        <p className="mt-3 text-xs font-semibold leading-relaxed text-slate-300">
           {d.muestraPagoSeguro}
         </p>
         <p className="mt-2 text-xs leading-relaxed text-zinc-400">{d.muestraHonesto}</p>

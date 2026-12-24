@@ -10,7 +10,7 @@ import { Skeleton, ListSkeleton } from "./Skeleton";
 import { MetricCard } from "./MetricCard";
 import { useAsyncLoad, useCancelled } from "../lib/useLoad";
 import { useMeProfile } from "../lib/useMeProfile";
-import { ApiErrorBanner, LoadMore, useConfirm, Field } from "./ui";
+import { ApiErrorBanner, LoadMore, useConfirm, Field, SearchInput } from "./ui";
 
 const inputCls =
   "w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-slate-100 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950";
@@ -288,8 +288,8 @@ export function InicioPanel() {
       {postsError ? <ApiErrorBanner error={postsError} t={t} onRetry={postsLoad.reload} /> : null}
       {items.length > 0 && (
         <Field label={t.inicio.searchAria}>
-          <input className={inputCls} placeholder={t.inicio.searchPlaceholder} value={query}
-            onChange={(e) => setQuery(e.target.value)} aria-label={t.inicio.searchAria} />
+          <SearchInput className={inputCls} placeholder={t.inicio.searchPlaceholder} value={query}
+            onChange={setQuery} aria-label={t.inicio.searchAria} />
         </Field>
       )}
       <div className="mt-4 border-t border-zinc-800 pt-3">

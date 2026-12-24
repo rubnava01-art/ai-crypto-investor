@@ -6,6 +6,7 @@ import { Panel } from "./Panel";
 import { useLanguage } from "../lib/i18n";
 import { ApiErrorBanner, LoadMore, useConfirm } from "./ui";
 import { useCancelled } from "../lib/useLoad";
+import { sameChatMessages } from "../lib/chatMessages";
 
 const inputCls =
   "w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-2 focus-visible:ring-emerald-500/40";
@@ -36,11 +37,19 @@ export function ChatPanel() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const firstLoad = useRef(true);
 
+  // Velocidad (2026-12-24): el sondeo silencioso no se solapa consigo
+  // mismo (en Render lento, un sondeo cada 5 s apilaba peticiones) y
+  // una respuesta sin cambios conserva la lista anterior, así React
+  // no re-renderiza los mensajes visibles cada 5 s. La carga no
+  // silenciosa (abrir, enviar) nunca se salta.
+  const loadingRef = useRef(false);
   const load = useCallback(async (silent: boolean) => {
+    if (silent && loadingRef.current) return;
+    loadingRef.current = true;
     try {
       const data = await api.listChatMessages();
       if (isCancelled()) return;
-      setRows(data);
+      setRows((prev) => (sameChatMessages(prev, data) ? prev : data));
       setLoadError(null);
       if (!silent) {
         requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }));
@@ -48,6 +57,8 @@ export function ChatPanel() {
     } catch (e) {
       if (isCancelled()) return;
       if (!silent) setLoadError(e);
+    } finally {
+      loadingRef.current = false;
     }
   }, [isCancelled]);
 

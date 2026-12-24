@@ -257,19 +257,19 @@ export function Landing() {
           <div className="fintech-section-head">
             <h2 className="fintech-h2">{l.modulesTitle}</h2>
           </div>
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {pillars.map((pillar) => (
-              <article key={pillar.id} id={pillar.id} aria-label={pillar.title} className="premium-card premium-card-hover group flex scroll-mt-20 flex-col p-6">
+              <article key={pillar.id} id={pillar.id} aria-label={pillar.title} className="premium-card premium-card-hover group flex scroll-mt-20 flex-col p-4 sm:p-6">
                 <div className="flex items-center gap-3">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/20">
                     <PillarIcon kind={pillar.icon} />
                   </span>
                   <div className="min-w-0">
                     <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">{pillar.brand}</p>
-                    <h3 className="text-lg font-bold leading-tight text-slate-50">{pillar.title}</h3>
+                    <h3 className="text-base font-bold leading-tight text-slate-50 sm:text-lg">{pillar.title}</h3>
                   </div>
                 </div>
-                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-slate-400">{pillar.desc}</p>
+                <p className="mt-2.5 flex-1 text-[13px] leading-relaxed text-slate-400 sm:text-sm">{pillar.desc}</p>
                 <Link
                   href={pillar.href}
                   className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-lg px-2 py-2 text-sm font-semibold text-blue-400 transition-colors hover:text-blue-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
@@ -497,7 +497,7 @@ export function Landing() {
           el cierre ni el footer al llegar al final. */}
       {showStickyCta && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800/80 bg-fintech-header/95 backdrop-blur sm:hidden">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5">
             <p className="min-w-0 text-xs leading-snug text-slate-400">
               {p.trialBadge}, {p.nameEsencial} {p.priceEsencial}
               {p.perMonth}

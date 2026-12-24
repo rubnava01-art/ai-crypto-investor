@@ -92,7 +92,7 @@ export function TiendaCard({ p, priority = false }: { p: TiendaProduct; priority
           )}
         </div>
         <h3 className="mt-2 text-base font-bold leading-snug text-zinc-50">
-          <Link href={`/tienda/${p.slug}`} className="flex min-h-[44px] items-center hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+          <Link href={`/tienda/${p.slug}`} className="flex min-h-[44px] items-center hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60">
             {p.name}
           </Link>
         </h3>
@@ -125,21 +125,21 @@ export function TiendaCard({ p, priority = false }: { p: TiendaProduct; priority
                   href={cta.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="fintech-btn fintech-btn-primary flex-1 px-4 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  className="fintech-btn fintech-btn-primary flex-1 px-4 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                 >
                   {r.buyCta}
                 </a>
               ) : (
                 <Link
                   href={cta.href}
-                  className="fintech-btn fintech-btn-primary flex-1 px-4 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  className="fintech-btn fintech-btn-primary flex-1 px-4 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                 >
                   {cta.buy ? r.buyCta : r.quoteCta}
                 </Link>
               )}
               <Link
                 href={`/tienda/${p.slug}`}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-zinc-700 px-4 py-2.5 text-sm font-semibold text-zinc-200 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
               >
                 {r.viewDetails}
               </Link>

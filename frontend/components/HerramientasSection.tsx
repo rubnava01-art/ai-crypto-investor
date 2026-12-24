@@ -322,7 +322,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
           {h.noResults}
         </p>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {filtered.map((tool: HerramientaDef) => {
             // featureKey null = acceso libre sin plan asignado todavía
             // (solo Envíos, prototipo 2026-11-25): badge «Acceso libre»,
@@ -355,7 +355,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
               <article
                 key={tool.id}
                 aria-label={`${titles[tool.id]} — ${badge}`}
-                className="premium-card premium-card-hover flex flex-col p-4"
+                className="premium-card premium-card-hover flex flex-col p-3.5 sm:p-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   {/* Estética 2026-12-03 (S14): sin ícono de categoría —

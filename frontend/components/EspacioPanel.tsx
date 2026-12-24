@@ -6,7 +6,7 @@ import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { AmbientSound } from "./AmbientSound";
 import { Panel } from "./Panel";
-import { useConfirm, Field } from "./ui";
+import { useConfirm, Field, SearchInput } from "./ui";
 
 const inputCls =
   "w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950";
@@ -303,14 +303,12 @@ function RevelationsPanel({ isAdmin }: { isAdmin: boolean }) {
         {rows !== null && rows.length > 0 && (
           <div className="mb-3">
             <Field label={t.espacio.searchAria}>
-              <input
+              <SearchInput
                 className={inputCls}
-                type="search"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={setSearch}
                 placeholder={t.espacio.searchPlaceholder}
                 aria-label={t.espacio.searchAria}
-                autoComplete="off"
               />
             </Field>
           </div>

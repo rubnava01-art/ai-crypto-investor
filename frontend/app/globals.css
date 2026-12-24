@@ -967,3 +967,38 @@ input[type="radio"] {
     transition: none !important;
   }
 }
+
+/* Presentación profesional (2026-12-24, orden de Rubén: mejorar
+ * presentación + ajustar toda la SPA): consistencia navy/dorado y
+ * legibilidad en 390px sin tocar copy ni comportamiento. */
+html {
+  scroll-padding-top: 5rem; /* anclas no quedan bajo la nav fija */
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  overflow-x: clip; /* cero scroll horizontal accidental en móvil */
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3 {
+  text-wrap: balance; /* titulares sin viudas de una palabra */
+}
+p {
+  text-wrap: pretty;
+}
+::selection {
+  background: rgb(245 158 11 / 0.45); /* dorado de marca */
+  color: #030712;
+}
+:focus-visible {
+  outline-color: #fbbf24; /* foco dorado, visible sobre navy */
+}
+img, video {
+  max-width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

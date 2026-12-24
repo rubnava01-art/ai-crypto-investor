@@ -14,6 +14,7 @@ import { useLanguage } from "../lib/i18n";
 import { useAsyncLoad, useCancelled } from "../lib/useLoad";
 import { useMeProfile } from "../lib/useMeProfile";
 import { ApiErrorBanner, copyTextWithFallback, isAdminOnlyForbidden, Field } from "./ui";
+import { matchesCampaignSearch, matchesReferralSearch } from "../lib/referidosSearch";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
@@ -69,7 +70,10 @@ const emptyReferralForm: ReferralForm = {
 };
 
 export function ReferidosPanel() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const locale = lang === "en" ? "en-US" : "es-MX";
+  const fmtDate = (iso: string | null) =>
+    iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : null;
   const campaignStatuses: { value: ReferralCampaignStatus; label: string }[] = [
     { value: "active", label: t.referidos.campaignActive },
     { value: "paused", label: t.referidos.campaignPaused },
@@ -114,10 +118,10 @@ export function ReferidosPanel() {
       return (campaigns ?? []).filter((c) => {
         if (campaignStatusFilter && c.status !== campaignStatusFilter) return false;
         if (!q) return true;
-        return [c.name, c.share_code, c.reward_note, c.business_name ?? ""].join(" ").toLowerCase().includes(q);
+        return matchesCampaignSearch(c, q, { statusLabel: campaignStatusLabel(c.status), rewardLabel: rewardLabel(c), fmtDate });
       });
     },
-    [campaigns, campaignStatusFilter, campaignSearch],
+    [campaigns, campaignStatusFilter, campaignSearch, t],
   );
   const filteringCampaigns = campaignStatusFilter !== "" || campaignSearch.trim() !== "";
   const [referralsError, setReferralsError] = useState<unknown>(null);
@@ -173,10 +177,10 @@ export function ReferidosPanel() {
       return (referrals ?? []).filter((r) => {
         if (statusFilter && r.status !== statusFilter) return false;
         if (!q) return true;
-        return [r.referrer_name, r.referrer_contact, r.referred_name, r.referred_contact, r.code, r.notes ?? ""].join(" ").toLowerCase().includes(q);
+        return matchesReferralSearch(r, q, { statusLabel: referralStatusLabel(r.status), fmtDate });
       });
     },
-    [referrals, statusFilter, referralSearch],
+    [referrals, statusFilter, referralSearch, t],
   );
   const filteringReferrals = statusFilter !== "" || referralSearch.trim() !== "";
 

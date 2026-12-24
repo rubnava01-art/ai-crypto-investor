@@ -48,7 +48,7 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
     <div>
       <Link
         href="/tienda"
-        className="inline-flex min-h-[44px] items-center text-sm font-semibold text-emerald-400 hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+        className="inline-flex min-h-[44px] items-center text-sm font-semibold text-amber-300 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
       >
         ← {r.backToStore}
       </Link>
@@ -70,7 +70,7 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
               className="aspect-[16/10] w-full rounded-fintech-lg border border-slate-800 object-cover shadow-fintech-md"
             />
           ) : (
-            <div className="flex aspect-[16/10] w-full items-center justify-center rounded-xl border border-dashed border-zinc-700 bg-zinc-900/60">
+            <div className="flex aspect-[16/10] w-full items-center justify-center rounded-xl border border-dashed border-slate-700 bg-zinc-900/60">
               <span className="text-xs font-semibold uppercase tracking-[0.15em] text-zinc-500">
                 {product.type === "servicio" ? r.serviceBadge : r.productBadge}
               </span>
@@ -85,7 +85,7 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
                   onClick={() => { setMainIdx(i); setImgError(false); }}
                   aria-pressed={i === mainIdx}
                   aria-label={`${product.name} — ${i + 1}`}
-                  className={`overflow-hidden rounded-lg border-2 ${i === mainIdx ? "border-emerald-500" : "border-zinc-700"} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60`}
+                  className={`overflow-hidden rounded-lg border-2 ${i === mainIdx ? "border-emerald-500" : "border-slate-700"} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={src} alt="" width={96} height={64} loading="lazy" decoding="async" className="h-16 w-24 object-cover" />
@@ -128,14 +128,14 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
                     href={cta.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="fintech-btn fintech-btn-primary px-6 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                    className="fintech-btn fintech-btn-primary px-6 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                   >
                     {extLabel} ↗
                   </a>
                 ) : (
                   <Link
                     href={cta.href}
-                    className="fintech-btn fintech-btn-primary px-6 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                    className="fintech-btn fintech-btn-primary px-6 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                   >
                     {cta.buy ? r.buyCta : r.quoteCta}
                   </Link>
@@ -143,7 +143,7 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
                 {cta.external ? (
                   <Link
                     href={`/contacto?producto=${encodeURIComponent(product.slug)}`}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-zinc-700 px-5 py-3 text-sm font-semibold text-zinc-200 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-700 px-5 py-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                   >
                     {r.contactQuestions}
                   </Link>
@@ -153,7 +153,7 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
                       href={product.external_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-zinc-700 px-5 py-3 text-sm font-semibold text-zinc-200 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-700 px-5 py-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                     >
                       {extLabel} ↗
                     </a>
@@ -169,7 +169,7 @@ export function TiendaDetail({ product, related }: { product: TiendaProduct; rel
             <p className="mt-3">
               <Link
                 href="/estudiar/diplomado/muestra?code=MUESTRA2026"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-fuchsia-800/70 px-5 py-3 text-sm font-semibold text-fuchsia-200 transition-colors hover:bg-fuchsia-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-amber-400/40 px-5 py-3 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
               >
                 {t.diplomado.muestraCta}
               </Link>
