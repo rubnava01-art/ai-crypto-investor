@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import { PublicNav } from "./PublicNav";
 import { HERRAMIENTAS_COUNT } from "../lib/herramientas-count";
@@ -123,24 +123,7 @@ export function Landing() {
   const { t } = useLanguage();
   const l = t.landing;
   const p = t.planes;
-  // CTA sticky discreto solo en móvil, visible cuando el héroe ya
-  // quedó arriba (el visitante que baja hasta los planes no tiene
-  // que subir a buscar un CTA).
-  const heroRef = useRef<HTMLElement | null>(null);
-  const [showStickyCta, setShowStickyCta] = useState(false);
-  // Master 2026-12-18: IntersectionObserver en vez de listener de
-  // scroll — el navegador avisa solo cuando el héroe sale de
-  // pantalla, sin re-render por cada evento de desplazamiento.
-  useEffect(() => {
-    const el = heroRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
-      ([entry]) => setShowStickyCta(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-      { threshold: 0 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  // Acceso #134: barra móvil siempre visible (muestra + registro).
   // Los 4 pilares del ecosistema, una sola vez, con marca en inglés
   // (INVEST / LEARN / CREATE / MANAGE) y texto traducido. Master
   // 2026-12-18 (menos fricción): tres pilares aterrizan en valor
@@ -222,7 +205,7 @@ export function Landing() {
         {/* Héroe de gestión profesional con IA: promesa, tagline y
             doble CTA (registro protagonista + muestra gratis del
             Diplomado). Sin otros CTA en el héroe que compitan. */}
-        <section ref={heroRef}>
+        <section>
           {guestExpired && (
             <div role="status" className="mb-4 rounded-xl border border-amber-700/60 bg-amber-500/10 px-4 py-3.5 text-sm leading-relaxed text-amber-300">
               {t.guest.expired}{" "}
@@ -495,19 +478,16 @@ export function Landing() {
       {/* CTA sticky discreto solo en móvil, tras pasar el héroe. La
           raíz lleva pb-20 en móvil para que esta barra fija no tape
           el cierre ni el footer al llegar al final. */}
-      {showStickyCta && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800/80 bg-fintech-header/95 backdrop-blur sm:hidden">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5">
-            <p className="min-w-0 text-xs leading-snug text-slate-400">
-              {p.trialBadge}, {p.nameEsencial} {p.priceEsencial}
-              {p.perMonth}
-            </p>
-            <Link href="/login?mode=register" className="fintech-btn fintech-btn-primary shrink-0 px-4 py-2.5 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">
-              {l.ctaStartFree}
-            </Link>
-          </div>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800/80 bg-fintech-header/95 backdrop-blur sm:hidden">
+        <div className="mx-auto flex max-w-6xl gap-2 px-4 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5">
+          <Link href="/estudiar/diplomado/muestra?code=MUESTRA2026" className="fintech-btn flex min-h-[44px] flex-1 items-center justify-center px-3 py-2.5 text-sm font-bold text-amber-200 ring-1 ring-amber-400/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70">
+            {l.ctaMuestraGratis}
+          </Link>
+          <Link href="/login?mode=register" className="fintech-btn fintech-btn-primary flex min-h-[44px] flex-1 items-center justify-center px-3 py-2.5 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60">
+            {l.ctaStartFree}
+          </Link>
         </div>
-      )}
+      </div>
       <Footer />
     </div>
   );

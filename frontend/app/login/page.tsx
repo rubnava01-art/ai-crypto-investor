@@ -363,7 +363,7 @@ function LoginPageInner() {
     clearLoginError();
     setNotice(null);
     setRegisteredPlan(null);
-    const validationError = validateCredentials(username, password, false);
+    const validationError = validateCredentials(username.trim(), password, false);
     if (validationError) {
       setError(validationError);
       return;
@@ -373,8 +373,8 @@ function LoginPageInner() {
       setError(t.login.errorTotpRequired);
       return;
     }
-    lastLoginRef.current = { username, password };
-    await attemptLogin(username, password, totpStep ? code : undefined);
+    lastLoginRef.current = { username: username.trim(), password };
+    await attemptLogin(username.trim(), password, totpStep ? code : undefined);
   }
 
   // Reintento del login (F1-3): reenvía las credenciales ya escritas, sin
@@ -551,6 +551,7 @@ function LoginPageInner() {
               // primera letra en mayúscula y el login fallaba sin
               // explicación visible.
               autoCapitalize="none"
+              enterKeyHint="next"
               autoCorrect="off"
               spellCheck={false}
               placeholder={mode === "login" ? t.login.userOrEmailPlaceholder : t.login.userPlaceholder}
@@ -854,8 +855,11 @@ function LoginPageInner() {
           entra sin cuenta y sin volver al héroe; el botón enhebra
           ?next= (validado, con fragmento) y cae a /inicio sin destino
           válido. No toca el flujo entrar/registrarse de arriba. */}
-      <div className="relative mt-6 flex w-full max-w-sm justify-center">
+      <div className="relative mt-6 flex w-full max-w-sm flex-col items-center gap-2">
         <GuestTrialButton />
+        <Link href="/estudiar/diplomado/muestra?code=MUESTRA2026" className="inline-flex min-h-[44px] items-center px-3 py-2 text-sm font-bold text-amber-200 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60">
+          {t.landing.ctaMuestraGratis} →
+        </Link>
       </div>
 
       <p className="mt-6 flex items-center justify-center gap-1.5 text-xs font-medium text-slate-400">
