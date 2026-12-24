@@ -115,7 +115,15 @@ export function MuestraDiplomadoPanel() {
     setError(null);
     try {
       const r = await api.desbloquearMuestraDiplomado(limpio);
-      if (r.desbloqueado) setDesbloqueado(true);
+      if (r.desbloqueado) {
+        setDesbloqueado(true);
+        // Higiene (Nukitch 2026-12-23): el código ya cumplió; se
+        // retira de la URL para que no quede en historial ni se
+        // comparta por accidente al copiar el enlace.
+        if (window.location.search.includes("code=")) {
+          window.history.replaceState(null, "", window.location.pathname);
+        }
+      }
       else setError(d.muestraErrorCodigo);
     } catch (e) {
       if (e instanceof ApiError && e.status === 429) setError(d.muestraErrorLimite);

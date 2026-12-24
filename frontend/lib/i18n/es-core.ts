@@ -1973,6 +1973,7 @@ export const dictEsCore = {
   "servicioMarketingTitle": "Marketing digital",
   "servicioMarketingDesc": "Marketing digital para tu negocio: cuéntanos qué quieres lograr y te preparamos una propuesta.",
   "freeBadge": "Acceso libre",
+  "quickFree": "Gratis sin cuenta",
   "nuevaResultado": "Resultado",
   "nuevaCopiar": "Copiar",
   "nuevaCopiado": "Copiado",

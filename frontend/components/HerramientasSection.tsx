@@ -31,7 +31,7 @@
 //   (en el límite de su tarjeta); ninguna tarjeta promete ganancias.
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import { SERVICIO_CONTACTO_HREF, SERVICIOS_BANDA, type ContactoServicio } from "../lib/contacto";
 import {
@@ -73,6 +73,31 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
   const [category, setCategory] = useState<HerramientaCategoria | "todas">("todas");
   const [objetivo, setObjetivo] = useState<Objetivo | "todos">("todos");
   const [query, setQuery] = useState("");
+  const [soloGratis, setSoloGratis] = useState(false);
+  const urlSyncReady = useRef(false);
+  // Filtros en URL (2026-12-23, patrón f.inc/Gemini): enlace
+  // compartible ?cat=&obj=&q=&gratis=1; se lee al montar (sin
+  // useSearchParams, build estático intacto) y se refleja con
+  // replaceState, sin recargar ni ensuciar el historial.
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const cat = sp.get("cat"); const obj = sp.get("obj");
+    if (cat && (HERRAMIENTA_CATEGORIES as readonly string[]).includes(cat)) setCategory(cat as HerramientaCategoria);
+    if (obj && (OBJETIVOS as readonly string[]).includes(obj)) setObjetivo(obj as Objetivo);
+    const q0 = sp.get("q"); if (q0) setQuery(q0.slice(0, 80));
+    if (sp.get("gratis") === "1") setSoloGratis(true);
+    urlSyncReady.current = true;
+  }, []);
+  useEffect(() => {
+    if (!urlSyncReady.current) return;
+    const sp = new URLSearchParams();
+    if (category !== "todas") sp.set("cat", category);
+    if (objetivo !== "todos") sp.set("obj", objetivo);
+    if (query.trim()) sp.set("q", query.trim());
+    if (soloGratis) sp.set("gratis", "1");
+    const qs = sp.toString();
+    window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+  }, [category, objetivo, query, soloGratis]);
 
   // Títulos reales por herramienta (explícitos, sin acceso dinámico):
   // t.nav para los módulos, t.clases para las 6 de Clases, t.crear /
@@ -194,11 +219,12 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
     return HERRAMIENTAS.filter((tool) => {
       if (category !== "todas" && tool.categoria !== category) return false;
       if (objetivo !== "todos" && TOOL_META[tool.id].objetivo !== objetivo) return false;
+      if (soloGratis && !(tool.free && tool.href.startsWith("/herramientas/"))) return false;
       if (!q) return true;
       const haystack = norm(`${titles[tool.id]} ${texts[tool.id].desc} ${categoryTitle[tool.categoria]}`);
       return haystack.includes(q);
     });
-  }, [q, category, objetivo, titles, texts, categoryTitle]);
+  }, [q, category, objetivo, soloGratis, titles, texts, categoryTitle]);
 
   const openAsistente = () => {
     window.dispatchEvent(new CustomEvent(OPEN_ASISTENTE_EVENT));
@@ -263,6 +289,10 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
             </button>
           ))}
         </div>
+        <button type="button" aria-pressed={soloGratis} onClick={() => setSoloGratis((v) => !v)}
+          className={`inline-flex min-h-[44px] items-center rounded-full border px-4 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 ${soloGratis ? "border-emerald-400 bg-emerald-400 text-slate-900" : "border-white/10 bg-white/[0.03] text-slate-200 hover:border-emerald-400/40"}`}>
+          {h.quickFree}
+        </button>
         <div role="group" aria-label={h.objFilterAria} className="flex flex-wrap gap-2">
           {OBJETIVOS.map((obj) => (
             <button key={obj} type="button" aria-pressed={objetivo === obj}
