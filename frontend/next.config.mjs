@@ -9,6 +9,12 @@ const nextConfig = {
   experimental: {
     cpus: 1,
     webpackMemoryOptimizations: true,
+    // Velocidad #136 (2026-12-25): caché del router cliente — volver
+    // a una página ya visitada no repide su RSC al servidor durante
+    // 30 s (dinámicas) / 180 s (estáticas); navegación percibida
+    // instantánea sin servir datos de cuenta viejos más allá de eso.
+    staleTimes: { dynamic: 30, static: 180 },
+    optimizePackageImports: ["qrcode"],
   },
   // Fase 3 mejoras-v1, tarea 5: miniaturas de YouTube (i.ytimg.com,
   // host estable) servidas con next/image: el optimizador las pide en

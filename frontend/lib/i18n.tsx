@@ -48,17 +48,33 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [dictEsApp, setDictEsApp] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
+    // Velocidad #136 (2026-12-25): el diccionario de paneles
+    // autenticados (~149 KB fuente) ya no compite con el primer
+    // pintado de las páginas públicas: se pide en idle del navegador
+    // (o a los 1.5 s como máximo). Los paneles solo se montan tras
+    // resolver la sesión y el fallback EMPTY_NS cubre la espera.
     let cancelled = false;
-    import("./i18n/es-app")
-      .then((m) => {
-        if (!cancelled) setDictEsApp(m.dictEsApp as Record<string, unknown>);
-      })
-      .catch(() => {
-        // Sin chunk app: los paneles muestran "" hasta el próximo
-        // intento de navegación; el núcleo público nunca se rompe.
-      });
+    const load = () => {
+      import("./i18n/es-app")
+        .then((m) => {
+          if (!cancelled) setDictEsApp(m.dictEsApp as Record<string, unknown>);
+        })
+        .catch(() => {
+          // Sin chunk app: los paneles muestran "" hasta el próximo
+          // intento de navegación; el núcleo público nunca se rompe.
+        });
+    };
+    let idleId: number | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(load, { timeout: 1500 });
+    } else {
+      timer = setTimeout(load, 1500);
+    }
     return () => {
       cancelled = true;
+      if (idleId !== undefined) window.cancelIdleCallback?.(idleId);
+      if (timer !== undefined) clearTimeout(timer);
     };
   }, []);
 

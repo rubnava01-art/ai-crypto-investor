@@ -12,7 +12,7 @@ import {
 } from "../../lib/api";
 import { Panel } from "../Panel";
 import { EmptyState } from "../badges";
-import { ApiErrorBanner, Field, useConfirm } from "../ui";
+import { ApiErrorBanner, Field, SearchInput, useConfirm } from "../ui";
 import { useLanguage } from "../../lib/i18n";
 import { useAsyncLoad } from "../../lib/useLoad";
 import { PortalCampaigns } from "./PortalCampaigns";
@@ -137,12 +137,11 @@ function VinculosManager() {
               <>
               <div className="mb-3">
                 <Field label={t.portal.searchLinksAria}>
-                  <input
+                  <SearchInput
                     className={inputCls}
-                    type="search"
                     placeholder={t.portal.searchLinksPlaceholder}
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={setQuery}
                     aria-label={t.portal.searchLinksAria}
                   />
                 </Field>

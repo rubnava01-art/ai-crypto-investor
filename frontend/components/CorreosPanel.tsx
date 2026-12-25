@@ -12,7 +12,8 @@ import { EmptyState } from "./badges";
 import { ListSkeleton } from "./Skeleton";
 import { useLanguage, type Dictionary } from "../lib/i18n";
 import { useAsyncLoad, useCancelled } from "../lib/useLoad";
-import { ApiErrorBanner, copyTextWithFallback, isAdminOnlyForbidden, useConfirm, Field } from "./ui";
+import { ApiErrorBanner, copyTextWithFallback, isAdminOnlyForbidden, useConfirm, Field, SearchInput } from "./ui";
+import { matchesEmailLogSearch } from "../lib/correosSearch";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-cyan-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/60";
@@ -620,9 +621,12 @@ function LogsPanel({ isAdmin, refreshKey }: { isAdmin: boolean; refreshKey: numb
     const q = query.trim().toLowerCase();
     if (!q) return rows;
     return rows.filter((r) =>
-      [r.subject, r.contact_name, r.contact_email, r.template_name].join(" ").toLowerCase().includes(q),
+      matchesEmailLogSearch(r, q, {
+        statusLabel: r.status === "enviado" ? t.correos.sentLabel : t.correos.preparedLabel,
+        fmtDate: (iso) => fmtDate(iso, locale),
+      }),
     );
-  }, [rows, query]);
+  }, [rows, query, t, locale]);
   const searching = query.trim() !== "";
 
   const load = logsLoad.reload;
@@ -668,8 +672,8 @@ function LogsPanel({ isAdmin, refreshKey }: { isAdmin: boolean; refreshKey: numb
       </p>
       {rows.length > 0 && (
         <Field label={t.correos.logsSearchAria}>
-          <input className={inputCls} placeholder={t.correos.logsSearchPlaceholder} value={query}
-            onChange={(e) => setQuery(e.target.value)} aria-label={t.correos.logsSearchAria} />
+          <SearchInput className={inputCls} placeholder={t.correos.logsSearchPlaceholder} value={query}
+            onChange={setQuery} aria-label={t.correos.logsSearchAria} />
         </Field>
       )}
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}

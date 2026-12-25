@@ -14,7 +14,7 @@ import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { Skeleton } from "./Skeleton";
 import { EmptyState } from "./badges";
-import { ApiErrorBanner } from "./ui";
+import { ApiErrorBanner, SearchInput } from "./ui";
 import { TiendaCard } from "./TiendaCard";
 
 export function TiendaStorefront({
@@ -113,13 +113,11 @@ export function TiendaStorefront({
       <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
         <label className="block">
           <span className="sr-only">{r.searchAria}</span>
-          <input
+          <SearchInput
             aria-label={r.searchAria}
-            type="search"
             value={filter}
-            onChange={(e) => setFilter(e.target.value)}
+            onChange={setFilter}
             placeholder={r.searchPlaceholder}
-            autoComplete="off"
             className="fintech-input"
           />
         </label>

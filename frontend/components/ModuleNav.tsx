@@ -7,6 +7,7 @@ import { api } from "../lib/api";
 import { isGuest } from "../lib/api/client";
 import { GUEST_MODULES } from "../lib/api/guest";
 import { useLanguage } from "../lib/i18n";
+import { SearchInput } from "./ui";
 import {
   MODULES,
   KEY_BY_HREF,
@@ -278,11 +279,10 @@ export function ModuleNav() {
               escritorio, con el mismo query/matchesQuery — en el iPhone
               no había forma de buscar entre los 30 módulos. */}
           <div className="mb-3">
-            <input
+            <SearchInput
               data-no-swipe
-              type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={setQuery}
               placeholder={t.landing.modulesSearchPlaceholder}
               aria-label={t.landing.modulesSearchAria}
               className="fintech-input"
@@ -394,11 +394,10 @@ export function ModuleNav() {
           </p>
         )}
         <div className="mb-4">
-          <input
+          <SearchInput
             data-no-swipe
-            type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={setQuery}
             placeholder={t.landing.modulesSearchPlaceholder}
             aria-label={t.landing.modulesSearchAria}
             className="fintech-input max-w-sm"

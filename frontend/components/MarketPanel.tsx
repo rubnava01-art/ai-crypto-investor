@@ -7,6 +7,7 @@ import { Panel } from "./Panel";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { apiErrorText } from "./ui";
+import { applyLiveTick } from "../lib/marketTick";
 import { MetricCard } from "./MetricCard";
 import { SimulacionAviso } from "./SimulacionAviso";
 import { MetricCardSkeleton } from "./Skeleton";
@@ -142,7 +143,7 @@ export function MarketPanel() {
             const sym = PAIR_TO_SYMBOL[msg[3] as string];
             const price = parseFloat(msg[1]?.c?.[0]);
             if (sym && Number.isFinite(price)) {
-              setLive((prev) => ({ ...prev, [sym]: { price, at: Date.now() } }));
+              setLive((prev) => applyLiveTick(prev, sym, price, Date.now()));
             }
           }
         } catch {

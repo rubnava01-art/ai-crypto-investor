@@ -731,7 +731,7 @@ export const dictEsApp = {
   "emptyLogs": "Todavía no hay correos registrados.",
   "emptyFilteredLogs": "Ningún correo coincide con la búsqueda.",
   "logsSearchAria": "Buscar en el registro de correos",
-  "logsSearchPlaceholder": "Buscar por asunto, destinatario o plantilla…",
+  "logsSearchPlaceholder": "Buscar por asunto, destinatario, estado o fecha…",
   "noSubject": "(sin asunto)",
   "sentLabel": "Enviado",
   "preparedLabel": "Preparado",
