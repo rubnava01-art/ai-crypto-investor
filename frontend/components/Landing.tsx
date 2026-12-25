@@ -437,6 +437,17 @@ export function Landing() {
                 {l.founderCta}
                 <span aria-hidden="true">→</span>
               </Link>
+              {/* #135: entrevista real (Richard Taty, 22-dic) como
+                  confianza verificable; enlace externo, sin cifras. */}
+              <a
+                href="https://richardtaty.com/ruben-navarrete"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-7 ml-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2.5 text-sm font-bold text-amber-200 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
+              >
+                {l.founderInterviewCta}
+                <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </div>
         </section>

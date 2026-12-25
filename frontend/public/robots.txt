@@ -4,5 +4,17 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+# #135: pantallas de cuenta/app no son contenido público indexable.
+Disallow: /inicio
+Disallow: /perfil
+Disallow: /espacio
+Disallow: /chat
+Disallow: /crm
+Disallow: /facturas
+Disallow: /inventario
+Disallow: /planillas
+Disallow: /portal
+Disallow: /referidos
+Disallow: /login
 
 Sitemap: https://crypto-investor-web.onrender.com/sitemap.xml

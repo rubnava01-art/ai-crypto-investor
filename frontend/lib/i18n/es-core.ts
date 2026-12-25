@@ -1597,6 +1597,7 @@ export const dictEsCore = {
   "flagMexico": "México",
   "flagUsa": "Estados Unidos",
   "founderCta": "Conoce al fundador",
+    "founderInterviewCta": "Entrevista en podcast",
   "finalSteps": "Aprende. Crea. Experimenta. Construye.",
   "finalWelcome": "Bienvenido a GROW.",
   "planRecommended": "Recomendado",

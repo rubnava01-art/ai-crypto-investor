@@ -35,6 +35,10 @@ router = APIRouter(prefix="/api/diplomado/muestra", tags=["diplomado-muestra"])
 
 CODIGO_ENV = "MUESTRA_DIPLOMADO_CODIGO"
 CODIGO_DEFECTO = "MUESTRA2026"
+# Alias público (2026-12-24, orden de Rubén): la entrevista en
+# richardtaty.com/ruben-navarrete publica MUESTRAS2026 (con S);
+# se acepta como alias del mismo desbloqueo de solo Módulo 1.
+CODIGOS_ALIAS = ("MUESTRAS2026",)
 
 # Espejo del Módulo 1 de frontend/lib/diplomado.ts (fundamentos).
 MODULO_MUESTRA_ID = "fundamentos"
@@ -59,9 +63,11 @@ def _normalizar(codigo: str) -> str:
 
 
 def codigo_valido(codigo: str) -> bool:
-    return hmac.compare_digest(
-        _normalizar(codigo), _normalizar(codigo_vigente())
-    )
+    candidato = _normalizar(codigo)
+    valido = hmac.compare_digest(candidato, _normalizar(codigo_vigente()))
+    for alias in CODIGOS_ALIAS:
+        valido = hmac.compare_digest(candidato, alias) or valido
+    return valido
 
 
 @router.post("/desbloquear")

@@ -52,9 +52,9 @@ const jsonLd = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://crypto-investor-web.onrender.com"),
-  title: "Grow Business Platform — Invierte, estudia y crea",
+  title: "Grow Business Platform — Gestiona tu negocio con IA",
   description:
-    "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual. 14 días gratis, sin tarjeta y sin cobro automático.",
+    "Herramientas y formación práctica para administrar, vender y ordenar tu negocio con IA. 14 días gratis, sin tarjeta y sin cobro automático.",
   alternates: { canonical: "https://crypto-investor-web.onrender.com/" },
   // Favicon derivado del logo del proyecto (Fase 4, 2026-11-23):
   // icon.svg es el propio nest-logo.svg; favicon.png es su raster 180×180.
@@ -67,9 +67,9 @@ export const metadata: Metadata = {
     apple: [{ url: "/favicon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-    title: "Grow Business Platform — Invierte, estudia y crea",
+    title: "Grow Business Platform — Gestiona tu negocio con IA",
     description:
-      "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual. 14 días gratis, sin tarjeta y sin cobro automático.",
+      "Herramientas y formación práctica para administrar, vender y ordenar tu negocio con IA. 14 días gratis, sin tarjeta y sin cobro automático.",
     url: "https://crypto-investor-web.onrender.com",
     siteName: "Grow Business Platform",
     locale: "es_MX",
@@ -87,9 +87,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Grow Business Platform — Invierte, estudia y crea",
+    title: "Grow Business Platform — Gestiona tu negocio con IA",
     description:
-      "Clientes, facturas e inventario en un solo lugar, más una academia y un simulador de inversión con dinero virtual. 14 días gratis, sin tarjeta y sin cobro automático.",
+      "Herramientas y formación práctica para administrar, vender y ordenar tu negocio con IA. 14 días gratis, sin tarjeta y sin cobro automático.",
     images: ["/og.jpg"],
   },
   // Verificación de Search Console: solo se emite si el dueño define
@@ -102,6 +102,7 @@ export const viewport: Viewport = {
   // para que la app no parpadee en blanco al abrirla (optimización
   // 2026-11-06; sin cambios de UI ni textos nuevos).
   themeColor: "#030712",
+  colorScheme: "dark",
 };
 
 // F-1 (2026-11-14, Agente 2): Inter autoalojada con next/font/google
@@ -120,6 +121,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es-MX" className={`dark ${inter.variable}`}>
       <body className="min-h-dvh bg-fintech-bg text-zinc-100 antialiased">
+        {/* #135: preconnect al API (Render) para que login/muestra no
+            paguen DNS+TLS en el primer toque; sin datos ni cookies. */}
+        <link rel="preconnect" href="https://crypto-investor-api.onrender.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://crypto-investor-api.onrender.com" />
         {/* Sin pantalla de arranque a pantalla completa (2026-12-15):
             el BootShell tapaba el HTML inicial con "Cargando…" hasta
             hidratar y en el iPhone de Rubén la raíz se veía vacía

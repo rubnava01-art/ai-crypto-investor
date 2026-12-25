@@ -79,3 +79,16 @@ def test_codigo_valido_no_consume_presupuesto(client):
     for _ in range(8):
         r = client.post(URL, json={"codigo": "MUESTRA2026"})
         assert r.status_code == 200
+
+
+def test_alias_muestras2026_entrevista(client):
+    # Alias publicado en richardtaty.com (con S): mismo alcance.
+    assert codigo_valido("MUESTRAS2026")
+    assert codigo_valido(" muestras2026 ")
+    r = client.post(URL, json={"codigo": "MUESTRAS2026"})
+    assert r.status_code == 200, r.text
+    assert r.json()["certificado"] is False
+    assert r.json()["modulos_restantes"] == 5
+    # Abuso: variantes cercanas siguen 403.
+    for malo in ("MUESTRASS2026", "MUESTRA2027", "MUESTRAS202"):
+        assert client.post(URL, json={"codigo": malo}).status_code == 403
