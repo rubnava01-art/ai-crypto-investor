@@ -83,7 +83,7 @@ export function Hero({
           <img
             src={bgImage.src}
             srcSet={`${bgImage.srcSm} 800w, ${bgImage.src} 1600w`}
-            sizes="(max-width: 640px) 800px, 1600px"
+            sizes="100vw"
             alt=""
             aria-hidden="true"
             fetchPriority="high"

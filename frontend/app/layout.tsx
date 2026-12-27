@@ -115,6 +115,10 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   display: "swap",
+  // Velocidad #137: sin preload de la fuente (48,260 B br en vivo):
+  // el texto pinta con fallback ajustado y Inter entra con swap,
+  // sin competir con HTML/CSS/hero en el primer pintado.
+  preload: false,
   variable: "--font-inter",
 });
 export default function RootLayout({ children }: { children: React.ReactNode }) {
