@@ -278,7 +278,7 @@ input[type="file"]::file-selector-button:hover {
     color: #fff;
   }
   .fintech-btn-primary:hover:not(:disabled) {
-    background-color: var(--fintech-blue);
+    background-color: var(--fintech-blue-deep);
     box-shadow: var(--fintech-shadow-glow-blue);
   }
   .fintech-btn-success {
@@ -287,7 +287,7 @@ input[type="file"]::file-selector-button:hover {
     color: #fff;
   }
   .fintech-btn-success:hover:not(:disabled) {
-    background-color: var(--fintech-emerald);
+    background-color: var(--fintech-emerald-deep);
     box-shadow: var(--fintech-shadow-glow-emerald);
   }
   /* Acción de venta / peligro (2026-12-02, F18): par del success para
@@ -334,6 +334,10 @@ input[type="file"]::file-selector-button:hover {
     transition:
       border-color var(--fintech-duration) var(--fintech-ease),
       box-shadow var(--fintech-duration) var(--fintech-ease);
+  }
+  /* iOS Safari zoom: inputs <16px en móvil (control total 2026-12-29) */
+  @media (max-width: 639px) {
+    .fintech-input { font-size: 1rem; }
   }
   .fintech-input::placeholder {
     color: var(--fintech-text-muted);

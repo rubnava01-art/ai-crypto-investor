@@ -102,7 +102,7 @@ const nextConfig = {
             // Sigue en report-only: pasar a enforcing es decisión de
             // Rubén (protocolo §7); esto deja el inventario exacto.
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://crypto-investor-api.onrender.com http://localhost:8000 https://cdn.jsdelivr.net https://storage.googleapis.com; media-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://crypto-investor-api.onrender.com https://cdn.jsdelivr.net https://storage.googleapis.com; media-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
           },
         ],
       },

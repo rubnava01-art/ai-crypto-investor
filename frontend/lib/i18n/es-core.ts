@@ -23,7 +23,7 @@ export const dictEsCore = {
   },
   "herramientas": {
    "label": "Herramientas",
-   "hint": "40 herramientas gratis"
+   "hint": "40 herramientas"
   },
   "crear": {
    "label": "Crear",
@@ -1575,7 +1575,7 @@ export const dictEsCore = {
   "pillarLearnBrand": "LEARN",
   "pillarCreateBrand": "CREATE",
   "pillarManageBrand": "MANAGE",
-  "pillarsCta": "Ver las {count} herramientas gratis",
+  "pillarsCta": "Ver las {count} herramientas",
   "simSectionTitle": "Simulación transparente",
   "simSectionBody": "Simulación con dinero virtual: trading real apagado, sin promesas ni asesoría financiera.",
   "academiaPathTitle": "Academia",

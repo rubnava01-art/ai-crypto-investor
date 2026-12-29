@@ -1,4 +1,4 @@
-// Tests muestra sin teclear código + SEO compartir (2026-12-22):
+// Tests muestra sin teclear código + SEO compartir (2026-12-29):
 // auto-desbloqueo con ?code= validado en servidor, shareMetadata
 // propio en muestra/mapa-calor/verificar, enlaces internos con
 // código y sitemap sin /login con fecha fija.
@@ -94,7 +94,7 @@ test("sitemap: herramientas públicas completas, sin /login, fecha fija", () => 
     assert.ok(sitemap.includes(`/herramientas/${slug}`), `sitemap lista ${slug}`);
   }
   assert.ok(!sitemap.includes("${base}/login"), "/login fuera (declara noindex)");
-  assert.ok(sitemap.includes('const lastModified = "2026-12-22"'), "fecha fija real");
+  assert.ok(sitemap.includes('const lastModified = "2026-12-29"'), "fecha fija real");
   assert.ok(!sitemap.includes("lastModified: new Date()"), "sin frescura fingida diaria");
 });
 
@@ -138,7 +138,7 @@ test("JSON-LD Course honesto en muestra y ficha Tienda del Diplomado", () => {
 });
 
 test("sin FAQPage en asesoria-deudas ni grants-usa: no hay FAQ visible", () => {
-  // Revisado 2026-12-22: deudas muestra calculadora + guía numerada y
+  // Revisado 2026-12-29: deudas muestra calculadora + guía numerada y
   // grants fichas/calendario/lista anti-estafa; ninguna muestra
   // preguntas y respuestas, así que declarar FAQPage sería inventar
   // contenido invisible. Las SeoFaq del pack viven en /herramientas.

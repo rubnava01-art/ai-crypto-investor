@@ -476,7 +476,7 @@ function LoginPageInner() {
   // slate-400 AA, foco esmeralda); el anillo lo da :focus-visible
   // global. Sin ring azul: antes se sumaba al outline esmeralda (A1-11).
   const inputCls =
-    "fintech-input px-3.5 py-3 text-[15px]";
+    "fintech-input px-3.5 py-3 text-base sm:text-[15px]";
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -611,7 +611,7 @@ function LoginPageInner() {
               la contraseña con la tecla activada; aria-live para que
               un lector de pantalla también lo anuncie. */}
           {capsLockOn && (
-            <p role="status" aria-live="polite" className="mt-1.5 text-xs font-semibold leading-relaxed text-amber-700">
+            <p role="status" aria-live="polite" className="mt-1.5 text-xs font-semibold leading-relaxed text-amber-300">
               {t.login.capsLockWarning}
             </p>
           )}
@@ -818,7 +818,7 @@ function LoginPageInner() {
         <button
           type="submit"
           disabled={loading || (mode === "register" && !challenge) || rateRemaining > 0}
-          className="fintech-btn fintech-btn-primary w-full text-[15px] uppercase tracking-wide"
+          className="fintech-btn fintech-btn-primary w-full text-base sm:text-[15px] uppercase tracking-wide"
         >
           {loading && (
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5 animate-spin">
