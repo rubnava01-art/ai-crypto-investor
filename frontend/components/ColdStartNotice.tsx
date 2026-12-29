@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLanguage } from "../lib/i18n";
+import { applyElapsedTick } from "../lib/slowLoad";
 
 /** Aviso de cold start (Fase 5, 2026-11-23): solo se muestra cuando la
  * primera carga supera ~5 s. Muestra el tiempo transcurrido REAL (nunca
@@ -26,7 +27,7 @@ export function ColdStartNotice({
     }
     const start = Date.now();
     const id = setInterval(
-      () => setInternalElapsed(Math.floor((Date.now() - start) / 1000)),
+      () => setInternalElapsed((prev) => applyElapsedTick(prev, Math.floor((Date.now() - start) / 1000))),
       1000,
     );
     return () => clearInterval(id);

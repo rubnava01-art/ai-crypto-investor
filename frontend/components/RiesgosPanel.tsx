@@ -9,6 +9,7 @@ import { ListSkeleton } from "./Skeleton";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { ApiErrorBanner, useConfirm, Field, SearchInput } from "./ui";
+import { riesgoNivel } from "../lib/riesgosNivel";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
@@ -105,6 +106,8 @@ export function RiesgosPanel() {
       probLabel(r.probabilidad),
       r.impacto,
       impLabel(r.impacto),
+      riesgoNivel(r.probabilidad, r.impacto),
+      `${t.riesgos.nivelLabel} ${nivelLabel(nivelOf(r))}`,
     ].join(" ").toLowerCase().includes(q);
   }), [rows, query, estadoFilter, probFilter, impFilter, t]);
   // Conteo filtrado (2026-11-24): con búsqueda o filtros activos el
@@ -318,7 +321,7 @@ export function RiesgosPanel() {
                   <span className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${estadoBadge[r.estado] ?? estadoBadge.abierto}`}>{estadoLabel(r.estado)}</span>
                 </div>
                 {r.descripcion && <p className="mt-1 text-sm text-zinc-300">{r.descripcion}</p>}
-                <p className="mt-1 text-xs text-zinc-400">{t.riesgos.probLabel}: <span className={nivelColor(r.probabilidad)}>{probLabel(r.probabilidad)}</span> · {t.riesgos.impLabel}: <span className={nivelColor(r.impacto)}>{impLabel(r.impacto)}</span> · {t.riesgos.nivelLabel}: {nivelLabel(nivelOf(r))}</p>
+                <p className="mt-1 text-xs text-zinc-400">{t.riesgos.probLabel}: <span className={nivelColor(r.probabilidad)}>{probLabel(r.probabilidad)}</span> · {t.riesgos.impLabel}: <span className={nivelColor(r.impacto)}>{impLabel(r.impacto)}</span> · <span className={riesgoNivel(r.probabilidad, r.impacto) === "alto" ? "font-semibold text-red-300" : riesgoNivel(r.probabilidad, r.impacto) === "medio" ? "font-semibold text-amber-300" : "font-semibold text-emerald-300"}>{t.riesgos.nivelLabel}: {nivelLabel(nivelOf(r))}</span></p>
                 {r.mitigacion && <p className="mt-1 text-xs text-zinc-400">{t.riesgos.mitigLabel}: {r.mitigacion}</p>}
                 {r.responsable && <p className="text-xs text-zinc-400">{t.riesgos.respLabel}: {r.responsable}</p>}
                 {r.fecha_revision && (

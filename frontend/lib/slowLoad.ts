@@ -27,6 +27,16 @@ export function applySlowLoadTick(
   return { slow: true, elapsed: secs };
 }
 
+/** Segundos para el aviso cuando el contador vive en un número
+ * (login y ColdStartNotice, 2026-12-29): antes de los 5 s el aviso
+ * no se ve, así que se conserva el valor anterior (0) y la página
+ * de acceso no se re-renderiza cada segundo; desde los 5 s el
+ * contador real avanza segundo a segundo. */
+export function applyElapsedTick(prev: number, secs: number): number {
+  if (secs < 5) return prev === 0 ? prev : 0;
+  return prev === secs ? prev : secs;
+}
+
 /** Reinicia al navegar a otro módulo sin re-render si ya estaba
  * limpio (antes un aviso de la página anterior podía verse un
  * segundo en la nueva hasta el primer disparo). */

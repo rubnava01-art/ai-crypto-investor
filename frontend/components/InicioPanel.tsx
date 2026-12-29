@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { api, ApiError, isGuest, type HomeComment, type HomePost } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import { novedadesOrdenadas } from "../lib/novedades";
+import { matchesInicioSearch } from "../lib/inicioSearch";
 import { Panel } from "./Panel";
 import { EmptyState } from "./badges";
 import { Skeleton, ListSkeleton } from "./Skeleton";
@@ -175,10 +176,8 @@ export function InicioPanel() {
   const visibleItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return items;
-    return items.filter((p) =>
-      [p.title, p.body, p.author_name].join(" ").toLowerCase().includes(q),
-    );
-  }, [items, query]);
+    return items.filter((p) => matchesInicioSearch(p, q, fmtDate));
+  }, [items, query, locale]);
   const searching = query.trim() !== "";
   // Cifras reales de la plataforma (nada inventado): publicaciones del
   // admin, avances del sistema y comentarios totales.

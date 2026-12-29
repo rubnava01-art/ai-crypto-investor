@@ -14,6 +14,7 @@ import { useLanguage } from "../../lib/i18n";
 import { PublicNav } from "../../components/PublicNav";
 import { GuestTrialButton } from "../../components/GuestTrial";
 import { ColdStartNotice } from "../../components/ColdStartNotice";
+import { applyElapsedTick } from "../../lib/slowLoad";
 import { SkipLink } from "../../components/ui";
 
 /** Login restyled (paquete 2026-10-28): clean and minimal, inspired by
@@ -143,7 +144,10 @@ function LoginPageInner() {
       return;
     }
     const start = Date.now();
-    const id = setInterval(() => setLoginElapsed(Math.floor((Date.now() - start) / 1000)), 1000);
+    // 2026-12-29 (velocidad/acceso): antes de los 5 s el aviso no se
+    // ve; applyElapsedTick conserva 0 y la página no se re-renderiza
+    // cada segundo. Con el aviso visible el contador sigue real.
+    const id = setInterval(() => setLoginElapsed((prev) => applyElapsedTick(prev, Math.floor((Date.now() - start) / 1000))), 1000);
     return () => clearInterval(id);
   }, [loading]);
   // Cuenta atrás del 429: tictac de 1 s hasta que se cumple el plazo.
