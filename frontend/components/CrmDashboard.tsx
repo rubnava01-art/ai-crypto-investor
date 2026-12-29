@@ -23,7 +23,8 @@ import { crmMoney, sparklinePoints, weeklyBarHeight } from "../lib/crmResumen";
 import { MetricCard } from "./MetricCard";
 import { MetricCardSkeleton, Skeleton } from "./Skeleton";
 import { ChartCard } from "./bi/DashboardCard";
-import { ApiErrorBanner, isAdminOnlyForbidden } from "./ui";
+import { ApiErrorBanner, isAdminOnlyForbidden, SearchInput } from "./ui";
+import { applyClockTick } from "../lib/clockMinute";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
@@ -119,7 +120,8 @@ export function CrmDashboard({
   }, [load, isCancelled]);
 
   useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 20000);
+    // Solo re-renderiza al cambiar el minuto mostrado (lib/clockMinute).
+    const id = setInterval(() => setNow((prev) => applyClockTick(prev, new Date())), 20000);
     return () => clearInterval(id);
   }, []);
 
@@ -183,13 +185,12 @@ export function CrmDashboard({
       {/* Barra superior estilo Vivero: buscador, doble reloj, agregar, avatar, salir. */}
       <div className="fintech-card flex flex-wrap items-center gap-3 p-4">
         <div className="min-w-[220px] flex-1">
-          <input
+          <SearchInput
             className={inputCls}
             placeholder={t.crm.resumenBuscarPlaceholder}
             value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
+            onChange={onQueryChange}
             aria-label={t.crm.resumenBuscarAria}
-            autoComplete="off"
           />
         </div>
         <p className="flex flex-wrap items-center gap-x-2 whitespace-nowrap rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm tabular-nums text-zinc-200" aria-label={`${t.crm.resumenRelojLA} ${fmtTime("America/Los_Angeles")}`}>

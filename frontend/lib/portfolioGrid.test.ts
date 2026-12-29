@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { HERRAMIENTAS } from "./herramientas";
 import { CLIENTES_REALES, OBJETIVOS, TOOL_META } from "./portfolioGrid";
 
-test("portfolio grid: las 39 herramientas tienen objetivo y minutos", () => {
-  assert.equal(HERRAMIENTAS.length, 39);
+test("portfolio grid: las 40 herramientas tienen objetivo y minutos", () => {
+  assert.equal(HERRAMIENTAS.length, 40);
   for (const tool of HERRAMIENTAS) {
     const meta = TOOL_META[tool.id];
     assert.ok(meta, `falta meta para ${tool.id}`);

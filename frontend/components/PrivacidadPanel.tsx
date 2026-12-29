@@ -5,6 +5,7 @@ import { api, type ComplianceCategory, type ComplianceItem, type ComplianceStatu
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { Panel } from "./Panel";
+import { matchesComplianceSearch } from "../lib/privacidadSearch";
 import { useConfirm, Field, SearchInput } from "./ui";
 
 const inputCls =
@@ -33,7 +34,8 @@ function statusCls(s: ComplianceStatus) {
  * publica textos legales ni afirma que el sitio ya cumple. */
 export function PrivacidadPanel() {
   const isCancelled = useCancelled();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const locale = lang === "en" ? "en-US" : "es-MX";
   const { confirm, dialog } = useConfirm(t);
   const [me, setMe] = useState<MeResponse | null>(null);
   const [rows, setRows] = useState<ComplianceItem[] | null>(null);
@@ -91,15 +93,24 @@ export function PrivacidadPanel() {
     // también busca por título, descripción o notas, mismo patrón que
     // Talento/Riesgos/Planillas. Solo filtra en cliente.
     const q = query.trim().toLowerCase();
+    // Ampliada (2026-12-26): también por categoría y estado (valor
+    // del API + etiqueta localizada) y fechas de alta/actualización
+    // (ISO y formateada), texto buscable en lib/privacidadSearch.ts.
+    const fmtDate = (iso: string | null) =>
+      iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : null;
     const searched = q
-      ? list.filter((r) => [r.title, r.description, r.notes].join(" ").toLowerCase().includes(q))
+      ? list.filter((r) => matchesComplianceSearch(r, q, {
+          categoryLabel: categoryLabel(r.category),
+          statusLabel: statusLabel(r.status),
+          fmtDate,
+        }))
       : list;
     return [...searched].sort((a, b) => {
       const ca = CATEGORY_ORDER.indexOf(a.category);
       const cb = CATEGORY_ORDER.indexOf(b.category);
       return ca - cb || a.id - b.id;
     });
-  }, [rows, filter, query]);
+  }, [rows, filter, query, t, locale]);
   const filtering = query.trim() !== "" || filter !== "todas";
 
   const resetForm = () => {

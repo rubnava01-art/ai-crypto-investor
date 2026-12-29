@@ -13,7 +13,7 @@ import { ListSkeleton, Skeleton } from "./Skeleton";
 import { useLanguage } from "../lib/i18n";
 import { useAsyncLoad, useCancelled } from "../lib/useLoad";
 import { useMeProfile } from "../lib/useMeProfile";
-import { ApiErrorBanner, copyTextWithFallback, isAdminOnlyForbidden, Field } from "./ui";
+import { ApiErrorBanner, copyTextWithFallback, isAdminOnlyForbidden, Field, SearchInput } from "./ui";
 import { matchesCampaignSearch, matchesReferralSearch } from "../lib/referidosSearch";
 
 const inputCls =
@@ -410,7 +410,7 @@ export function ReferidosPanel() {
         )}
         {campaigns !== null && campaigns.length > 0 && (
           <div className="mb-4 flex flex-wrap items-end gap-3">
-            <Field label={t.referidos.searchCampaignsAria} className="min-w-[220px] flex-1"><input aria-label={t.referidos.searchCampaignsAria} className={inputCls} placeholder={t.referidos.searchCampaignsPlaceholder} value={campaignSearch} onChange={(e) => setCampaignSearch(e.target.value)} /></Field>
+            <Field label={t.referidos.searchCampaignsAria} className="min-w-[220px] flex-1"><SearchInput aria-label={t.referidos.searchCampaignsAria} className={inputCls} placeholder={t.referidos.searchCampaignsPlaceholder} value={campaignSearch} onChange={setCampaignSearch} /></Field>
             <label className="flex items-center gap-2 text-sm text-zinc-400">
               {t.referidos.statusLabel}
               <select className={inputCls} style={{ width: "auto" }} value={campaignStatusFilter} onChange={(e) => setCampaignStatusFilter(e.target.value as ReferralCampaignStatus | "")} aria-label={t.referidos.campaignFilterAria}>
@@ -476,7 +476,7 @@ export function ReferidosPanel() {
             <button onClick={copyShareCode} className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
               {copied ? t.referidos.copied : t.referidos.copyCode}
             </button>
-            <Field label={t.referidos.searchReferralsAria} className="min-w-[220px] flex-1"><input aria-label={t.referidos.searchReferralsAria} className={inputCls} placeholder={t.referidos.searchReferralsPlaceholder} value={referralSearch} onChange={(e) => setReferralSearch(e.target.value)} /></Field>
+            <Field label={t.referidos.searchReferralsAria} className="min-w-[220px] flex-1"><SearchInput aria-label={t.referidos.searchReferralsAria} className={inputCls} placeholder={t.referidos.searchReferralsPlaceholder} value={referralSearch} onChange={setReferralSearch} /></Field>
             <label className="flex items-center gap-2 text-sm text-zinc-400">
               {t.referidos.statusLabel}
               <select className={inputCls} style={{ width: "auto" }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>

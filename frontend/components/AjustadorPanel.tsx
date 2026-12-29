@@ -85,7 +85,7 @@ const AGENT_BY_SECTION: Record<string, AgenteKey> = {
  * índices +1 y la entrada nueva (talento, riesgos, planillas, usuarios) en [0] — y con
  * la entrada de Servicios + calculadora + contacto del 2026-11-25 antepuesta: todos los
  * índices +1 y la entrada nueva (estudiar, correos) en [0] — y con el
- * recomputo del 2026-11-26 (55 entradas; sin mapear [29, 39, 40, 41, 43,
+ * recomputo del 2026-11-26 (56 entradas; sin mapear [29, 39, 40, 41, 43,
  * 51, 54]): la entrada de Terminal del 2026-11-05 nombra claramente
  * su módulo y se añade a terminal [34, 38] — y con la entrada de
  * mejoras-todas del 2026-11-26 antepuesta: todos los índices +1 y la

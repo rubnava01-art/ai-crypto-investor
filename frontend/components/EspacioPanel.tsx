@@ -7,6 +7,7 @@ import { useCancelled } from "../lib/useLoad";
 import { AmbientSound } from "./AmbientSound";
 import { Panel } from "./Panel";
 import { useConfirm, Field, SearchInput } from "./ui";
+import { matchesRevelationSearch } from "../lib/espacioSearch";
 
 const inputCls =
   "w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950";
@@ -199,7 +200,8 @@ function RevelationsPanel({ isAdmin }: { isAdmin: boolean }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Búsqueda en revelaciones (2026-12-04): por título o texto; el
+  // Búsqueda en revelaciones (2026-12-04; fecha desde 2026-12-27,
+  // lib/espacioSearch): por título, texto o fecha de alta; el
   // diario solo se podía recorrer entero y con muchas notas no se
   // encontraba una en concreto. Mismo patrón que la búsqueda de
   // Facturas (2026-12-03): filtra en cliente dentro de un useMemo,
@@ -209,12 +211,10 @@ function RevelationsPanel({ isAdmin }: { isAdmin: boolean }) {
     if (rows === null) return null;
     const q = search.trim().toLowerCase();
     if (!q) return rows;
-    return rows.filter(
-      (r) =>
-        r.title.toLowerCase().includes(q) ||
-        (r.text ?? "").toLowerCase().includes(q),
+    return rows.filter((r) =>
+      matchesRevelationSearch(r, q, (iso) => fmtDate(iso, locale)),
     );
-  }, [rows, search]);
+  }, [rows, search, locale]);
   // Con búsqueda activa el badge muestra "visibles / total", mismo
   // patrón que Talento, Planillas, Clases, Facturas y Control de
   // usuarios; sin búsqueda, solo el total como antes.

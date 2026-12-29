@@ -39,8 +39,8 @@ test("nav.herramientas existe en es y en", () => {
   assert.equal(dictEn.nav.herramientas.label, "Tools");
 });
 
-test("el catálogo sigue en 39 herramientas con el Mapa de calor y Asesoría de Deudas integrados", () => {
-  assert.equal(HERRAMIENTAS.length, 39);
+test("el catálogo sigue en 40 herramientas con el Mapa de calor y Asesoría de Deudas integrados", () => {
+  assert.equal(HERRAMIENTAS.length, 40);
   const deudas = HERRAMIENTAS.find((h) => h.id === "asesoriaDeudas");
   assert.equal(deudas?.href, "/herramientas/asesoria-deudas");
   assert.equal(deudas?.free, true);

@@ -16,6 +16,7 @@ import { ApiErrorBanner } from "./ui";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { CompoundCalculator } from "./CompoundCalculator";
+import { applyTickerPoll } from "../lib/tickerPoll";
 import { RentabilidadCalculator } from "./RentabilidadCalculator";
 import { SimulacionAviso } from "./SimulacionAviso";
 
@@ -137,7 +138,9 @@ function BtcConverter() {
     try {
       const r = await api.marketTicker("BTC/USD", { signal: ctrl.signal });
       if (isCancelled() || ctrl.signal.aborted) return;
-      setTicker(r);
+      // Velocidad (2026-12-26): si el sondeo trae lo mismo que ya se
+      // muestra, conservar la referencia y saltar el re-render.
+      setTicker((prev) => applyTickerPoll(prev, r));
       setError(null);
       // 503 con caché stale no llega aquí (el backend lo sirve como stale);
       // un 503 real es "sin datos": el precio queda no disponible.

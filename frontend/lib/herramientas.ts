@@ -2,7 +2,7 @@
 // Módulo PURO (sin React ni imports de componentes): lo consumen el
 // componente <HerramientasSection /> y el test lib/herramientas.test.ts.
 //
-// CORTE DE LANZAMIENTO (A-4): las 39 herramientas (38 al corte +
+// CORTE DE LANZAMIENTO (A-4): las 40 herramientas (38 al corte +
 // Asesoría de Deudas 2026-12-21): 26 con plan asignado
 // por PLAN_FEATURE_KEYS (auditoría Agente 1, tabla §3) y 8 de acceso
 // libre sin plan (Envíos + las 5 públicas 2026-12-11 + Asesor de
@@ -72,7 +72,8 @@ export type HerramientaId =
   | "calculadoraLlc"
   | "grantsUsa"
   | "verificadorGrants"
-  | "asesoriaDeudas";
+  | "asesoriaDeudas"
+  | "generadorIdeas";
 
 export interface HerramientaDef {
   id: HerramientaId;
@@ -168,6 +169,10 @@ export const HERRAMIENTAS: HerramientaDef[] = [
   // en página pública propia; el PDF del plan pide registro
   // (session-only). Estimaciones educativas, sin promesas.
   { id: "asesoriaDeudas", categoria: "gestiona", featureKey: null, href: "/herramientas/asesoria-deudas", free: true },
+  // Generador de ideas de app (2026-12-28, orden de Rubén):
+  // cuestionario -> 3 ideas + misión al día, página pública
+  // propia, 100 % navegador, sin promesas de ingresos.
+  { id: "generadorIdeas", categoria: "crea", featureKey: null, href: "/herramientas/generador-ideas-app", free: true },
 ];
 
 /** Evento para abrir el Asistente flotante desde la sección (lo escucha

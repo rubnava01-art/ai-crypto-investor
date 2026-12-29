@@ -14,6 +14,7 @@ import { SkipLink } from "./ui";
 import { Skeleton } from "./Skeleton";
 import { ColdStartNotice } from "./ColdStartNotice";
 import { LanguageToggle, useLanguage } from "../lib/i18n";
+import { applySlowLoadTick, resetSlowLoad, INITIAL_SLOW_LOAD } from "../lib/slowLoad";
 
 /** Shared shell for the unified platform's module pages (Estudiar, Crear, CRM).
  * The Invertir module is the home dashboard (app/page.tsx), which renders the
@@ -48,18 +49,16 @@ export function ModuleShell({
   // cada 1 s y re-renderizaba el shell en cada tick durante toda la
   // carga; el tiempo transcurrido se calcula con Date.now(), así que
   // sigue siendo exacto aunque el tick sea más espaciado.
-  const [slowLoad, setSlowLoad] = useState(false);
-  const [slowElapsed, setSlowElapsed] = useState(0);
+  const [slowState, setSlowState] = useState(INITIAL_SLOW_LOAD);
   useEffect(() => {
+    setSlowState((prev) => resetSlowLoad(prev));
     const start = Date.now();
     const id = setInterval(() => {
       const secs = Math.floor((Date.now() - start) / 1000);
-      setSlowElapsed(secs);
       const stillLoading = !!document.querySelector(
         "main .fintech-skeleton, main [data-panel-loading]",
       );
-      const slow = secs >= 5 && (!checked || stillLoading);
-      setSlowLoad(slow);
+      setSlowState((prev) => applySlowLoadTick(prev, secs, !checked || stillLoading));
       // Una vez cargado (o pasados 120 s), dejar de sondear: no tiene
       // sentido re-renderizar el shell cada 5 s para siempre.
       if ((secs >= 5 && checked && !stillLoading) || secs > 120) {
@@ -162,8 +161,8 @@ export function ModuleShell({
 
         <div className="min-w-0">
           <ColdStartNotice
-            loading={slowLoad}
-            elapsedSeconds={slowElapsed}
+            loading={slowState.slow}
+            elapsedSeconds={slowState.elapsed}
             onRetry={retrySlowLoad}
           />
 

@@ -174,6 +174,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    // Generador de ideas de app (2026-12-28): página pública propia.
+    {
+      url: `${base}/herramientas/generador-ideas-app`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
     // Muestra gratuita del Módulo 1 del Diplomado (2026-12-21):
     // página pública con código especial.
     {

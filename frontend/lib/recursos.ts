@@ -7,7 +7,7 @@
 // - 4 problemas reales de negocio; cada uno apunta a una herramienta
 //   o calculadora REAL de la plataforma (el camino es problema →
 //   herramienta → Asistente gratis → /contacto).
-// - Catálogo que enlaza SOLO a cosas reales: las 39 herramientas de
+// - Catálogo que enlaza SOLO a cosas reales: las 40 herramientas de
 //   lib/herramientas.ts, la calculadora de publicidad de esta página,
 //   las 3 rutas reales de lib/roadmaps.ts (la 4ª es comingSoon, sin
 //   href), los 8 productos de pago de la Tienda (6 guías $19.99, Pack

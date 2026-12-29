@@ -45,6 +45,7 @@ import {
 import { PLAN_CARD_IDS, PLAN_FEATURE_KEYS, PLAN_KEYS, planNameForKey } from "../lib/planes";
 import { CLIENTES_REALES, OBJETIVOS, TOOL_META, type Objetivo } from "../lib/portfolioGrid";
 import { SimSeal } from "./SimSeal";
+import { SearchInput } from "./ui";
 
 /** Normaliza para el buscador (patrón ModuleNav): minúsculas, sin acentos. */
 function norm(s: string): string {
@@ -149,6 +150,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       grantsUsa: h.grantsUsaTitle,
       verificadorGrants: h.verificadorGrantsTitle,
       asesoriaDeudas: h.asesoriaDeudasTitle,
+      generadorIdeas: h.generadorIdeasTitle,
     }),
     [t, l],
   );
@@ -195,6 +197,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       grantsUsa: { desc: h.grantsUsaDesc, limit: h.grantsUsaLimit },
       verificadorGrants: { desc: h.verificadorGrantsDesc, limit: h.verificadorGrantsLimit },
       asesoriaDeudas: { desc: h.asesoriaDeudasDesc, limit: h.asesoriaDeudasLimit },
+      generadorIdeas: { desc: h.generadorIdeasDesc, limit: h.generadorIdeasLimit },
     }),
     [h],
   );
@@ -213,7 +216,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
     [h],
   );
 
-  // 39 herramientas: el filtrado es trivial, sin memoizar.
+  // 40 herramientas: el filtrado es trivial, sin memoizar.
   const q = norm(query.trim());
   const filtered = useMemo(() => {
     return HERRAMIENTAS.filter((tool) => {
@@ -305,11 +308,12 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
         <label className="sr-only" htmlFor="herramientas-buscar">
           {h.searchAria}
         </label>
-        <input
+        {/* Buscador compartido (2026-12-28): botón × de 44px para
+            limpiar y Escape, como en el resto de paneles. */}
+        <SearchInput
           id="herramientas-buscar"
-          type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={setQuery}
           placeholder={h.searchPlaceholder}
           aria-label={h.searchAria}
           className="min-h-[44px] w-full rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:w-64"

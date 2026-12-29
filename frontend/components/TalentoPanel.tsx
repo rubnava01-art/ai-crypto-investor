@@ -9,6 +9,7 @@ import { ListSkeleton } from "./Skeleton";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { ApiErrorBanner, useConfirm, Field, SearchInput } from "./ui";
+import { matchesEmpleadoSearch } from "../lib/talentoSearch";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
@@ -18,7 +19,8 @@ const inputCls =
  * Solo admin crea/edita/borra; prueba ve lista vacía (el backend la
  * devuelve vacía) con su aviso de solo lectura. */
 export function TalentoPanel() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const locale = lang === "en" ? "en-US" : "es-MX";
   const isCancelled = useCancelled();
   const { confirm, dialog } = useConfirm(t);
   const [me, setMe] = useState<MeResponse | null>(null);
@@ -72,20 +74,26 @@ export function TalentoPanel() {
   // ingreso (la misma ISO que muestra la fila, p. ej. "2026-12" para
   // ver los ingresos de un mes), mismo patrón que la fecha de alta en
   // Usuarios (2026-12-16). Solo filtra en cliente.
+  // Ampliada de nuevo (2026-12-28, Talento): la fecha de ingreso
+  // también coincide formateada en el idioma activo («dic 2026»),
+  // no solo en ISO; texto buscable en lib/talentoSearch.ts. La
+  // fecha es solo día (YYYY-MM-DD): se ancla al mediodía local
+  // para que el formateo no retroceda un día por zona horaria.
   const visible = useMemo(() => (rows ?? []).filter((r) => {
     if (estadoFilter !== "todos" && r.estado !== estadoFilter) return false;
     const q = query.trim().toLowerCase();
-    if (!q) return true;
-    return [
-      r.nombre,
-      r.puesto,
-      r.contacto,
-      r.notas,
-      r.estado,
+    const fmtDate = (iso: string | null) =>
+      iso
+        ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T12:00:00` : iso)
+            .toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })
+        : null;
+    return matchesEmpleadoSearch(
+      r,
+      q,
       r.estado === "activo" ? t.talento.estadoActivo : t.talento.estadoInactivo,
-      r.fecha_ingreso ?? "",
-    ].join(" ").toLowerCase().includes(q);
-  }), [rows, query, estadoFilter, t]);
+      fmtDate,
+    );
+  }), [rows, query, estadoFilter, t, locale]);
   // Conteo filtrado (2026-11-21): con búsqueda o filtro activo el badge
   // muestra "visibles / total", mismo patrón que Facturas; sin filtro,
   // solo el total como antes.

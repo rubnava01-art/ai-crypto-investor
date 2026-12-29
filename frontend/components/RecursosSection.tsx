@@ -5,7 +5,7 @@
 // Contenido 100 % estático: no lee el token ni dispara llamadas
 // autenticadas. Componente COMPARTIDO en estructura con
 // <HerramientasSection /> (filtro + buscador, patrón ModuleNav) pero
-// con su propio catálogo (lib/recursos.ts): 39 herramientas, la
+// con su propio catálogo (lib/recursos.ts): 40 herramientas, la
 // calculadora de publicidad, 4 rutas (una en preparación), 8 productos
 // de pago de la Tienda y ayuda (Asistente + /contacto).
 // - Picker de 4 problemas: al elegir uno se arma «Tu ruta» (problema
@@ -50,6 +50,7 @@ import {
   type RecursoCatalogo,
   type RecursoKind,
 } from "../lib/recursos";
+import { SearchInput } from "./ui";
 
 /** Normaliza para el buscador (patrón ModuleNav): minúsculas, sin acentos. */
 function norm(s: string): string {
@@ -149,6 +150,7 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
       grantsUsa: h.grantsUsaTitle,
       verificadorGrants: h.verificadorGrantsTitle,
       asesoriaDeudas: h.asesoriaDeudasTitle,
+      generadorIdeas: h.generadorIdeasTitle,
     }),
     [t, l],
   );
@@ -193,6 +195,7 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
       grantsUsa: h.grantsUsaDesc,
       verificadorGrants: h.verificadorGrantsDesc,
       asesoriaDeudas: h.asesoriaDeudasDesc,
+      generadorIdeas: h.generadorIdeasDesc,
     }),
     [h],
   );
@@ -476,11 +479,12 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
         <label className="sr-only" htmlFor="recursos-buscar">
           {r.searchAria}
         </label>
-        <input
+        {/* Buscador compartido (2026-12-28): botón × de 44px para
+            limpiar y Escape, como en el resto de paneles. */}
+        <SearchInput
           id="recursos-buscar"
-          type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={setQuery}
           placeholder={r.searchPlaceholder}
           aria-label={r.searchAria}
           className="min-h-[44px] w-full rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:w-64"

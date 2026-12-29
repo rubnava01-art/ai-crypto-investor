@@ -1332,7 +1332,7 @@ export const dictEsApp = {
   "notesCount": "{nombre} notas",
   "notesCountFiltered": "{v} / {n} notas",
   "searchAria": "Buscar en revelaciones",
-  "searchPlaceholder": "Buscar por título o texto…",
+  "searchPlaceholder": "Buscar por título, texto o fecha…",
   "emptyFilteredSearch": "Ninguna revelación coincide con la búsqueda.",
   "revelationsIntro": "Tu diario de ideas, lecciones y cosas que te caen en meditación. Lo escribes tú: aquí nada se genera solo.",
   "readOnly": " Tu rol de prueba es de solo lectura.",

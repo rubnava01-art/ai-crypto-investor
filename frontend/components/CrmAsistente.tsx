@@ -5,7 +5,7 @@ import { api, type CrmContact, type Invoice, type MeResponse } from "../lib/api"
 import { Panel } from "./Panel";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
-import { Field } from "./ui";
+import { Field, SearchInput } from "./ui";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
@@ -123,8 +123,11 @@ export function CrmAsistente() {
       <p className="mb-4 text-sm leading-relaxed text-zinc-400">{t.crm.asistenteIntro}</p>
       <div className="mb-4">
         <Field label={t.crm.asistenteSearchAria}>
-          <input className={inputCls} placeholder={t.crm.asistenteSearch} value={query}
-            onChange={(e) => setQuery(e.target.value)} aria-label={t.crm.asistenteSearchAria} />
+          {/* Interfaz (2026-12-26): buscador compartido con botón × de
+              44px para limpiar (type search + tecla Buscar en móvil +
+              Escape), mismo patrón que el resto de paneles. */}
+          <SearchInput className={inputCls} placeholder={t.crm.asistenteSearch} value={query}
+            onChange={setQuery} aria-label={t.crm.asistenteSearchAria} />
         </Field>
         {query.trim() !== "" && (
           found.length === 0 ? (
