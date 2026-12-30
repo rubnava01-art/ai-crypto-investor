@@ -228,6 +228,9 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
     });
   }, [q, category, objetivo, soloGratis, titles, texts, categoryTitle, objetivoTitle]);
 
+  const hasActiveFilters = category !== "todas" || objetivo !== "todos" || soloGratis || q.length > 0;
+  const clearFilters = () => { setCategory("todas"); setObjetivo("todos"); setSoloGratis(false); setQuery(""); };
+
   const openAsistente = () => {
     window.dispatchEvent(new CustomEvent(OPEN_ASISTENTE_EVENT));
   };
@@ -319,11 +322,30 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
         />
       </div>
 
+      {/* Conteo en vivo + limpiar filtros (2026-12-30, #147): en el
+          iPhone se ve cuántas quedan sin contar tarjetas, y se vuelve
+          al catálogo completo en un toque (también sin resultados). */}
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <p role="status" aria-live="polite" className="text-sm font-semibold text-slate-300">
+          {h.resultsCount.replace("{n}", String(filtered.length)).replace("{total}", String(HERRAMIENTAS.length))}
+        </p>
+        {hasActiveFilters && (
+          <button type="button" onClick={clearFilters}
+            className="inline-flex min-h-[44px] items-center rounded-full border border-amber-400/50 px-4 py-2 text-sm font-semibold text-amber-300 hover:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60">
+            {h.clearFilters}
+          </button>
+        )}
+      </div>
+
       {/* Grid de tarjetas (patrón LandingAi). */}
       {filtered.length === 0 ? (
-        <p role="status" className="mt-6 rounded-xl border border-white/10 bg-white/[0.03] p-5 text-sm leading-relaxed text-slate-400">
-          {h.noResults}
-        </p>
+        <div role="status" className="mt-6 rounded-xl border border-white/10 bg-white/[0.03] p-5 text-sm leading-relaxed text-slate-400">
+          <p>{h.noResults}</p>
+          <button type="button" onClick={clearFilters}
+            className="mt-3 inline-flex min-h-[44px] items-center rounded-full border border-amber-400/50 px-4 py-2 text-sm font-semibold text-amber-300 hover:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60">
+            {h.clearFilters}
+          </button>
+        </div>
       ) : (
         <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {filtered.map((tool: HerramientaDef) => {

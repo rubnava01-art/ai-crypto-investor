@@ -1778,6 +1778,8 @@ export const dictEsCore = {
   "searchPlaceholder": "Buscar herramientas…",
   "searchAria": "Buscar herramientas por nombre o descripción",
   "noResults": "Ninguna herramienta coincide con esa búsqueda.",
+  "resultsCount": "{n} de {total} herramientas",
+  "clearFilters": "Limpiar filtros",
   "includedIn": "Incluido en {plan}",
   "limitToggle": "Ver límite",
   "tryCta": "Probar",
