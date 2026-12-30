@@ -33,6 +33,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
+import { matchesCatalogQuery } from "../lib/catalogSearch";
 import { SERVICIO_CONTACTO_HREF, SERVICIOS_BANDA, type ContactoServicio } from "../lib/contacto";
 import {
   HERRAMIENTAS,
@@ -46,14 +47,6 @@ import { PLAN_CARD_IDS, PLAN_FEATURE_KEYS, PLAN_KEYS, planNameForKey } from "../
 import { CLIENTES_REALES, OBJETIVOS, TOOL_META, type Objetivo } from "../lib/portfolioGrid";
 import { SimSeal } from "./SimSeal";
 import { SearchInput } from "./ui";
-
-/** Normaliza para el buscador (patrón ModuleNav): minúsculas, sin acentos. */
-function norm(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-}
 
 /** Plan mínimo que incluye una función (mismo cálculo que PlanesCompare:
  * cada nivel acumula el anterior). Índice 0 = Esencial, 1 = Crecimiento,
@@ -223,17 +216,17 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
   );
 
   // 43 herramientas: el filtrado es trivial, sin memoizar.
-  const q = norm(query.trim());
+  const q = query.trim();
   const filtered = useMemo(() => {
     return HERRAMIENTAS.filter((tool) => {
       if (category !== "todas" && tool.categoria !== category) return false;
       if (objetivo !== "todos" && TOOL_META[tool.id].objetivo !== objetivo) return false;
       if (soloGratis && !(tool.free && tool.href.startsWith("/herramientas/"))) return false;
       if (!q) return true;
-      const haystack = norm(`${titles[tool.id]} ${texts[tool.id].desc} ${categoryTitle[tool.categoria]}`);
-      return haystack.includes(q);
+      const haystack = `${titles[tool.id]} ${texts[tool.id].desc} ${texts[tool.id].limit} ${categoryTitle[tool.categoria]} ${objetivoTitle[TOOL_META[tool.id].objetivo]} ${tool.href}`;
+      return matchesCatalogQuery(haystack, q);
     });
-  }, [q, category, objetivo, soloGratis, titles, texts, categoryTitle]);
+  }, [q, category, objetivo, soloGratis, titles, texts, categoryTitle, objetivoTitle]);
 
   const openAsistente = () => {
     window.dispatchEvent(new CustomEvent(OPEN_ASISTENTE_EVENT));

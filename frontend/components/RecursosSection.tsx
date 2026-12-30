@@ -33,6 +33,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "../lib/i18n";
+import { matchesCatalogQuery } from "../lib/catalogSearch";
 import {
   HERRAMIENTAS,
   OPEN_ASISTENTE_EVENT,
@@ -51,14 +52,6 @@ import {
   type RecursoKind,
 } from "../lib/recursos";
 import { SearchInput } from "./ui";
-
-/** Normaliza para el buscador (patrón ModuleNav): minúsculas, sin acentos. */
-function norm(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-}
 
 const fmtUsd = (n: number, locale: string) =>
   n.toLocaleString(locale, { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -264,13 +257,13 @@ export function RecursosSection({ headingLevel = "h2" }: { headingLevel?: "h1" |
   );
   const [filter, setFilter] = useState<RecursoKind | "todas">("todas");
   const [query, setQuery] = useState("");
-  const q = norm(query.trim());
+  const q = query.trim();
   const filtered = useMemo(() => {
     if (!q) return filter === "todas" ? catalogoSinHerramientas : catalogoSinHerramientas.filter((c) => c.kind === filter);
     return catalogoSinHerramientas.filter((card) => {
       if (filter !== "todas" && card.kind !== filter) return false;
       const { title, desc } = cardText(card);
-      return norm(`${title} ${desc} ${kindLabel[card.kind]}`).includes(q);
+      return matchesCatalogQuery(`${title} ${desc} ${kindLabel[card.kind]} ${card.id}`, q);
     });
     // cardText depende de titles/texts/r/t: se reconstruye con ellos.
     // eslint-disable-next-line react-hooks/exhaustive-deps
