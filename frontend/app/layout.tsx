@@ -81,7 +81,7 @@ export const metadata: Metadata = {
         url: "/og.jpg",
         width: 1200,
         height: 630,
-        alt: "Grow Business Platform — Simulación, sin dinero real",
+        alt: "Grow Business Platform — Gestiona tu negocio con inteligencia artificial",
       },
     ],
   },
@@ -129,6 +129,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             paguen DNS+TLS en el primer toque; sin datos ni cookies. */}
         <link rel="preconnect" href="https://crypto-investor-api.onrender.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://crypto-investor-api.onrender.com" />
+        <link rel="dns-prefetch" href="https://square.link" />
         {/* Sin pantalla de arranque a pantalla completa (2026-12-15):
             el BootShell tapaba el HTML inicial con "Cargando…" hasta
             hidratar y en el iPhone de Rubén la raíz se veía vacía

@@ -54,6 +54,9 @@ const nextConfig = {
         destination: "/tienda/diplomado-inteligencia-artificial",
         permanent: true,
       },
+      // #142 ventas: enlaces cortos para WhatsApp/Instagram.
+      { source: "/muestra", destination: "/estudiar/diplomado/muestra?code=MUESTRA2026", permanent: false },
+      { source: "/ideas", destination: "/herramientas/generador-ideas-app", permanent: false },
     ];
   },
   async headers() {
