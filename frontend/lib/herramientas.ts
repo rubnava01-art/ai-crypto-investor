@@ -2,7 +2,7 @@
 // Módulo PURO (sin React ni imports de componentes): lo consumen el
 // componente <HerramientasSection /> y el test lib/herramientas.test.ts.
 //
-// CORTE DE LANZAMIENTO (A-4): las 41 herramientas (38 al corte +
+// CORTE DE LANZAMIENTO (A-4): las 43 herramientas (38 al corte +
 // Asesoría de Deudas 2026-12-21): 26 con plan asignado
 // por PLAN_FEATURE_KEYS (auditoría Agente 1, tabla §3) y 8 de acceso
 // libre sin plan (Envíos + las 5 públicas 2026-12-11 + Asesor de
@@ -74,7 +74,9 @@ export type HerramientaId =
   | "verificadorGrants"
   | "asesoriaDeudas"
   | "generadorIdeas"
-  | "estrategiaCamisetas";
+  | "estrategiaCamisetas"
+  | "llamadasResenas"
+  | "dropshippingIa";
 
 export interface HerramientaDef {
   id: HerramientaId;
@@ -178,6 +180,12 @@ export const HERRAMIENTAS: HerramientaDef[] = [
   // de costo/margen + canales + plan de 7 días, página pública propia,
   // 100 % navegador, sin promesas de ventas.
   { id: "estrategiaCamisetas", categoria: "crea", featureKey: null, href: "/herramientas/estrategia-camisetas", free: true },
+  // Llamadas y reseñas (2026-12-30): kit MANUAL, sin Twilio/Square
+  // conectados; textos para enviar desde el propio teléfono.
+  { id: "llamadasResenas", categoria: "gestiona", featureKey: null, href: "/herramientas/llamadas-resenas", free: true },
+  // Dropshipping (2026-12-30): márgenes + ángulos por plantillas,
+  // 100 % navegador, sin promesas de ventas.
+  { id: "dropshippingIa", categoria: "crea", featureKey: null, href: "/herramientas/dropshipping-ia", free: true },
 ];
 
 /** Evento para abrir el Asistente flotante desde la sección (lo escucha

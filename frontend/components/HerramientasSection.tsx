@@ -152,6 +152,8 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       asesoriaDeudas: h.asesoriaDeudasTitle,
       generadorIdeas: h.generadorIdeasTitle,
       estrategiaCamisetas: h.estrategiaCamisetasTitle,
+      llamadasResenas: h.llamadasResenasTitle,
+      dropshippingIa: h.dropshippingIaTitle,
     }),
     [t, l],
   );
@@ -200,6 +202,8 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
       asesoriaDeudas: { desc: h.asesoriaDeudasDesc, limit: h.asesoriaDeudasLimit },
       generadorIdeas: { desc: h.generadorIdeasDesc, limit: h.generadorIdeasLimit },
       estrategiaCamisetas: { desc: h.estrategiaCamisetasDesc, limit: h.estrategiaCamisetasLimit },
+      llamadasResenas: { desc: h.llamadasResenasDesc, limit: h.llamadasResenasLimit },
+      dropshippingIa: { desc: h.dropshippingIaDesc, limit: h.dropshippingIaLimit },
     }),
     [h],
   );
@@ -218,7 +222,7 @@ export function HerramientasSection({ headingLevel = "h2" }: { headingLevel?: "h
     [h],
   );
 
-  // 41 herramientas: el filtrado es trivial, sin memoizar.
+  // 43 herramientas: el filtrado es trivial, sin memoizar.
   const q = norm(query.trim());
   const filtered = useMemo(() => {
     return HERRAMIENTAS.filter((tool) => {

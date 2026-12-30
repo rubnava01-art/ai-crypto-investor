@@ -58,6 +58,8 @@ const nextConfig = {
       { source: "/muestra", destination: "/estudiar/diplomado/muestra?code=MUESTRA2026", permanent: false },
       { source: "/ideas", destination: "/herramientas/generador-ideas-app", permanent: false },
       { source: "/camisetas", destination: "/herramientas/estrategia-camisetas", permanent: false },
+      { source: "/resenas", destination: "/herramientas/llamadas-resenas", permanent: false },
+      { source: "/dropshipping", destination: "/herramientas/dropshipping-ia", permanent: false },
     ];
   },
   async headers() {

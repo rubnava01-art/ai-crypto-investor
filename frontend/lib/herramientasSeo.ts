@@ -22,7 +22,7 @@ export interface HerramientaSeo {
   faqA: string;
 }
 
-/** Las 41 entradas del pack, en el orden del catálogo. `herramientas` es
+/** Las 43 entradas del pack, en el orden del catálogo. `herramientas` es
  * la sección `herramientas` del diccionario (Record<string, string>). */
 export function getHerramientasSeo(herramientas: Record<string, string>): HerramientaSeo[] {
   return HERRAMIENTAS.map((t) => ({
@@ -34,7 +34,7 @@ export function getHerramientasSeo(herramientas: Record<string, string>): Herram
   }));
 }
 
-/** FAQPage JSON-LD (schema.org) con las 41 preguntas del pack. */
+/** FAQPage JSON-LD (schema.org) con las 43 preguntas del pack. */
 export interface FaqJsonLd {
   "@context": "https://schema.org";
   "@type": "FAQPage";

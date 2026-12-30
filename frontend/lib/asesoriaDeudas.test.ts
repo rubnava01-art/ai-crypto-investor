@@ -164,7 +164,7 @@ test("i18n ES/EN: paridad completa de la sección y la guía", () => {
 });
 
 test("cableado: catálogo 39, ruta pública, sitemap y PDF con sesión", () => {
-  assert.equal(HERRAMIENTAS.length, 41);
+  assert.equal(HERRAMIENTAS.length, 43);
   const tool = HERRAMIENTAS.find((h) => h.id === "asesoriaDeudas");
   assert.equal(tool?.href, "/herramientas/asesoria-deudas");
   assert.equal(tool?.free, true);

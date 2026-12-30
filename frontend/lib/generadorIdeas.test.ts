@@ -41,8 +41,8 @@ test("i18n ES/EN completo: UI, 12 ideas y 7 misiones, sin promesas", () => {
   }
 });
 
-test("cableado: catálogo 41, ruta pública, sitemap", () => {
-  assert.equal(HERRAMIENTAS.length, 41);
+test("cableado: catálogo 43, ruta pública, sitemap", () => {
+  assert.equal(HERRAMIENTAS.length, 43);
   const tool = HERRAMIENTAS.find((h) => h.id === "generadorIdeas");
   assert.equal(tool?.href, "/herramientas/generador-ideas-app");
   assert.equal(tool?.free, true);

@@ -177,6 +177,9 @@ export type Dictionary = {
   camisetas: Record<string, string>;
   // Estrategia de camisetas (2026-12-30).
   estrategiaCamisetas: Record<string, string>;
+  // Llamadas y reseñas + Dropshipping (2026-12-30), kit manual y plantillas.
+  llamadasResenas: Record<string, string>;
+  dropshippingIa: Record<string, string>;
   // Recursos (2026-12-06): página pública /recursos — problemas, camino
   // guiado, catálogo y calculadora de publicidad. Mismo patrón Record.
   recursos: Record<string, string>;
