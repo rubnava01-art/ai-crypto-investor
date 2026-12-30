@@ -6,6 +6,7 @@ import { Panel } from "./Panel";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { Field, SearchInput } from "./ui";
+import { matchesCrmAsistenteSearch } from "../lib/crmAsistenteSearch";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
@@ -21,7 +22,8 @@ const norm = (s: string) => s.trim().toLowerCase();
  * notas reales. Solo admin crea; prueba ve búsqueda y sugerencias en
  * solo lectura. */
 export function CrmAsistente() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const locale = lang === "en" ? "en-US" : "es-MX";
   const isCancelled = useCancelled();
   const [me, setMe] = useState<MeResponse | null>(null);
   const isAdmin = !!me?.is_admin;
@@ -46,11 +48,39 @@ export function CrmAsistente() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Búsqueda ampliada (2026-12-30): además de nombre/correo/teléfono,
+  // nota, etiquetas, origen y estado (API + etiqueta localizada) y
+  // fecha de alta (ISO y formateada), como el Gestor de Clientes.
   const found = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return contacts.filter((c) => [c.name, c.email, c.phone].join(" ").toLowerCase().includes(q)).slice(0, 10);
-  }, [contacts, query]);
+    const sourceLabels: Record<string, string> = {
+      manual: t.crm.sourceManual, academia: t.crm.sourceAcademia,
+      cohley: t.crm.sourceCohley, rivgoods: t.crm.sourceRivgoods, otro: t.crm.sourceOtro,
+    };
+    const statusLabels: Record<string, string> = {
+      nuevo: t.crm.statusNuevo, contactado: t.crm.statusContactado,
+      interesado: t.crm.statusInteresado, cliente: t.crm.statusCliente,
+      inactivo: t.crm.statusInactivo,
+    };
+    const fmtDate = (iso: string | null) => {
+      if (!iso) return "";
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime())
+        ? ""
+        : d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+    };
+    return contacts
+      .filter((c) =>
+        matchesCrmAsistenteSearch(
+          c,
+          q,
+          { sourceLabel: sourceLabels[c.source] ?? c.source, statusLabel: statusLabels[c.status] ?? c.status },
+          fmtDate,
+        ),
+      )
+      .slice(0, 10);
+  }, [contacts, query, t, locale]);
 
   // Reglas (solo datos registrados, sin inferencias ni texto generado):
   const suggestions = useMemo(() => {

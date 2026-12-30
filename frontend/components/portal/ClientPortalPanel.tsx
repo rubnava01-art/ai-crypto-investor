@@ -22,6 +22,7 @@ import { PortalReports } from "./PortalReports";
 import { PortalMetrics } from "./PortalMetrics";
 import { PortalClientPicker } from "./PortalClientPicker";
 import { AppointmentsPanel } from "../marketing/AppointmentsPanel";
+import { matchesPortalVinculoSearch } from "../../lib/portalVinculosSearch";
 import { BrandBriefTab } from "../content/BrandBriefTab";
 
 const inputCls =
@@ -65,17 +66,24 @@ function VinculosManager() {
   const visibleVinculos = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return vinculos;
-    return vinculos.filter((v) =>
-      [
-        v.name,
-        v.email,
-        v.user_id ? (users.find((u) => u.id === v.user_id)?.username ?? "") : "",
-        v.user_id ? t.portal.linked : t.portal.notLinked,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(q),
-    );
+    // Ampliada (2026-12-30): también correo y nombre visible de la
+    // cuenta vinculada, su rol (API + etiqueta localizada) y su
+    // estado, para localizar el vínculo por la cuenta.
+    return vinculos.filter((v) => {
+      const user = v.user_id ? users.find((u) => u.id === v.user_id) : undefined;
+      const roleLabel = !user
+        ? ""
+        : user.is_super_admin
+          ? t.usuarios.roleSuperName
+          : user.is_admin
+            ? t.usuarios.roleAdminName
+            : t.usuarios.roleTrialName;
+      return matchesPortalVinculoSearch(v, user, q, {
+        linkedLabel: t.portal.linked,
+        notLinkedLabel: t.portal.notLinked,
+        roleLabel,
+      });
+    });
   }, [vinculos, users, query, t]);
   const filtering = query.trim() !== "";
 

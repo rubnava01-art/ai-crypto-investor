@@ -83,26 +83,33 @@ export const crmApi = {
   },
   // Los contactos también alimentan la lista de briefs de marca
   // (nombre y progreso por contacto, memo 2026-12-21 en
-  // lib/api/contenido.ts): cada mutación invalida también ese
-  // prefijo, como las facturas invalidan BI. El cambio de etapa
+  // lib/api/contenido.ts) y la de vínculos del Portal (2026-12-30:
+  // GET /portal/vinculos devuelve TODOS los contactos con nombre,
+  // correo y user_id en vivo, así que un alta, un renombre o un
+  // borrado dejaba la lista de vínculos vieja hasta 60 s): cada
+  // mutación invalida también esos prefijos, como las facturas
+  // invalidan BI. El cambio de etapa
   // (updateContactStage) no toca nombre ni progreso del brief, así
   // que no necesita invalidar briefs.
   createContact: (body: CrmContactInput) =>
     request<CrmContact>("/api/crm/contacts", { method: "POST", auth: true, body }).then((res) => {
       catalogMemo.invalidate("/api/crm/contacts");
       catalogMemo.invalidate("/api/business/marketing/contenido/briefs");
+      catalogMemo.invalidate("/api/business/marketing/portal/vinculos");
       return res;
     }),
   updateContact: (id: number, body: CrmContactInput) =>
     request<CrmContact>(`/api/crm/contacts/${id}`, { method: "PUT", auth: true, body }).then((res) => {
       catalogMemo.invalidate("/api/crm/contacts");
       catalogMemo.invalidate("/api/business/marketing/contenido/briefs");
+      catalogMemo.invalidate("/api/business/marketing/portal/vinculos");
       return res;
     }),
   deleteContact: (id: number) =>
     request<void>(`/api/crm/contacts/${id}`, { method: "DELETE", auth: true }).then((res) => {
       catalogMemo.invalidate("/api/crm/contacts");
       catalogMemo.invalidate("/api/business/marketing/contenido/briefs");
+      catalogMemo.invalidate("/api/business/marketing/portal/vinculos");
       return res;
     }),
 
@@ -164,8 +171,10 @@ export const crmApi = {
     }
     const result = (await res.json()) as CrmImportResult;
     // Port 2026-12-21: importar crea contactos, así que la lista de
-    // briefs (nombre y progreso por contacto) también queda vieja.
+    // briefs (nombre y progreso por contacto) también queda vieja;
+    // 2026-12-30: y la de vínculos del Portal, por lo mismo.
     catalogMemo.invalidate("/api/business/marketing/contenido/briefs");
+    catalogMemo.invalidate("/api/business/marketing/portal/vinculos");
     return result;
   },
 };
