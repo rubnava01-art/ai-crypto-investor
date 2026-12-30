@@ -3,6 +3,8 @@ const nextConfig = {
   // Sin cabecera X-Powered-By (2026-12-17): menos ruido y menos
   // superficie de fingerprinting; no cambia ningún comportamiento.
   poweredByHeader: false,
+  compress: true, // #141 gzip/brotli en origen
+  productionBrowserSourceMaps: false,
   // Robustez de build en builders con poca memoria (Render free,
   // 2026-12-15): un solo worker de build y optimización de memoria
   // de webpack bajan el pico de RAM sin cambiar el resultado.
@@ -82,6 +84,7 @@ const nextConfig = {
           },
         ],
       },
+      { source: "/_next/static/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       {
         source: "/:path*",
         headers: [

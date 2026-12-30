@@ -141,8 +141,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <Analytics />
         <UtmCapture />
+        <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-zinc-900 focus:px-4 focus:py-2">Saltar al contenido</a>
         <LanguageProvider>
-          {children}
+          <div id="contenido">{children}</div>
           <AsistenteChatLazy />
         </LanguageProvider>
       </body>
