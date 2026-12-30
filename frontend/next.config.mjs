@@ -57,6 +57,7 @@ const nextConfig = {
       // #142 ventas: enlaces cortos para WhatsApp/Instagram.
       { source: "/muestra", destination: "/estudiar/diplomado/muestra?code=MUESTRA2026", permanent: false },
       { source: "/ideas", destination: "/herramientas/generador-ideas-app", permanent: false },
+      { source: "/camisetas", destination: "/herramientas/estrategia-camisetas", permanent: false },
     ];
   },
   async headers() {

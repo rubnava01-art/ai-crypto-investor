@@ -173,6 +173,10 @@ export type Dictionary = {
   asesoriaDeudas: Record<string, string>;
   // Generador de ideas de app (2026-12-28).
   generadorIdeas: Record<string, string>;
+  // Estrategia de camisetas (2026-12-30): pagina publica /camisetas.
+  camisetas: Record<string, string>;
+  // Estrategia de camisetas (2026-12-30).
+  estrategiaCamisetas: Record<string, string>;
   // Recursos (2026-12-06): página pública /recursos — problemas, camino
   // guiado, catálogo y calculadora de publicidad. Mismo patrón Record.
   recursos: Record<string, string>;

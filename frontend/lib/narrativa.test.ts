@@ -1,7 +1,7 @@
 // Tests de la narrativa de ecosistema (2026-12-16, propuesta de
 // Rubén con veredictos en analisis-narrativa-home-2026-12-16.md):
 // pilares una sola vez con marcas INVEST/LEARN/CREATE/MANAGE,
-// cifras unificadas reales (40 herramientas), simulación visible en
+// cifras unificadas reales (41 herramientas), simulación visible en
 // una sección + pie legal, bio honesta sin «proyecto unipersonal»,
 // página /fundador con credenciales exactas (sin Ingeniería, sin
 // Food Handler) y certificados de finalización en toda la Academia.
@@ -38,8 +38,8 @@ test("pilares una sola vez, con marcas INVEST/LEARN/CREATE/MANAGE e iconos", () 
   }
 });
 
-test("cifras unificadas: 40 herramientas reales, sin «28 módulos»", () => {
-  assert.equal(HERRAMIENTAS.length, 40);
+test("cifras unificadas: 41 herramientas reales, sin «28 módulos»", () => {
+  assert.equal(HERRAMIENTAS.length, 41);
   const landing = readSrc("components/Landing.tsx");
   assert.ok(
     landing.includes('value: String(HERRAMIENTAS_COUNT), label: l.trustModulesLabel'),

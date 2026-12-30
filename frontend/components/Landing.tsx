@@ -28,7 +28,7 @@ import { OriginFlags } from "./OriginFlags";
  * Canva + UN CTA primario «Empieza 14 días gratis» y UN secundario
  * «Muestra gratis del Diplomado» (sin CTA que compitan en el héroe)
  * → franja
- * de confianza (40 herramientas, 14 días) → 4 pilares una sola vez
+ * de confianza (41 herramientas, 14 días) → 4 pilares una sola vez
  * (INVEST / LEARN / CREATE / MANAGE) con un solo enlace a
  * /herramientas → capturas reales → UNA sección transparente de
  * simulación → dos caminos (Academia pago único vs GROW Platform
@@ -186,7 +186,7 @@ export function Landing() {
     return () => clearInterval(timer);
   }, []);
   // Cifras del hero (2026-12-16, hero de negocio pequeño): solo las
-  // dos verificadas — 40 herramientas derivadas del catálogo real y
+  // dos verificadas — 41 herramientas derivadas del catálogo real y
   // 14 días de prueba gratis. «28 módulos», «4 pilares» y «2 idiomas»
   // salieron como cifras del hero. Nada de usuarios ni volumen.
   const trustItems = [

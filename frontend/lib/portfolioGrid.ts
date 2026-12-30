@@ -47,6 +47,7 @@ export const TOOL_META: Record<HerramientaId, { objetivo: Objetivo; minutos: num
   verificadorGrants: { objetivo: "fondos", minutos: 2 },
   asesoriaDeudas: { objetivo: "deudas", minutos: 4 },
   generadorIdeas: { objetivo: "abrir", minutos: 3 },
+  estrategiaCamisetas: { objetivo: "vender", minutos: 4 },
 };
 
 // Muro de confianza honesto: clientes reales de diseño de Rubén.
