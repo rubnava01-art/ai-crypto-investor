@@ -9,6 +9,7 @@ import { ListSkeleton } from "./Skeleton";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { ApiErrorBanner, useConfirm, Field, SearchInput } from "./ui";
+import { matchesPlanillaSearch } from "../lib/planillasSearch";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
@@ -77,18 +78,18 @@ export function PlanillasPanel() {
   // "pending" o "1500" y ver ese grupo sin tocar los botones de
   // estado, mismo patrón que Riesgos (2026-12-15). Solo filtra en
   // cliente.
+  // Ampliada (2027-01-01, Planillas): el periodo también coincide
+  // formateado en el idioma activo («dic 2026», «diciembre 2026»),
+  // no solo ISO; el texto buscable vive en lib/planillasSearch.ts.
   const visible = useMemo(() => {
     const q = periodoFilter.trim().toLowerCase();
     return (rows ?? []).filter((r) => {
-      if (q && ![
-        r.periodo,
-        r.empleado_nombre,
-        r.notas,
-        r.estado,
+      if (!matchesPlanillaSearch(
+        r,
+        q,
         r.estado === "pagado" ? t.planillas.estadoPagado : t.planillas.estadoPendiente,
-        String(r.monto),
-        r.monto.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-      ].join(" ").toLowerCase().includes(q)) return false;
+        locale,
+      )) return false;
       if (estadoFilter && r.estado !== estadoFilter) return false;
       return true;
     });

@@ -8,6 +8,7 @@ import { useConfirm, Field, SearchInput, copyTextWithFallback } from "./ui";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { isPlanKey, planNameForKey, planSearchTerms } from "../lib/planes";
+import { matchesUsuariosSearch } from "../lib/usuariosSearch";
 
 const inputCls =
   "w-full min-h-[44px] rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60";
@@ -15,7 +16,8 @@ const inputCls =
 
 export function UsersPanel() {
   const isCancelled = useCancelled();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const locale = lang === "en" ? "en-US" : "es-MX";
   const { confirm, dialog } = useConfirm(t);
   const roleLabel = (u: AdminUser) =>
     u.status === "pending"
@@ -342,6 +344,16 @@ export function UsersPanel() {
     // y el nombre visible del perfil (el login acepta el correo como
     // identificador, así que quien escribe por correo se localiza
     // sin adivinar su usuario). Solo filtra en cliente.
+    // Ampliada de nuevo (2026-12-31, Acceso): también por el nombre
+    // localizado del plan pedido y la fecha de alta formateada,
+    // texto en lib/usuariosSearch.ts. Solo filtra en cliente.
+    const fmtDate = (iso: string | null) => {
+      if (!iso) return "";
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime())
+        ? ""
+        : d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+    };
     return filtered.filter((u) =>
       [
         u.username,
@@ -364,9 +376,19 @@ export function UsersPanel() {
       ]
         .join(" ")
         .toLowerCase()
-        .includes(q),
+        .includes(q) ||
+      matchesUsuariosSearch(
+        u,
+        q,
+        {
+          planLabel: planName(u.requested_plan) ?? "",
+          roleLabel: u.is_super_admin ? t.usuarios.roleSuperName : u.is_admin ? t.usuarios.roleAdminName : t.usuarios.roleTrialName,
+          pendingLabel: u.status === "pending" ? t.usuarios.pendingBadge : "",
+        },
+        fmtDate,
+      ),
     );
-  }, [users, roleFilter, query, t]);
+  }, [users, roleFilter, query, t, locale]);
   // Conteo filtrado (2026-11-25): con búsqueda o filtro de rol activo
   // el badge muestra "visibles / total", mismo patrón que Talento,
   // Riesgos, Planillas, Facturas y Clases; sin filtro, solo el badge

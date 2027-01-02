@@ -7,7 +7,7 @@ import { Panel } from "./Panel";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { apiErrorText } from "./ui";
-import { applyLiveTick } from "../lib/marketTick";
+import { applyFreshnessTick, applyLiveTick } from "../lib/marketTick";
 import { MetricCard } from "./MetricCard";
 import { SimulacionAviso } from "./SimulacionAviso";
 import { MetricCardSkeleton } from "./Skeleton";
@@ -67,6 +67,12 @@ export function MarketPanel() {
   const [wsLive, setWsLive] = useState(false);
   // Reloj para reevaluar la frescura de los ticks aunque no lleguen nuevos.
   const [now, setNow] = useState(() => Date.now());
+  // Espejo del último tick guardado para el tictac de frescura sin
+  // depender del estado en el intervalo (2026-12-31, velocidad).
+  const lastTickAtRef = useRef(0);
+  useEffect(() => {
+    lastTickAtRef.current = Math.max(0, ...Object.values(live).map((v) => v.at));
+  }, [live]);
   const { t, lang } = useLanguage();
   const locale = lang === "en" ? "en-US" : "es-MX";
   const isCancelled = useCancelled();
@@ -112,7 +118,12 @@ export function MarketPanel() {
     }, 60_000);
     // Reevaluar frescura cada 15s: un tick deja de ser fresco a los 60s
     // aunque no llegue ningún evento nuevo que dispare un render.
-    const freshness = setInterval(() => setNow(Date.now()), 15_000);
+    // applyFreshnessTick conserva la hora anterior si el estado
+    // fresco/obsoleto no cambió: sin re-render cada 15 s en vano.
+    const freshness = setInterval(
+      () => setNow((prev) => applyFreshnessTick(prev, Date.now(), lastTickAtRef.current, WS_FRESH_MS)),
+      15_000,
+    );
 
     // Ticks en tiempo real directo del WebSocket público de Kraken (sin clave),
     // con reconexión automática con backoff exponencial si la conexión cae.

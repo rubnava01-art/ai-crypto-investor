@@ -18,14 +18,15 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   api, ApiError,
   type BusinessArea, type BusinessNote, type BusinessNotificaciones, type BusinessTask, type MeResponse,
 } from "../lib/api";
 import { Panel } from "./Panel";
 import { EmptyState } from "./badges";
-import { useConfirm, Field, PanelLoading, isAdminOnlyForbidden } from "./ui";
+import { useConfirm, Field, PanelLoading, SearchInput, isAdminOnlyForbidden } from "./ui";
+import { matchesBusinessNoteSearch, matchesBusinessTaskSearch } from "../lib/businessSearch";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { formatDateOnly } from "../lib/dates";
@@ -93,6 +94,10 @@ export function BusinessPanel() {
     ref.current?.focus();
   };
   const [editingNote, setEditingNote] = useState<BusinessNote | null>(null);
+  // Buscador de notas y tareas (2027-01-01): un solo texto filtra
+  // ambas listas del área; se limpia al cambiar de área para no
+  // esconder filas de otra área con una búsqueda vieja.
+  const [search, setSearch] = useState("");
   const [editTitle, setEditTitle] = useState("");
   const [editBody, setEditBody] = useState("");
   // Notificaciones en la app (Fase 5b, tarea 5): tareas vencidas o de
@@ -192,12 +197,37 @@ export function BusinessPanel() {
     ...(isAdmin ? [{ value: "bi" as MarketingSub, label: tt.business.subBi }] : []),
   ];
 
+  const fmtDate = (iso: string | null) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "es-ES", {
+      dateStyle: "medium",
+    }).format(d);
+  };
+  const searchQ = search.trim().toLowerCase();
+  const visibleNotes = useMemo(
+    () => notes.filter((n) => matchesBusinessNoteSearch(n, searchQ, fmtDate)),
+    // fmtDate depende solo de lang; searchQ ya lleva el texto.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [notes, searchQ, lang],
+  );
+  const visibleTasks = useMemo(
+    () =>
+      tasks.filter((t) =>
+        matchesBusinessTaskSearch(t, searchQ, tt.business.taskDone, tt.business.taskPending, fmtDate),
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tasks, searchQ, lang, tt],
+  );
+
   const notesTasksView = loading ? (
     <p className="text-sm text-zinc-400">{tt.business.loading.replace("{area}", areaLabel)}</p>
   ) : forbidden ? (
     <EmptyState text={tt.reliability.adminOnlySection} />
   ) : (
     <>
+    <div className="space-y-4">
       {/* Aviso en la app (Fase 5b, tarea 5): tareas vencidas o que vencen
         hoy, en todas las áreas, con distintivo. El detalle vive en el
         panel "Hoy" del inicio. Sin nada urgente no se muestra nada. */}
@@ -225,17 +255,24 @@ export function BusinessPanel() {
           <p className="mt-1.5 text-xs text-zinc-400">{tt.business.notifEmailPending}</p>
         </div>
       )}
+      <SearchInput
+        className={inputCls}
+        placeholder={tt.business.searchPlaceholder}
+        value={search}
+        onChange={setSearch}
+        aria-label={tt.business.searchAria}
+      />
     <div className="grid gap-6 md:grid-cols-2">
       <Panel title={tt.business.notesTitle.replace("{area}", areaLabel)} badge={tt.business.areaBadge}>
-        {notes.length === 0 && (
+        {visibleNotes.length === 0 && (
           <EmptyState
-            text={tt.business.emptyNotes.replace("{area}", areaLabel)}
-            actionLabel={isAdmin ? tt.business.createFirstNote : undefined}
+            text={searchQ ? tt.business.emptyNotesFiltered : tt.business.emptyNotes.replace("{area}", areaLabel)}
+            actionLabel={isAdmin && !searchQ ? tt.business.createFirstNote : undefined}
             onAction={isAdmin ? () => focusField(noteTitleRef) : undefined}
           />
         )}
         <ul className="space-y-3">
-          {notes.map((n) => (
+          {visibleNotes.map((n) => (
             <li key={n.id} className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-4">
               {editingNote?.id === n.id ? (
                 <div className="space-y-3">
@@ -295,15 +332,15 @@ export function BusinessPanel() {
       </Panel>
 
       <Panel title={tt.business.tasksTitle.replace("{area}", areaLabel)} badge={tt.business.areaBadge}>
-        {tasks.length === 0 && (
+        {visibleTasks.length === 0 && (
           <EmptyState
-            text={tt.business.emptyTasks.replace("{area}", areaLabel)}
-            actionLabel={isAdmin ? tt.business.addFirstTask : undefined}
+            text={searchQ ? tt.business.emptyTasksFiltered : tt.business.emptyTasks.replace("{area}", areaLabel)}
+            actionLabel={isAdmin && !searchQ ? tt.business.addFirstTask : undefined}
             onAction={isAdmin ? () => focusField(taskTitleRef) : undefined}
           />
         )}
         <ul className="space-y-2">
-          {tasks.map((t) => (
+          {visibleTasks.map((t) => (
             <li key={t.id} className="flex items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2.5">
               <input
                 type="checkbox"
@@ -357,6 +394,7 @@ export function BusinessPanel() {
         )}
       </Panel>
     </div>
+    </div>
     </>
   );
 
@@ -370,7 +408,7 @@ export function BusinessPanel() {
             key={a.value}
             role="tab"
             aria-selected={area === a.value}
-            onClick={() => setArea(a.value)}
+            onClick={() => { setArea(a.value); setSearch(""); }}
             className={
               area === a.value
                 ? "min-h-[44px] rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"

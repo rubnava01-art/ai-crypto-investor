@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   // Hero de gestión profesional con IA (2026-12-22): la descripción
   // sigue al subtítulo del hero, sin cifras nuevas.
   description:
-    "Herramientas y formación práctica para administrar, vender y ordenar tu negocio con IA, más simulación sin dinero real. 14 días gratis, sin tarjeta y sin cobro automático.",
+    "43 herramientas y formación práctica para administrar, vender y ordenar tu negocio con IA, más simulación sin dinero real. 14 días gratis, sin tarjeta y sin cobro automático.",
   alternates: {
     canonical: "https://crypto-investor-web.onrender.com/",
     // El idioma cambia en el cliente sobre la misma URL: hreflang
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Grow Business Platform — Gestiona tu negocio con inteligencia artificial",
     description:
-      "Herramientas y formación práctica para administrar, vender y ordenar tu negocio con IA, más simulación sin dinero real. 14 días gratis, sin tarjeta y sin cobro automático.",
+      "43 herramientas y formación práctica para administrar, vender y ordenar tu negocio con IA, más simulación sin dinero real. 14 días gratis, sin tarjeta y sin cobro automático.",
     url: "https://crypto-investor-web.onrender.com",
     siteName: "Grow Business Platform",
     locale: "es_MX",
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Grow Business Platform — Gestiona tu negocio con inteligencia artificial",
     description:
-      "Herramientas y formación práctica para administrar, vender y ordenar tu negocio con IA, más simulación sin dinero real. 14 días gratis, sin tarjeta y sin cobro automático.",
+      "43 herramientas y formación práctica para administrar, vender y ordenar tu negocio con IA, más simulación sin dinero real. 14 días gratis, sin tarjeta y sin cobro automático.",
     images: ["/og.jpg"],
   },
 };

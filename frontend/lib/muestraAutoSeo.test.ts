@@ -94,7 +94,7 @@ test("sitemap: herramientas públicas completas, sin /login, fecha fija", () => 
     assert.ok(sitemap.includes(`/herramientas/${slug}`), `sitemap lista ${slug}`);
   }
   assert.ok(!sitemap.includes("${base}/login"), "/login fuera (declara noindex)");
-  assert.ok(sitemap.includes('const lastModified = "2026-12-29"'), "fecha fija real");
+  assert.ok(sitemap.includes('const lastModified = "2027-01-01"'), "fecha fija real");
   assert.ok(!sitemap.includes("lastModified: new Date()"), "sin frescura fingida diaria");
 });
 

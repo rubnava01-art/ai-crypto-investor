@@ -28,3 +28,23 @@ export function applyLiveTick(
   }
   return { ...prev, [symbol]: { price, at: now } };
 }
+
+// Reloj de frescura de Mercado (2026-12-31, velocidad): el intervalo
+// de 15 s solo sirve para detectar cuándo el último tick cruza el
+// umbral de frescura (60 s); `now` no se muestra en pantalla. Antes
+// cada tictac creaba un valor nuevo y re-renderizaba todo el panel
+// aunque el estado fresco/obsoleto no hubiera cambiado (p. ej. sin
+// ticks todavía o con el WS ya obsoleto). Si el estado visible es el
+// mismo con la hora anterior y con la nueva, se conserva la anterior
+// y React salta el re-render; al cruzar el umbral actualiza al
+// instante, igual que antes.
+export function applyFreshnessTick(
+  prevNow: number,
+  nextNow: number,
+  lastTickAt: number,
+  freshMs: number,
+): number {
+  const wasFresh = lastTickAt > 0 && prevNow - lastTickAt <= freshMs;
+  const isFresh = lastTickAt > 0 && nextNow - lastTickAt <= freshMs;
+  return wasFresh === isFresh ? prevNow : nextNow;
+}

@@ -24,7 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Fecha fija real de esta revisión del sitemap (2026-12-22):
   // se actualiza a mano cuando cambia el contenido público, no
   // en cada petición como hacía new Date().
-  const lastModified = "2026-12-29";
+  const lastModified = "2027-01-01";
   return [
     {
       url: `${base}/`,

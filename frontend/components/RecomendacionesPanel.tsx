@@ -8,6 +8,7 @@ import { useConfirm, Field, SearchInput } from "./ui";
 import { useLanguage } from "../lib/i18n";
 import { useCancelled } from "../lib/useLoad";
 import { safeHttpHref } from "../lib/urls";
+import { matchesRecomendacionesSearch } from "../lib/recomendacionesSearch";
 
 const inputCls =
   "w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 focus:border-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40";
@@ -17,7 +18,8 @@ const inputCls =
  * lee. */
 export function RecomendacionesPanel() {
   const isCancelled = useCancelled();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const locale = lang === "en" ? "en-US" : "es-MX";
   const { confirm, dialog } = useConfirm(t);
   const [me, setMe] = useState<MeResponse | null>(null);
   const [rows, setRows] = useState<Recommendation[] | null>(null);
@@ -45,22 +47,27 @@ export function RecomendacionesPanel() {
   const visible = useMemo(() => {
     if (rows === null) return null;
     const q = search.trim().toLowerCase();
+    // Ampliada (2026-12-31, Estudiar): también por fecha de alta y
+    // actualización (ISO y formateada), texto en
+    // lib/recomendacionesSearch.ts. Solo filtra en cliente.
+    const fmtDate = (iso: string | null) => {
+      if (!iso) return "";
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime())
+        ? ""
+        : d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+    };
     return rows.filter(
       (r) =>
         (categoryFilter === "all" || r.category === categoryFilter) &&
-        (!q ||
-          [
-            r.title,
-            r.description ?? "",
-            r.url ?? "",
-            r.category,
-            r.category === "curso" ? t.recomendaciones.catCourse : t.recomendaciones.catTool,
-          ]
-            .join(" ")
-            .toLowerCase()
-            .includes(q)),
+        matchesRecomendacionesSearch(
+          r,
+          q,
+          r.category === "curso" ? t.recomendaciones.catCourse : t.recomendaciones.catTool,
+          fmtDate,
+        ),
     );
-  }, [rows, search, categoryFilter, t]);
+  }, [rows, search, categoryFilter, t, locale]);
   // Con búsqueda o filtro activo el badge muestra "visibles / total",
   // mismo patrón que Talento, Planillas, Clases, Facturas, Control de
   // usuarios y Espacio; sin filtro, solo el total como antes.

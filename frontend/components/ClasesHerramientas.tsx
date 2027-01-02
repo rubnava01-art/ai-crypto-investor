@@ -19,6 +19,7 @@ import { CompoundCalculator } from "./CompoundCalculator";
 import { applyTickerPoll } from "../lib/tickerPoll";
 import { RentabilidadCalculator } from "./RentabilidadCalculator";
 import { SimulacionAviso } from "./SimulacionAviso";
+import { applyFreshnessTick } from "../lib/marketTick";
 
 type LoadStatus = "loading" | "ready" | "nodata" | "error";
 
@@ -125,6 +126,10 @@ function BtcConverter() {
   const [usd, setUsd] = useState("");
   const [lastEdited, setLastEdited] = useState<"btc" | "usd">("btc");
   const abortRef = useRef<AbortController | null>(null);
+  // Velocidad (2027-01-01): base de frescura para el tictac de 15 s
+  // (hora del ticker si está listo y no stale; 0 si no). El intervalo
+  // la lee por ref porque se crea una sola vez con `load`.
+  const freshnessBaseRef = useRef(0);
   // M10: tras el primer 401 el cliente ya disparó el redirect central a
   // /login — el sondeo debe parar, no volver a disparar handleUnauthorized
   // ni pintar un banner de error en una página que se está abandonando.
@@ -168,7 +173,15 @@ function BtcConverter() {
       if (document.hidden) return;
       load();
     }, 10_000);
-    const freshness = setInterval(() => setNow(Date.now()), 15_000);
+    // Antes cada tictac creaba un `now` nuevo y re-renderizaba todo
+    // el conversor aunque el estado fresco/obsoleto no cambiara
+    // (`now` no se muestra). applyFreshnessTick conserva la hora
+    // anterior si lo visible es lo mismo y actualiza al instante al
+    // cruzar el umbral de 60 s, igual que Mercado (2026-12-31).
+    const freshness = setInterval(
+      () => setNow((prev) => applyFreshnessTick(prev, Date.now(), freshnessBaseRef.current, 60_000)),
+      15_000,
+    );
     return () => {
       clearInterval(poll);
       clearInterval(freshness);
@@ -177,6 +190,11 @@ function BtcConverter() {
   }, [load]);
 
   const price = ticker?.last ?? null;
+  const tickerAt = ticker ? Date.parse(ticker.updated_utc) : NaN;
+  freshnessBaseRef.current =
+    status === "ready" && ticker !== null && !ticker.stale && Number.isFinite(tickerAt)
+      ? tickerAt
+      : 0;
   // Fresco solo si el backend no lo marca stale Y tiene menos de 60 s.
   const fresh =
     status === "ready" && ticker !== null && !ticker.stale &&

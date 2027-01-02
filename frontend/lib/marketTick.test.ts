@@ -34,3 +34,21 @@ test("símbolo nuevo no toca las entradas existentes", () => {
   assert.equal(next.BTC, prev.BTC);
   assert.deepEqual(next.ETH, { price: 3400, at: 2000 });
 });
+
+import { applyFreshnessTick } from "./marketTick";
+
+test("frescura: sin ticks, el tictac no cambia la hora (sin re-render)", () => {
+  assert.equal(applyFreshnessTick(1000, 16000, 0, 60_000), 1000);
+});
+
+test("frescura: tick reciente y sigue fresco, conserva la hora anterior", () => {
+  assert.equal(applyFreshnessTick(30_000, 45_000, 10_000, 60_000), 30_000);
+});
+
+test("frescura: al cruzar el umbral de 60 s actualiza al instante", () => {
+  assert.equal(applyFreshnessTick(60_000, 75_000, 10_000, 60_000), 75_000);
+});
+
+test("frescura: ya obsoleto y sigue obsoleto, conserva la hora anterior", () => {
+  assert.equal(applyFreshnessTick(80_000, 95_000, 10_000, 60_000), 80_000);
+});
